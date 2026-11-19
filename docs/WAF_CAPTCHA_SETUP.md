@@ -202,7 +202,7 @@ rateBasedStatement: {
 
 ## Cost Considerations
 
-### WAF Pricing (as of 2024)
+### WAF Pricing (as of 2026)
 - Web ACL: $5.00/month
 - Rules: $1.00/month per rule (4 rules = $4.00/month)
 - Requests: $0.60 per million requests

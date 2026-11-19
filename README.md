@@ -185,18 +185,20 @@ npm run deploy:dev
 ### Testing
 
 ```bash
-# Run all tests
+# Run all tests (backend + frontend)
 npm test
 
 # Backend tests only
 npm run test:backend
 
-# Frontend tests only
-npm run test:admin
-npm run test:public
-
-# Backend with coverage
+# Backend tests with coverage
 npm run test:backend:coverage
+
+# Frontend tests only
+# Admin panel
+cd frontend/admin-panel && npm run test
+# Public website
+cd frontend/public-website && npm run test
 ```
 
 ### Local Development
@@ -209,21 +211,30 @@ npm run dev
 # Public Website
 cd frontend/public-website
 npm run dev
+
+# Development workflow:
+1. Start both panels:
+   - Admin panel: `cd frontend/admin-panel && npm run dev`
+   - Public website: `cd frontend/public-website && npm run dev`
+2. Create content in the admin panel
+3. View public website at http://localhost:5173 (or similar)
 ```
 
 ### Deployment
 
 ```bash
-# Deploy to dev (automatic via GitHub Actions on push to develop)
+# Deploy infrastructure only (CDK)
+# For dev environment (automatic via GitHub Actions on push to develop)
 npm run deploy:dev
 
-# Deploy to staging (automatic via GitHub Actions on push to staging)
+# For staging environment (automatic via GitHub Actions on push to staging)
 npm run deploy:staging
 
-# Deploy to production (manual approval required)
+# For production environment (manual approval required)
 npm run deploy:prod
 
-# Deploy everything (infrastructure + frontend)
+# Deploy everything (infrastructure + frontend applications)
+# Use `--skip-cdk` or `--skip-frontend` flags if you only want to deploy one part
 npm run deploy:all:dev
 ```
 
@@ -306,4 +317,10 @@ MIT
 
 ## Support
 
-For issues and questions, please open a GitHub issue.
+For issues and questions:
+
+- **GitHub Issues**: https://github.com/your-org/serverless-cms/issues
+- **Community Forum**: https://community.serverless-cms.celestium.life (or your forum URL)
+- **Email**: support@YOUR_DOMAIN.com (replace with your actual email)
+
+> Replace all `your-domain.com`, `example.com`, and `YOUR_DOMAIN.com` placeholders with your actual domain name when following the guides.

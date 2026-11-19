@@ -349,11 +349,11 @@ After deployment, create your first admin user in Cognito:
 # Get User Pool ID from outputs
 USER_POOL_ID=$(jq -r '.ServerlessCmsStack.UserPoolId' cdk.out/outputs-dev.json)
 
-# Create user
+# Create user (replace example.com with your domain)
 aws cognito-idp admin-create-user \
   --user-pool-id $USER_POOL_ID \
-  --username admin@example.com \
-  --user-attributes Name=email,Value=admin@example.com Name=email_verified,Value=true \
+  --username admin@YOUR_DOMAIN.com \
+  --user-attributes Name=email,Value=admin@YOUR_DOMAIN.com Name=email_verified,Value=true \
   --temporary-password 'TempPassword123!' \
   --message-action SUPPRESS
 
@@ -408,19 +408,19 @@ After logging in:
 Create additional users with different roles:
 
 ```bash
-# Create an editor
+# Create an editor (replace example.com with your domain)
 aws cognito-idp admin-create-user \
   --user-pool-id $USER_POOL_ID \
-  --username editor@example.com \
-  --user-attributes Name=email,Value=editor@example.com Name=email_verified,Value=true Name=custom:role,Value=editor \
+  --username editor@YOUR_DOMAIN.com \
+  --user-attributes Name=email,Value=editor@YOUR_DOMAIN.com Name=email_verified,Value=true Name=custom:role,Value=editor \
   --temporary-password 'TempPassword123!' \
   --message-action SUPPRESS
 
-# Create an author
+# Create an author (replace example.com with your domain)
 aws cognito-idp admin-create-user \
   --user-pool-id $USER_POOL_ID \
-  --username author@example.com \
-  --user-attributes Name=email,Value=author@example.com Name=email_verified,Value=true Name=custom:role,Value=author \
+  --username author@YOUR_DOMAIN.com \
+  --user-attributes Name=email,Value=author@YOUR_DOMAIN.com Name=email_verified,Value=true Name=custom:role,Value=author \
   --temporary-password 'TempPassword123!' \
   --message-action SUPPRESS
 ```
@@ -467,16 +467,17 @@ After deployment, the following outputs are available:
 1. **Domain registered** with any registrar
 2. **Route53 Hosted Zone** created for your domain
 3. **ACM Certificate** in us-east-1 (for CloudFront)
+4. **AWS CDK** installed and configured (if not using GitHub Actions)
 
 ### Step 1: Create ACM Certificate
 
 If you don't have an ACM certificate:
 
 ```bash
-# Request certificate
+# Request certificate (replace YOUR_DOMAIN with your actual domain, e.g., example.com)
 aws acm request-certificate \
-  --domain-name your-domain.com \
-  --subject-alternative-names "*.your-domain.com" \
+  --domain-name YOUR_DOMAIN.com \
+  --subject-alternative-names "*.YOUR_DOMAIN.com" \
   --validation-method DNS \
   --region us-east-1
 
@@ -753,8 +754,8 @@ If you see throttling errors:
      --namespace AWS/DynamoDB \
      --metric-name ThrottledRequests \
      --dimensions Name=TableName,Value=ServerlessCms-Content \
-     --start-time 2024-01-01T00:00:00Z \
-     --end-time 2024-01-02T00:00:00Z \
+     --start-time [DATE_START]T00:00:00Z \
+     --end-time [DATE_END]T00:00:00Z \
      --period 3600 \
      --statistics Sum
    ```
@@ -1045,7 +1046,7 @@ aws dynamodb restore-table-from-backup \
 aws dynamodb restore-table-to-point-in-time \
   --source-table-name ServerlessCms-Content \
   --target-table-name ServerlessCms-Content-Restored \
-  --restore-date-time 2024-01-01T12:00:00Z
+  --restore-date-time [RESTORE_DATE]T12:00:00Z
 ```
 
 #### Restore S3 Objects
@@ -1054,7 +1055,7 @@ aws dynamodb restore-table-to-point-in-time \
 # Restore specific file version
 aws s3api get-object \
   --bucket cms-media-prod \
-  --key uploads/2024/01/image.jpg \
+  --key uploads/[YEAR]/01/image.jpg \
   --version-id VERSION_ID \
   image-restored.jpg
 
@@ -1176,6 +1177,17 @@ aws securityhub enable-security-hub
 
 ## Cleanup
 
+> ⚠️ **WARNING**: Deleting the stack will permanently delete all data including:
+> - All content (posts, pages, galleries, projects)
+> - All media files
+> - All user accounts
+> - All settings and configurations
+> - All plugins
+> - All comments
+> - All theme customizations
+>
+> Make sure to backup any important data before cleanup!
+
 To delete all resources and avoid ongoing charges:
 
 ### Step 1: Empty S3 Buckets
@@ -1183,7 +1195,8 @@ To delete all resources and avoid ongoing charges:
 S3 buckets must be empty before deletion:
 
 ```bash
-# Get bucket names from outputs
+# Get bucket names from outputs (replace 'dev' with your environment)
+# Note: Use the correct outputs file name (e.g., outputs-dev.json)
 ADMIN_BUCKET=$(jq -r '.ServerlessCmsStack.AdminBucketName' cdk.out/outputs-dev.json)
 PUBLIC_BUCKET=$(jq -r '.ServerlessCmsStack.PublicBucketName' cdk.out/outputs-dev.json)
 MEDIA_BUCKET=$(jq -r '.ServerlessCmsStack.MediaBucketName' cdk.out/outputs-dev.json)
@@ -1436,8 +1449,8 @@ Monitor email sending in CloudWatch:
 aws cloudwatch get-metric-statistics \
   --namespace AWS/SES \
   --metric-name Send \
-  --start-time 2024-01-01T00:00:00Z \
-  --end-time 2024-01-02T00:00:00Z \
+  --start-time [DATE_START]T00:00:00Z \
+  --end-time [DATE_END]T00:00:00Z \
   --period 3600 \
   --statistics Sum \
   --region us-east-1
@@ -1446,8 +1459,8 @@ aws cloudwatch get-metric-statistics \
 aws cloudwatch get-metric-statistics \
   --namespace AWS/SES \
   --metric-name Reputation.BounceRate \
-  --start-time 2024-01-01T00:00:00Z \
-  --end-time 2024-01-02T00:00:00Z \
+  --start-time [DATE_START]T00:00:00Z \
+  --end-time [DATE_END]T00:00:00Z \
   --period 3600 \
   --statistics Average \
   --region us-east-1
@@ -1546,18 +1559,19 @@ CAPTCHA is controlled by the `captcha_enabled` setting:
 
 1. Log in to the admin panel
 2. Navigate to Settings
-3. Toggle "Enable CAPTCHA for Comments" on
+3. Toggle "Enable CAPTCHA for Comments" on or off
 4. Save settings
 
-When enabled:
+When CAPTCHA is enabled (default for production):
 - Comment form displays CAPTCHA widget
-- Users must solve CAPTCHA before submitting
+- Users must solve CAPTCHA before submitting comments
 - Invalid CAPTCHA tokens are rejected
+- Rate limiting still applies (5 comments per hour per IP)
 
-When disabled:
+When CAPTCHA is disabled (recommended for development/staging):
 - CAPTCHA widget is hidden
 - Rate limiting still applies (5 comments per hour per IP)
-- Comments go through normal validation
+- Comments go through normal validation (no CAPTCHA challenge)
 
 ### Step 3: Test CAPTCHA Flow
 
@@ -1580,8 +1594,8 @@ aws cloudwatch get-metric-statistics \
   --namespace AWS/WAFV2 \
   --metric-name BlockedRequests \
   --dimensions Name=Rule,Value=CaptchaRule Name=WebACL,Value=ServerlessCmsWebAcl \
-  --start-time 2024-01-01T00:00:00Z \
-  --end-time 2024-01-02T00:00:00Z \
+  --start-time [DATE_START]T00:00:00Z \
+  --end-time [DATE_END]T00:00:00Z \
   --period 3600 \
   --statistics Sum \
   --region us-east-1
@@ -1591,8 +1605,8 @@ aws cloudwatch get-metric-statistics \
   --namespace AWS/WAFV2 \
   --metric-name CaptchaChallengeCount \
   --dimensions Name=Rule,Value=CaptchaRule Name=WebACL,Value=ServerlessCmsWebAcl \
-  --start-time 2024-01-01T00:00:00Z \
-  --end-time 2024-01-02T00:00:00Z \
+  --start-time [DATE_START]T00:00:00Z \
+  --end-time [DATE_END]T00:00:00Z \
   --period 3600 \
   --statistics Sum \
   --region us-east-1
@@ -1664,20 +1678,20 @@ Can be added for additional protection:
 To adjust rate limits or CAPTCHA behavior, edit `lib/serverless-cms-stack.ts`:
 
 ```typescript
-// Adjust rate limit
+// Adjust rate limit (default: 100 requests per 5 minutes per IP)
 const rateLimitRule = {
   name: 'RateLimitRule',
   priority: 2,
   statement: {
     rateBasedStatement: {
-      limit: 200, // Change from 100 to 200
+      limit: 200, // e.g., 200 requests per 5 minutes per IP
       aggregateKeyType: 'IP',
     },
   },
   // ...
 };
 
-// Adjust CAPTCHA immunity time
+// Adjust CAPTCHA immunity time (default: 6 hours)
 const captchaRule = {
   name: 'CaptchaRule',
   priority: 1,
@@ -1686,7 +1700,7 @@ const captchaRule = {
   },
   captchaConfig: {
     immunityTimeProperty: {
-      immunityTime: 21600, // 6 hours in seconds (change as needed)
+      immunityTime: 21600, // 6 hours in seconds (default)
     },
   },
   // ...
@@ -1696,6 +1710,10 @@ const captchaRule = {
 After changes, redeploy:
 
 ```bash
+# For dev/staging: use --skip-waf-validation if you only want to test rate limiting
+npm run deploy:dev
+
+# For production: deploy with WAF enabled
 npm run deploy:prod
 ```
 
@@ -1760,11 +1778,13 @@ npm run deploy:prod
 
 ### WAF Pricing
 
-AWS WAF pricing (as of 2024):
+AWS WAF pricing (as of 2026):
 - Web ACL: $5.00 per month
-- Rules: $1.00 per rule per month
+- Rules: $1.00 per rule per month (managed rules are included)
 - Requests: $0.60 per million requests
 - CAPTCHA: $0.40 per 1,000 challenge attempts
+
+> Note: Pricing may vary by region and account type. Always check the current AWS pricing page for exact costs.
 
 Estimated monthly cost for moderate traffic (100k requests):
 - Web ACL: $5.00
@@ -1792,10 +1812,12 @@ Estimated monthly cost for moderate traffic (100k requests):
 
 ## Support and Community
 
-- **Documentation**: https://docs.your-domain.com
+- **Documentation**: https://docs.serverless-cms.celestium.life (replace with your actual docs URL)
 - **GitHub Issues**: https://github.com/your-org/serverless-cms/issues
-- **Community Forum**: https://community.your-domain.com
-- **Email Support**: support@your-domain.com
+- **Community Forum**: https://community.serverless-cms.celestium.life (or your forum URL)
+- **Email Support**: support@YOUR_DOMAIN.com (replace with your actual email)
+
+> Note: Replace all `your-domain.com`, `example.com`, and `YOUR_DOMAIN.com` placeholders with your actual domain name when following the guides.
 
 ---
 
@@ -1808,23 +1830,24 @@ Use this checklist for production deployments:
 - [ ] Environment configuration updated in `config/environments.ts`
 - [ ] Custom domain and ACM certificate configured (if applicable)
 - [ ] Route53 hosted zone set up (if using custom domain)
+- [ ] CDK bootstrapped in target region (run `cdk bootstrap` only once per account/region)
 - [ ] All dependencies installed (`npm install`)
-- [ ] Infrastructure deployed successfully
-- [ ] Frontend applications built and deployed
-- [ ] Admin user created in Cognito
-- [ ] Admin user role set to 'admin'
+- [ ] Infrastructure deployed successfully (`npm run deploy:prod`)
+- [ ] Frontend applications built and deployed (`npm run deploy:all:prod` or `--skip-cdk` for frontend only)
+- [ ] Admin user created in Cognito (use `aws cognito-idp admin-create-user` or admin panel)
+- [ ] Admin user role set to 'admin' (via admin panel or `aws cognito-idp admin-update-user-attributes`)
 - [ ] First login completed and password changed
-- [ ] Site settings configured
+- [ ] Site settings configured (especially `captcha_enabled` for production)
 - [ ] CloudWatch alarms configured
-- [ ] Backup strategy implemented (PITR enabled)
+- [ ] Backup strategy implemented (PITR enabled by default)
 - [ ] Monitoring dashboard set up
 - [ ] Security best practices applied
 - [ ] Cost monitoring alerts configured
-- [ ] Documentation updated with environment-specific details
-- [ ] Team members granted appropriate access
-- [ ] Disaster recovery plan documented
-- [ ] Performance testing completed
-- [ ] Security audit completed
+- [ ] Documentation updated with environment-specific details (use placeholders like `YOUR_DOMAIN.com`)
+- [ ] Team members granted appropriate access (use IAM roles with least privilege)
+- [ ] Disaster recovery plan documented (include backup verification)
+- [ ] Performance testing completed (test comment submission with CAPTCHA)
+- [ ] Security audit completed (check WAF rule complexity and CAPTCHA settings)
 
 ---
 

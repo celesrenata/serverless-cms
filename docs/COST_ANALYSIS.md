@@ -1,6 +1,6 @@
 # Serverless CMS - AWS Cost Analysis
 
-## Current Infrastructure Costs (as of 2024)
+## Current Infrastructure Costs (as of 2026)
 
 ### Monthly Fixed Costs
 

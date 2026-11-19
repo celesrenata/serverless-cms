@@ -74,7 +74,7 @@ Create a new content item (post, page, gallery, or project).
       "reading_time": "5 min"
     }
   },
-  "scheduled_at": 1735689600
+  "scheduled_at": [CURRENT_TIMESTAMP]  // Unix timestamp for scheduled publishing
 }
 ```
 
@@ -114,8 +114,8 @@ Create a new content item (post, page, gallery, or project).
       "reading_time": "5 min"
     }
   },
-  "created_at": 1735689600,
-  "updated_at": 1735689600
+  "created_at": [CURRENT_TIMESTAMP],
+  "updated_at": [CURRENT_TIMESTAMP]
 }
 ```
 
@@ -161,9 +161,9 @@ Retrieve a specific content item by its ID.
     "tags": ["technology", "tutorial"],
     "categories": ["blog"]
   },
-  "created_at": 1735689600,
-  "updated_at": 1735689600,
-  "published_at": 1735689600
+  "created_at": [CURRENT_TIMESTAMP],
+  "updated_at": [CURRENT_TIMESTAMP],
+  "published_at": [CURRENT_TIMESTAMP]
 }
 ```
 
@@ -230,14 +230,14 @@ Retrieve a paginated list of content items with optional filters.
       "author": "user-123",
       "status": "published",
       "featured_image": "https://s3.amazonaws.com/bucket/image.jpg",
-      "created_at": 1735689600,
-      "updated_at": 1735689600,
-      "published_at": 1735689600
+      "created_at": [CURRENT_TIMESTAMP],
+      "updated_at": [CURRENT_TIMESTAMP],
+      "published_at": [CURRENT_TIMESTAMP]
     }
   ],
   "last_key": {
     "id": "550e8400-e29b-41d4-a716-446655440000",
-    "type#timestamp": "post#1735689600"
+    "type#timestamp": "post#[CURRENT_TIMESTAMP]"
   }
 }
 ```
@@ -247,7 +247,7 @@ Retrieve a paginated list of content items with optional filters.
 To retrieve the next page, include the `last_key` from the response as a query parameter:
 
 ```
-GET /content?type=post&limit=20&last_key={"id":"550e8400...","type#timestamp":"post#1735689600"}
+GET /content?type=post&limit=20&last_key={"id":"550e8400...","type#timestamp":"post#[CURRENT_TIMESTAMP]"}
 ```
 
 ---
@@ -361,8 +361,8 @@ curl -X POST https://api.your-domain.com/api/v1/media/upload \
 {
   "id": "media-123",
   "filename": "image.jpg",
-  "s3_key": "uploads/2024/01/image-abc123.jpg",
-  "s3_url": "https://s3.amazonaws.com/bucket/uploads/2024/01/image-abc123.jpg",
+  "s3_key": "uploads/[YEAR]/01/image-abc123.jpg",
+  "s3_url": "https://s3.amazonaws.com/bucket/uploads/[YEAR]/01/image-abc123.jpg",
   "mime_type": "image/jpeg",
   "size": 1048576,
   "dimensions": {
@@ -379,7 +379,7 @@ curl -X POST https://api.your-domain.com/api/v1/media/upload \
     "caption": "Sunset at the beach"
   },
   "uploaded_by": "user-123",
-  "uploaded_at": 1735689600
+  "uploaded_at": [CURRENT_TIMESTAMP]
 }
 ```
 
@@ -444,7 +444,7 @@ Retrieve a paginated list of media items.
     {
       "id": "media-123",
       "filename": "image.jpg",
-      "s3_url": "https://s3.amazonaws.com/bucket/uploads/2024/01/image-abc123.jpg",
+      "s3_url": "https://s3.amazonaws.com/bucket/uploads/[YEAR]/01/image-abc123.jpg",
       "mime_type": "image/jpeg",
       "size": 1048576,
       "thumbnails": {
@@ -452,7 +452,7 @@ Retrieve a paginated list of media items.
         "medium": "https://s3.amazonaws.com/bucket/thumbnails/medium/image-abc123.jpg",
         "large": "https://s3.amazonaws.com/bucket/thumbnails/large/image-abc123.jpg"
       },
-      "uploaded_at": 1735689600
+      "uploaded_at": [CURRENT_TIMESTAMP]
     }
   ],
   "last_key": "media-123"
@@ -512,8 +512,8 @@ Retrieve the authenticated user's profile.
   "role": "author",
   "avatar_url": "https://s3.amazonaws.com/bucket/avatars/user-123.jpg",
   "bio": "Content creator and developer",
-  "created_at": 1735689600,
-  "last_login": 1735689600
+  "created_at": [CURRENT_TIMESTAMP],
+  "last_login": [CURRENT_TIMESTAMP]
 }
 ```
 
@@ -573,8 +573,8 @@ Retrieve a list of all users (admin only).
       "username": "johndoe",
       "display_name": "John Doe",
       "role": "author",
-      "created_at": 1735689600,
-      "last_login": 1735689600
+      "created_at": [CURRENT_TIMESTAMP],
+      "last_login": [CURRENT_TIMESTAMP]
     }
   ]
 }
@@ -625,7 +625,7 @@ Create a new user account (admin only).
   "email": "newuser@example.com",
   "name": "Jane Smith",
   "role": "author",
-  "created_at": 1735689600,
+  "created_at": [CURRENT_TIMESTAMP],
   "message": "User created successfully. Welcome email sent."
 }
 ```
@@ -635,7 +635,7 @@ Create a new user account (admin only).
 A welcome email is automatically sent to the new user with:
 - Temporary password (if auto-generated)
 - Login instructions
-- Link to admin panel
+- Link to admin panel (if applicable)
 
 **Error Responses:**
 
@@ -688,9 +688,9 @@ All fields are optional. Only provided fields will be updated.
   "email": "updated@example.com",
   "name": "Jane Doe",
   "role": "editor",
-  "created_at": 1735689600,
-  "updated_at": 1735693200,
-  "last_login": 1735689600
+  "created_at": [CURRENT_TIMESTAMP],
+  "updated_at": [CURRENT_TIMESTAMP]0,
+  "last_login": [CURRENT_TIMESTAMP]
 }
 ```
 
@@ -768,7 +768,7 @@ Trigger a password reset for a user (admin only).
 A password reset email is sent to the user with:
 - Temporary verification code
 - Instructions to reset password
-- Link to password reset page
+- Link to password reset page (if applicable)
 
 **Error Responses:**
 
@@ -814,7 +814,7 @@ Retrieve comments for a specific content item (public endpoint).
       "comment_text": "Great article! Very informative.",
       "parent_id": null,
       "status": "approved",
-      "created_at": 1735689600,
+      "created_at": [CURRENT_TIMESTAMP],
       "replies": [
         {
           "id": "comment-124",
@@ -823,7 +823,7 @@ Retrieve comments for a specific content item (public endpoint).
           "comment_text": "I agree!",
           "parent_id": "comment-123",
           "status": "approved",
-          "created_at": 1735689700
+          "created_at": [CURRENT_TIMESTAMP]0
         }
       ]
     }
@@ -885,7 +885,7 @@ Submit a new comment on a content item (public endpoint if comments enabled).
   "comment_text": "Great article! Very informative.",
   "parent_id": null,
   "status": "pending",
-  "created_at": 1735689800,
+  "created_at": [CURRENT_TIMESTAMP]0,
   "message": "Comment submitted successfully. It will appear after moderation."
 }
 ```
@@ -897,7 +897,7 @@ Submit a new comment on a content item (public endpoint if comments enabled).
 
 **CAPTCHA Protection:**
 
-If CAPTCHA is enabled in site settings, this endpoint requires AWS WAF CAPTCHA token validation.
+If CAPTCHA is enabled in site settings (default: false), this endpoint requires AWS WAF CAPTCHA token validation. Admins can disable CAPTCHA for public comment submission through the settings panel.
 
 **Content Sanitization:**
 
@@ -943,7 +943,7 @@ Retrieve all comments for moderation (admin/editor only).
       "author_email": "spam@example.com",
       "comment_text": "Check out my website!",
       "status": "pending",
-      "created_at": 1735689900
+      "created_at": [CURRENT_TIMESTAMP]0
     }
   ],
   "last_key": "comment-126"
@@ -999,7 +999,7 @@ Update a comment's moderation status (admin/editor only).
   "content_id": "550e8400-e29b-41d4-a716-446655440000",
   "status": "approved",
   "moderated_by": "user-123",
-  "updated_at": 1735690000,
+  "updated_at": [CURRENT_TIMESTAMP]0,
   "message": "Comment status updated successfully"
 }
 ```
@@ -1082,7 +1082,7 @@ Create a new user account via self-registration (public endpoint if enabled).
 - At least one uppercase letter
 - At least one lowercase letter
 - At least one number
-- At least one special character
+- At least one special character (e.g., !@#$%^&*) (e.g., !@#$%^&*)
 
 **Response:** `201 Created`
 
@@ -1102,7 +1102,7 @@ A verification email is sent with:
 
 **Default Role:**
 
-All self-registered users are assigned the "viewer" role by default. Admins can upgrade roles later.
+All self-registered users are assigned the "viewer" role by default. Admins can upgrade roles later through the admin panel or API.
 
 **Error Responses:**
 
@@ -1179,7 +1179,7 @@ Retrieve all site settings.
   "registration_enabled": false,
   "comments_enabled": true,
   "captcha_enabled": false,
-  "updated_at": 1735689600,
+  "updated_at": [CURRENT_TIMESTAMP],
   "updated_by": "user-123"
 }
 ```
@@ -1602,8 +1602,8 @@ Install a new plugin.
       }
     }
   },
-  "installed_at": 1735689600,
-  "updated_at": 1735689600
+  "installed_at": [CURRENT_TIMESTAMP],
+  "updated_at": [CURRENT_TIMESTAMP]
 }
 ```
 
@@ -1704,7 +1704,7 @@ Retrieve a list of all installed plugins.
       "description": "Adds syntax highlighting to code blocks",
       "author": "John Doe",
       "active": true,
-      "installed_at": 1735689600
+      "installed_at": [CURRENT_TIMESTAMP]
     }
   ]
 }
@@ -1865,7 +1865,7 @@ Rate limit information is included in response headers:
 ```
 X-RateLimit-Limit: 1000
 X-RateLimit-Remaining: 999
-X-RateLimit-Reset: 1735693200
+X-RateLimit-Reset: [CURRENT_TIMESTAMP]0
 ```
 
 When rate limit is exceeded, the API returns `429 Too Many Requests`.

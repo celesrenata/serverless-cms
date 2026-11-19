@@ -2,7 +2,7 @@
 
 ## The 5-Domain Limit
 
-AWS WAF CAPTCHA API keys are limited to **5 domains per key**. This is important to plan for if you're managing multiple sites or environments.
+AWS WAF CAPTCHA API keys are limited to **5 domains per key** (as of 2026). This is important to plan for if you're managing multiple sites or environments.
 
 ## Domain Counting
 

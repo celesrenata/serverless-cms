@@ -337,7 +337,7 @@ Triggered after a media file is uploaded to S3.
     'data': {
         'id': 'media-123',
         'filename': 'image.jpg',
-        's3_key': 'uploads/2024/01/image.jpg',
+        's3_key': 'uploads/[YEAR]/01/image.jpg',
         's3_url': 'https://...',
         'mime_type': 'image/jpeg',
         'size': 1048576
@@ -385,7 +385,7 @@ Customize thumbnail generation for uploaded images.
 {
     'hook': 'thumbnail_generate',
     'data': {
-        's3_key': 'uploads/2024/01/image.jpg',
+        's3_key': 'uploads/[YEAR]/01/image.jpg',
         'sizes': ['small', 'medium', 'large']
     },
     'settings': {}
