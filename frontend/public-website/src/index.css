@@ -2,6 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Theme-aware remapping of hardcoded Tailwind palette classes.
+ *
+ * Several pages (Blog, Post, Gallery, NotFound, PostCard, Header) still use
+ * hardcoded palette utilities like bg-white and text-gray-900 instead of the
+ * theme-token utilities (bg-theme-surface, text-theme-text). On dark themes
+ * those render dark-on-dark and become unreadable.
+ *
+ * ThemeProvider sets data-theme-mode="dark"|"light" on <html> based on the
+ * active theme's background luminance. For dark themes we remap the common
+ * hardcoded classes to the theme tokens so every page adapts automatically.
+ * Light themes keep the original palette (which is already light-on-light
+ * safe), so no overrides are needed for them.
+ */
+[data-theme-mode="dark"] .bg-white {
+  background-color: rgb(var(--color-surface)) !important;
+}
+[data-theme-mode="dark"] .bg-white\/90,
+[data-theme-mode="dark"] .bg-white\/95 {
+  background-color: rgb(var(--color-surface) / 0.92) !important;
+}
+[data-theme-mode="dark"] .bg-gray-50,
+[data-theme-mode="dark"] .bg-gray-100 {
+  background-color: rgb(var(--color-background-alt)) !important;
+}
+
+[data-theme-mode="dark"] .text-gray-900,
+[data-theme-mode="dark"] .text-gray-800 {
+  color: rgb(var(--color-text)) !important;
+}
+[data-theme-mode="dark"] .text-gray-700,
+[data-theme-mode="dark"] .text-gray-600 {
+  color: rgb(var(--color-text-muted)) !important;
+}
+[data-theme-mode="dark"] .text-gray-500,
+[data-theme-mode="dark"] .text-gray-400 {
+  color: rgb(var(--color-text-muted) / 0.8) !important;
+}
+
+[data-theme-mode="dark"] .border-gray-200,
+[data-theme-mode="dark"] .border-gray-300 {
+  border-color: rgb(var(--color-border)) !important;
+}
+
 /* Comment Components */
 @layer components {
   .comment-form {

@@ -42,22 +42,28 @@ export const LoadingIndicator: React.FC = () => {
     const origOpen = XMLHttpRequest.prototype.open;
     const origSend = XMLHttpRequest.prototype.send;
 
+    // Flag marking an XHR as counted. Stored on the instance so both the
+    // open and send patches can see it (a closure variable in patchOpen
+    // would be invisible to patchSend, leaving the counter stuck).
+    const COUNTED_FLAG = '__cmsLoadingCounted';
+
     const patchOpen = function (this: XMLHttpRequest, ...args: any[]) {
-      // Only count once per request, even if open() is called multiple times
-      let counted = false;
+      const xhr = this;
+      // Only decrement once per request, even if open() is called multiple times
       const listener = () => {
-        if (counted) {
-          counted = false;
+        if ((xhr as any)[COUNTED_FLAG]) {
+          (xhr as any)[COUNTED_FLAG] = false;
           count = Math.max(0, count - 1);
           update();
         }
-        this.removeEventListener('loadend', listener);
+        xhr.removeEventListener('loadend', listener);
       };
-      this.addEventListener('loadend', listener);
-      return origOpen.apply(this, args as any);
+      xhr.addEventListener('loadend', listener);
+      return origOpen.apply(xhr, args as any);
     };
 
     const patchSend = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
+      (this as any)[COUNTED_FLAG] = true;
       count++;
       update();
       return origSend.call(this, body);

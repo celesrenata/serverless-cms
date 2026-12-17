@@ -154,6 +154,26 @@ function toKebab(str: string): string {
   return str.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 }
 
+/**
+ * Determine whether a theme is "dark" based on the relative luminance of its
+ * background color. Used to set data-theme-mode so global CSS can remap the
+ * hardcoded Tailwind palette classes (bg-white, text-gray-900, …) that pages
+ * still use, instead of leaving them light-on-light or dark-on-dark.
+ */
+export function isDarkTokens(tokens: ThemeTokens): boolean {
+  const [r, g, b] = tokens.colors.background
+    .split(/[\s,]+/)
+    .map((v) => Number.parseFloat(v));
+  if ([r, g, b].some((v) => Number.isNaN(v))) return false;
+  // Relative luminance per WCAG (sRGB)
+  const channel = (c: number): number => {
+    const cs = c / 255;
+    return cs <= 0.03928 ? cs / 12.92 : ((cs + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  return luminance < 0.5;
+}
+
 // --- Build CSS custom properties map from tokens ---
 // eslint-disable-next-line react-refresh/only-export-components
 export function buildCSSVariables(tokens: ThemeTokens): Map<string, string> {
@@ -284,6 +304,12 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
       // Set data-theme attribute (Req 4.1)
       root.setAttribute('data-theme', activeTheme);
+
+      // Set data-theme-mode (dark|light) based on the theme's background luminance.
+      // Components and pages that use hardcoded Tailwind palette classes (bg-white,
+      // text-gray-900, …) are remapped to theme tokens by CSS keyed on this
+      // attribute, so dark themes don't render dark-on-dark text.
+      root.setAttribute('data-theme-mode', isDarkTokens(tokens) ? 'dark' : 'light');
 
       // Remove stale vars
       for (const prev of previousVarsRef.current) {
