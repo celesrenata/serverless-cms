@@ -82,13 +82,18 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       // <pre> — flattening code blocks into one run-together line. Bypass it:
       // parse the HTML into a ProseMirror fragment ourselves (no stripping)
       // and hand the fragment to setContent, which accepts fragments as-is.
+      //
+      // Do NOT pass a global preserveWhitespace:'full' — that also preserves
+      // the "\n" between block elements (</p>\n<p>), which TipTap turns into
+      // empty paragraphs and the layout fills with stray vertical gaps. The
+      // CodeBlock extension's own parseHTML rule already sets
+      // preserveWhitespace:'full' for <pre>, so code-block newlines survive
+      // without the global option.
       const parsed = new DOMParser().parseFromString(
         `<body>${content}</body>`,
         'text/html',
       );
-      const fragment = PMDOMParser.fromSchema(editor.schema).parse(parsed.body, {
-        preserveWhitespace: 'full',
-      });
+      const fragment = PMDOMParser.fromSchema(editor.schema).parse(parsed.body);
       editor.commands.setContent(fragment, false);
     }
   }, [content, editor]);
