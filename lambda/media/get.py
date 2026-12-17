@@ -52,7 +52,10 @@ def handler(event, context):
         if 'thumbnails' in media:
             for size, url in media['thumbnails'].items():
                 media['thumbnails'][size] = convert_s3_url_to_cdn(url)
-        
+
+        # Strip internal search key from the response
+        media.pop('search_key', None)
+
         return {
             'statusCode': 200,
             'headers': {

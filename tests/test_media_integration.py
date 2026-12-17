@@ -148,9 +148,9 @@ class TestMediaManagement:
     def test_list_media(self, dynamodb_mock, test_user_id):
         """Test listing media files."""
         from shared.db import MediaRepository
-        
+
         media_repo = MediaRepository()
-        
+
         # Create multiple media items
         now = int(datetime.now().timestamp())
         for i in range(3):
@@ -166,11 +166,162 @@ class TestMediaManagement:
                 'uploaded_at': now + i
             }
             media_repo.create(media_item)
-        
+
         # List media
         result = media_repo.list_media(limit=10)
-        
+
         assert len(result['items']) == 3
+
+    def test_list_media_search(self, dynamodb_mock, test_user_id):
+        """Test server-side search matches filename, alt text and caption."""
+        from shared.db import MediaRepository
+
+        media_repo = MediaRepository()
+        now = int(datetime.now().timestamp())
+
+        items = [
+            {'filename': 'mountain-sunset.jpg', 'metadata': {}},
+            {'filename': 'beach.jpg', 'metadata': {'alt_text': 'golden gate bridge'}},
+            {'filename': 'city.jpg', 'metadata': {'caption': 'sunset over the bay'}},
+            {'filename': 'forest.jpg', 'metadata': {'tags': ['trees', 'green']}},
+        ]
+        for i, item in enumerate(items):
+            media_repo.create({
+                'id': str(uuid.uuid4()),
+                'filename': item['filename'],
+                's3_key': f'uploads/{item["filename"]}',
+                's3_url': f'https://example.com/{item["filename"]}',
+                'mime_type': 'image/jpeg',
+                'size': 1024,
+                'metadata': item['metadata'],
+                'uploaded_by': test_user_id,
+                'uploaded_at': now + i,
+            })
+
+        # Filename match (case-insensitive)
+        result = media_repo.list_media(limit=10, search='MOUNTAIN')
+        assert len(result['items']) == 1
+        assert result['items'][0]['filename'] == 'mountain-sunset.jpg'
+
+        # Alt text match
+        result = media_repo.list_media(limit=10, search='bridge')
+        assert len(result['items']) == 1
+        assert result['items'][0]['filename'] == 'beach.jpg'
+
+        # Caption match
+        result = media_repo.list_media(limit=10, search='sunset')
+        assert len(result['items']) == 2
+        filenames = {i['filename'] for i in result['items']}
+        assert 'city.jpg' in filenames
+        assert 'mountain-sunset.jpg' in filenames
+
+        # Tag match
+        result = media_repo.list_media(limit=10, search='trees')
+        assert len(result['items']) == 1
+        assert result['items'][0]['filename'] == 'forest.jpg'
+
+        # Multiple terms (AND)
+        result = media_repo.list_media(limit=10, search='sunset bay')
+        assert len(result['items']) == 1
+        assert result['items'][0]['filename'] == 'city.jpg'
+
+        # No match
+        result = media_repo.list_media(limit=10, search='nonexistent')
+        assert len(result['items']) == 0
+
+    def test_list_media_type_filter(self, dynamodb_mock, test_user_id):
+        """Test type filtering by mime prefix."""
+        from shared.db import MediaRepository
+
+        media_repo = MediaRepository()
+        now = int(datetime.now().timestamp())
+
+        items = [
+            ('photo.jpg', 'image/jpeg'),
+            ('clip.mp4', 'video/mp4'),
+            ('doc.pdf', 'application/pdf'),
+        ]
+        for i, (filename, mime) in enumerate(items):
+            media_repo.create({
+                'id': str(uuid.uuid4()),
+                'filename': filename,
+                's3_key': f'uploads/{filename}',
+                's3_url': f'https://example.com/{filename}',
+                'mime_type': mime,
+                'size': 1024,
+                'metadata': {},
+                'uploaded_by': test_user_id,
+                'uploaded_at': now + i,
+            })
+
+        result = media_repo.list_media(limit=10, type_filter='image')
+        assert len(result['items']) == 1
+        assert result['items'][0]['mime_type'] == 'image/jpeg'
+
+        result = media_repo.list_media(limit=10, type_filter='video')
+        assert len(result['items']) == 1
+        assert result['items'][0]['mime_type'] == 'video/mp4'
+
+        result = media_repo.list_media(limit=10, type_filter='document')
+        assert len(result['items']) == 1
+        assert result['items'][0]['mime_type'] == 'application/pdf'
+
+    def test_list_media_search_and_type(self, dynamodb_mock, test_user_id):
+        """Test combined search + type filter."""
+        from shared.db import MediaRepository
+
+        media_repo = MediaRepository()
+        now = int(datetime.now().timestamp())
+
+        items = [
+            ('sunset-photo.jpg', 'image/jpeg'),
+            ('sunset-clip.mp4', 'video/mp4'),
+            ('sunset-doc.pdf', 'application/pdf'),
+        ]
+        for i, (filename, mime) in enumerate(items):
+            media_repo.create({
+                'id': str(uuid.uuid4()),
+                'filename': filename,
+                's3_key': f'uploads/{filename}',
+                's3_url': f'https://example.com/{filename}',
+                'mime_type': mime,
+                'size': 1024,
+                'metadata': {},
+                'uploaded_by': test_user_id,
+                'uploaded_at': now + i,
+            })
+
+        result = media_repo.list_media(limit=10, search='sunset', type_filter='image')
+        assert len(result['items']) == 1
+        assert result['items'][0]['mime_type'] == 'image/jpeg'
+
+    def test_media_search_key_maintained_on_update(self, dynamodb_mock, test_user_id):
+        """Test that search_key is recomputed when filename or metadata changes."""
+        from shared.db import MediaRepository
+
+        media_repo = MediaRepository()
+        media_id = str(uuid.uuid4())
+        media_repo.create({
+            'id': media_id,
+            'filename': 'original.jpg',
+            's3_key': 'uploads/original.jpg',
+            's3_url': 'https://example.com/original.jpg',
+            'mime_type': 'image/jpeg',
+            'size': 1024,
+            'metadata': {},
+            'uploaded_by': test_user_id,
+            'uploaded_at': int(datetime.now().timestamp()),
+        })
+
+        # Update filename
+        media_repo.update(media_id, {'filename': 'renamed-photo.jpg'})
+        result = media_repo.list_media(limit=10, search='renamed')
+        assert len(result['items']) == 1
+
+        # Update metadata alt_text
+        media_repo.update(media_id, {'metadata': {'alt_text': 'a beautiful landscape'}})
+        result = media_repo.list_media(limit=10, search='landscape')
+        assert len(result['items']) == 1
     
     def test_get_media_by_id(self, dynamodb_mock, test_user_id, test_media_data):
         """Test retrieving media by ID."""

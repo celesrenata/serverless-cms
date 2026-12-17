@@ -212,7 +212,10 @@ def handler(event, context, user_id, role):
         
         # Save to database
         result = media_repo.create(media_item)
-        
+
+        # Strip internal search key from the response
+        result.pop('search_key', None)
+
         return {
             'statusCode': 201,
             'headers': {

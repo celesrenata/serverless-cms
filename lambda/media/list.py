@@ -19,25 +19,31 @@ media_repo = MediaRepository()
 
 def handler(event, context):
     """
-    List media with pagination.
-    
+    List media with pagination, search and type filtering.
+
     GET /api/v1/media
-    
+
     Query parameters:
     - limit: Number of items to return (default: 20, max: 100)
     - last_key: Pagination token from previous response
-    
+    - search: Case-insensitive substring to match filename, alt text, caption
+    - type: Filter by media type ('image', 'video', 'document')
+
     Returns paginated list of media items.
     """
     try:
         # Get query parameters
         params = event.get('queryStringParameters') or {}
-        
+
         # Parse limit
         limit = int(params.get('limit', 20))
         if limit > 100:
             limit = 100
-        
+
+        # Parse search and type filters
+        search = params.get('search') or None
+        type_filter = params.get('type') or None
+
         # Parse last_key for pagination
         last_key = None
         if params.get('last_key'):
@@ -52,7 +58,7 @@ def handler(event, context):
                     'headers': {'Content-Type': 'application/json'},
                     'body': json.dumps({'error': 'Invalid last_key format'})
                 }
-        
+
         # Get total count (separate count query - no data transfer)
         count_response = media_repo.table.scan(Select='COUNT')
         total_count = count_response.get('Count', 0)
@@ -63,10 +69,15 @@ def handler(event, context):
                 ExclusiveStartKey=count_response['LastEvaluatedKey']
             )
             total_count += count_response.get('Count', 0)
-        
+
         # Get media list
-        result = media_repo.list_media(limit=limit, last_key=last_key)
-        
+        result = media_repo.list_media(
+            limit=limit,
+            last_key=last_key,
+            search=search,
+            type_filter=type_filter
+        )
+
         # Convert S3 URLs to CloudFront URLs
         for item in result['items']:
             if 's3_url' in item:
@@ -74,7 +85,9 @@ def handler(event, context):
             if 'thumbnails' in item:
                 for size, url in item['thumbnails'].items():
                     item['thumbnails'][size] = convert_s3_url_to_cdn(url)
-        
+            # Strip internal search key from the response
+            item.pop('search_key', None)
+
         # Ensure last_key values are JSON-serializable as correct types
         response_last_key = result['last_key']
         if response_last_key and 'uploaded_at' in response_last_key:
@@ -92,7 +105,7 @@ def handler(event, context):
                 'total_count': total_count
             }, default=str)
         }
-    
+
     except Exception as e:
         print(f"Error listing media: {e}")
         return {
