@@ -207,8 +207,11 @@ def handler(event, context, user_id, role):
                 content_item['section_id'] = section_id
                 content_item['section_path_ids'] = compute_section_path_ids(section_record)
             else:
-                # Empty/null section_id means unassign
-                content_item['section_id'] = ''
+                # Empty/null section_id means unassign. DynamoDB rejects empty
+                # strings as GSI key values (section_id-published_at-index), so
+                # omit the attribute entirely — the item then simply isn't
+                # indexed in the section GSI, which is correct for unassigned
+                # content. section_path_ids stays as an empty list attribute.
                 content_item['section_path_ids'] = []
         
         # Validate and store content_markdown

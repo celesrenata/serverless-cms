@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from './theme/ThemeProvider';
 import { AuthProvider } from './hooks/useAuth';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AdminLayout } from './components/Layout/AdminLayout';
@@ -31,37 +32,39 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route
-              element={
-                <ProtectedRoute>
-                  <AdminLayout />
-                </ProtectedRoute>
-              }
-            >
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/content" element={<ContentList />} />
-              <Route path="/content/new" element={<ContentEditor />} />
-              <Route path="/content/edit/:id" element={<ContentEditor />} />
-              <Route path="/sections" element={<SectionManager />} />
-              <Route path="/media" element={<MediaLibrary />} />
-              <Route path="/users" element={<Users />} />
-              <Route path="/comments" element={<Comments />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/backup" element={<BackupRestore />} />
-              <Route path="/appearance" element={<Appearance />} />
-              <Route path="/plugins" element={<Plugins />} />
-              <Route path="/appearance/new" element={<ThemeEditor />} />
-              <Route path="/appearance/edit/:id" element={<ThemeEditor />} />
-              <Route path="/profile" element={<Profile />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <AdminLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/content" element={<ContentList />} />
+                <Route path="/content/new" element={<ContentEditor />} />
+                <Route path="/content/edit/:id" element={<ContentEditor />} />
+                <Route path="/sections" element={<SectionManager />} />
+                <Route path="/media" element={<MediaLibrary />} />
+                <Route path="/users" element={<Users />} />
+                <Route path="/comments" element={<Comments />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/backup" element={<BackupRestore />} />
+                <Route path="/appearance" element={<Appearance />} />
+                <Route path="/plugins" element={<Plugins />} />
+                <Route path="/appearance/new" element={<ThemeEditor />} />
+                <Route path="/appearance/edit/:id" element={<ThemeEditor />} />
+                <Route path="/profile" element={<Profile />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

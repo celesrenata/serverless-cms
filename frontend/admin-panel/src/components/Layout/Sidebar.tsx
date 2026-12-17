@@ -15,19 +15,23 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 bg-gray-900 text-white min-h-screen fixed left-0 top-0">
+    <aside className="w-64 bg-theme-background-alt text-theme-text min-h-screen fixed left-0 top-0 border-r border-theme-border">
       <div className="p-6">
-        <h1 className="text-2xl font-bold">CMS Admin</h1>
+        <h1 className="text-2xl font-bold text-theme-text">
+          <span className="text-theme-primary">CMS</span> Admin
+        </h1>
       </div>
-      
+
       <nav className="mt-6">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `flex items-center px-6 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors ${
-                isActive ? 'bg-gray-800 text-white border-l-4 border-blue-500' : ''
+              `flex items-center px-6 py-3 text-theme-text-muted hover:bg-theme-surface hover:text-theme-text transition-colors ${
+                isActive
+                  ? 'bg-theme-surface text-theme-text border-l-4 border-theme-primary'
+                  : ''
               }`
             }
           >

@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { render, type RenderOptions } from '@testing-library/react';
 import { AuthContext, type AuthContextType } from '../../contexts/AuthContext';
 import { createMockAuthContext, type MockAuthOptions } from './createMockAuthContext';
+import { ThemeProvider } from '../../theme/ThemeProvider';
 
 export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
   queryClient?: QueryClient;
@@ -37,17 +38,19 @@ export function renderWithProviders(
   function Wrapper({ children }: { children: React.ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <AuthContext.Provider value={authContext}>
-          <MemoryRouter initialEntries={[route]}>
-            {routePath ? (
-              <Routes>
-                <Route path={routePath} element={<>{children}</>} />
-              </Routes>
-            ) : (
-              children
-            )}
-          </MemoryRouter>
-        </AuthContext.Provider>
+        <ThemeProvider>
+          <AuthContext.Provider value={authContext}>
+            <MemoryRouter initialEntries={[route]}>
+              {routePath ? (
+                <Routes>
+                  <Route path={routePath} element={<>{children}</>} />
+                </Routes>
+              ) : (
+                children
+              )}
+            </MemoryRouter>
+          </AuthContext.Provider>
+        </ThemeProvider>
       </QueryClientProvider>
     );
   }

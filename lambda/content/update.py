@@ -26,6 +26,7 @@ except ImportError:
         validate_content_markdown,
     )
 from boto3.dynamodb.conditions import Attr
+from shared.db import _REMOVE_SENTINEL
 
 
 content_repo = ContentRepository()
@@ -209,8 +210,11 @@ def handler(event, context, user_id, role):
                 updates['section_id'] = section_id
                 updates['section_path_ids'] = compute_section_path_ids(section_record)
             else:
-                # Empty/null section_id means unassign
-                updates['section_id'] = ''
+                # Empty/null section_id means unassign. DynamoDB rejects empty
+                # strings as GSI key values (section_id-published_at-index), so
+                # REMOVE the attribute instead — the item then leaves the
+                # section GSI, which is correct for unassigned content.
+                updates['section_id'] = _REMOVE_SENTINEL
                 updates['section_path_ids'] = []
         
         # Validate and store content_markdown

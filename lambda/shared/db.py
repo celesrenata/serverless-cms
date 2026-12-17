@@ -8,6 +8,11 @@ from typing import Dict, List, Any, Optional
 import os
 from decimal import Decimal
 
+# Sentinel meaning "remove this attribute from the item" in update expressions.
+# DynamoDB rejects empty strings as GSI key attribute values, so unassigning a
+# GSI key attribute (e.g. section_id) must REMOVE it rather than SET ''.
+_REMOVE_SENTINEL = '__remove__'
+
 
 dynamodb = boto3.resource('dynamodb')
 
@@ -165,23 +170,45 @@ class ContentRepository:
             raise Exception(f"Failed to list content: {str(e)}")
     
     def update(self, content_id: str, created_at: int, updates: Dict[str, Any]) -> Dict[str, Any]:
-        """Update content item."""
+        """Update content item.
+
+        Values equal to the module-level _REMOVE_SENTINEL cause the attribute
+        to be REMOVEd from the item (needed for unassigning GSI key attributes,
+        which DynamoDB rejects as empty strings).
+        """
         try:
             # Build update expression dynamically
             update_expr_parts = []
+            remove_expr_parts = []
             expr_attr_names = {}
             expr_attr_values = {}
-            
+
             for idx, (key, value) in enumerate(updates.items()):
                 # Use sanitized aliases to handle keys with special characters
                 safe_alias = f"#attr{idx}"
+                if value is _REMOVE_SENTINEL:
+                    remove_expr_parts.append(safe_alias)
+                    expr_attr_names[safe_alias] = key
+                    continue
                 safe_value = f":val{idx}"
                 update_expr_parts.append(f"{safe_alias} = {safe_value}")
                 expr_attr_names[safe_alias] = key
                 expr_attr_values[safe_value] = value
-            
-            update_expr = "SET " + ", ".join(update_expr_parts)
-            
+
+            expr_clauses = []
+            if update_expr_parts:
+                expr_clauses.append("SET " + ", ".join(update_expr_parts))
+            if remove_expr_parts:
+                expr_clauses.append("REMOVE " + ", ".join(remove_expr_parts))
+            update_expr = " ".join(expr_clauses)
+
+            if not update_expr:
+                # Nothing to update — return the current item
+                response = self.table.get_item(
+                    Key={'id': content_id, 'created_at': created_at}
+                )
+                return response.get('Item', {})
+
             response = self.table.update_item(
                 Key={
                     'id': content_id,
@@ -189,7 +216,7 @@ class ContentRepository:
                 },
                 UpdateExpression=update_expr,
                 ExpressionAttributeNames=expr_attr_names,
-                ExpressionAttributeValues=expr_attr_values,
+                ExpressionAttributeValues=expr_attr_values or None,
                 ReturnValues='ALL_NEW'
             )
             return response.get('Attributes')

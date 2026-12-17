@@ -4,39 +4,126 @@
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900;
+    @apply bg-theme-background text-theme-text;
+    font-family: var(--font-body, ui-sans-serif, system-ui, -apple-system, sans-serif);
   }
+}
+
+/*
+ * Theme remap layer (same technique as the public website).
+ * ThemeProvider sets data-theme-mode="dark"|"light" on <html> based on the
+ * active theme's background luminance. Most admin pages still use the
+ * hardcoded Tailwind palette (bg-white, text-gray-900, bg-blue-600, …), so
+ * for dark themes we remap those classes to theme tokens — every page adapts
+ * automatically without touching each component.
+ * Light themes keep the original palette (light-on-light safe), so no
+ * overrides are needed for them.
+ */
+[data-theme-mode="dark"] .bg-white {
+  background-color: rgb(var(--color-surface)) !important;
+}
+[data-theme-mode="dark"] .bg-white\/90,
+[data-theme-mode="dark"] .bg-white\/95 {
+  background-color: rgb(var(--color-surface) / 0.92) !important;
+}
+[data-theme-mode="dark"] .bg-gray-50,
+[data-theme-mode="dark"] .bg-gray-100 {
+  background-color: rgb(var(--color-background-alt)) !important;
+}
+[data-theme-mode="dark"] .bg-gray-200 {
+  background-color: rgb(var(--color-surface-alt)) !important;
+}
+[data-theme-mode="dark"] .bg-gray-300 {
+  background-color: rgb(var(--color-border)) !important;
+}
+[data-theme-mode="dark"] .bg-gray-800,
+[data-theme-mode="dark"] .bg-gray-900 {
+  background-color: rgb(var(--color-surface)) !important;
+}
+
+[data-theme-mode="dark"] .text-gray-900,
+[data-theme-mode="dark"] .text-gray-800 {
+  color: rgb(var(--color-text)) !important;
+}
+[data-theme-mode="dark"] .text-gray-700,
+[data-theme-mode="dark"] .text-gray-600 {
+  color: rgb(var(--color-text-muted)) !important;
+}
+[data-theme-mode="dark"] .text-gray-500,
+[data-theme-mode="dark"] .text-gray-400 {
+  color: rgb(var(--color-text-muted) / 0.8) !important;
+}
+[data-theme-mode="dark"] .text-gray-300,
+[data-theme-mode="dark"] .text-gray-200,
+[data-theme-mode="dark"] .text-gray-100 {
+  color: rgb(var(--color-text)) !important;
+}
+
+[data-theme-mode="dark"] .border-gray-200,
+[data-theme-mode="dark"] .border-gray-300,
+[data-theme-mode="dark"] .border-gray-400 {
+  border-color: rgb(var(--color-border)) !important;
+}
+[data-theme-mode="dark"] .ring-gray-500 {
+  --tw-ring-color: rgb(var(--color-border)) !important;
+}
+
+/* Blue accent classes → theme primary */
+[data-theme-mode="dark"] .bg-blue-600,
+[data-theme-mode="dark"] .hover\:bg-blue-700:hover {
+  background-color: rgb(var(--color-primary)) !important;
+}
+[data-theme-mode="dark"] .bg-blue-50 {
+  background-color: rgb(var(--color-primary) / 0.15) !important;
+}
+[data-theme-mode="dark"] .text-blue-600,
+[data-theme-mode="dark"] .text-blue-700,
+[data-theme-mode="dark"] .text-blue-800 {
+  color: rgb(var(--color-primary)) !important;
+}
+[data-theme-mode="dark"] .border-blue-300,
+[data-theme-mode="dark"] .border-blue-500,
+[data-theme-mode="dark"] .border-blue-600 {
+  border-color: rgb(var(--color-primary)) !important;
+}
+[data-theme-mode="dark"] .focus\:ring-blue-500:focus {
+  --tw-ring-color: rgb(var(--color-primary)) !important;
+}
+
+/* Keep white text readable on primary backgrounds in both modes */
+[data-theme-mode="dark"] .text-white {
+  color: rgb(var(--color-on-primary, 255 255 255)) !important;
 }
 
 @layer components {
   .btn-primary {
-    @apply px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors;
+    @apply px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition-colors;
   }
-  
+
   .btn-secondary {
-    @apply px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors;
+    @apply px-4 py-2 bg-theme-surface-alt text-theme-text rounded-lg hover:opacity-80 transition-opacity;
   }
-  
+
   .btn-danger {
-    @apply px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors;
+    @apply px-4 py-2 bg-theme-error text-white rounded-lg hover:opacity-90 transition-opacity;
   }
-  
+
   .input {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
+    @apply w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary;
   }
-  
+
   .input-field {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
+    @apply w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary;
   }
-  
+
   .card {
-    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6;
+    @apply bg-theme-surface rounded-lg shadow-sm border border-theme-border p-6;
   }
 }
 
 /* TipTap Editor Styles */
 .ProseMirror {
-  @apply min-h-[300px] p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
+  @apply min-h-[300px] p-4 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary;
 }
 
 .ProseMirror > * + * {
@@ -56,11 +143,11 @@
 }
 
 .ProseMirror code {
-  @apply bg-gray-100 px-1 py-0.5 rounded text-sm font-mono;
+  @apply bg-theme-background-alt px-1 py-0.5 rounded text-sm font-mono;
 }
 
 .ProseMirror pre {
-  @apply bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto;
+  @apply bg-theme-background-alt text-theme-text p-4 rounded-lg overflow-x-auto;
 }
 
 .ProseMirror pre code {
@@ -76,11 +163,11 @@
 }
 
 .ProseMirror blockquote {
-  @apply border-l-4 border-gray-300 pl-4 italic;
+  @apply border-l-4 border-theme-border pl-4 italic;
 }
 
 .ProseMirror a {
-  @apply text-blue-600 hover:underline;
+  @apply text-theme-primary hover:underline;
 }
 
 .ProseMirror img {
