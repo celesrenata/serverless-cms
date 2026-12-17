@@ -47,46 +47,200 @@
 }
 
 /*
- * Markdown article content.
+ * Markdown article content — theme token mapping.
  *
- * The rendered markdown HTML (MarkdownContent / BlogContent, both wrapped in
- * .prose) uses raw tags with no text-color classes, so it inherits the body
- * color. The legacy [data-theme="dark"] body rules never match (data-theme
- * holds the theme ID, not "dark"), leaving article text at the browser
- * default black — unreadable on dark themes. Give prose content the theme's
- * text tokens explicitly for dark themes.
+ * The structural prose styling (heading scale, rhythm, lists, tables) comes
+ * from the @tailwindcss/typography plugin. This block maps the prose palette
+ * onto the active theme's CSS-variable tokens so article text is readable on
+ * every theme (dark and light). The legacy [data-theme="dark"] body rules in
+ * src/themes/dark.css never match (data-theme holds the theme ID, not
+ * "dark"), so without this the article text stays at the browser default.
  */
-[data-theme-mode="dark"] .prose {
-  color: rgb(var(--color-text-muted));
-}
-[data-theme-mode="dark"] .prose :is(h1, h2, h3, h4, h5, h6) {
+
+/* Body text */
+.prose {
   color: rgb(var(--color-text));
 }
-[data-theme-mode="dark"] .prose :is(strong, b) {
+.prose :is(p, li, td, th, figcaption, blockquote p, dt, dd) {
   color: rgb(var(--color-text));
 }
-[data-theme-mode="dark"] .prose a {
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  color: rgb(var(--color-text));
+}
+.prose :is(strong, b) {
+  color: rgb(var(--color-text));
+}
+
+/* Links */
+.prose a {
   color: rgb(var(--color-primary));
+  text-decoration-color: rgb(var(--color-primary) / 0.4);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
 }
-[data-theme-mode="dark"] .prose a:hover {
+.prose a:hover {
   color: rgb(var(--color-primary-hover));
+  text-decoration-color: rgb(var(--color-primary-hover));
 }
-[data-theme-mode="dark"] .prose blockquote {
+
+/* Muted / secondary text */
+.prose :is(figcaption, small) {
   color: rgb(var(--color-text-muted));
-  border-color: rgb(var(--color-border));
 }
-[data-theme-mode="dark"] .prose :is(code):not(pre code) {
+
+/* Inline code */
+.prose :not(pre) > code {
   color: rgb(var(--color-text));
   background-color: rgb(var(--color-background-alt));
+  border: 1px solid rgb(var(--color-border-light));
+  border-radius: 0.3em;
+  padding: 0.15em 0.4em;
+  font-weight: 500;
 }
-[data-theme-mode="dark"] .prose :is(th, td) {
+
+/* Tables */
+.prose :is(th, td) {
   border-color: rgb(var(--color-border));
 }
-[data-theme-mode="dark"] .prose hr {
+.prose thead th {
+  color: rgb(var(--color-text));
+  border-bottom-color: rgb(var(--color-border));
+}
+.prose tbody tr {
+  border-bottom-color: rgb(var(--color-border-light));
+}
+
+/* Dividers */
+.prose hr {
   border-color: rgb(var(--color-border));
 }
-[data-theme-mode="dark"] .prose figcaption {
-  color: rgb(var(--color-text-muted));
+
+/* Selection inside articles */
+.prose ::selection {
+  background-color: rgb(var(--color-primary) / 0.25);
+}
+
+/*
+ * Signature enhancements — the "beauty" layer on top of the typography
+ * plugin's structural defaults. Theme-token driven, so every theme gets
+ * the same treatment.
+ */
+
+/* Headings: breathing room + scroll anchor offset for TOC links */
+.prose :is(h2, h3) {
+  scroll-margin-top: 6rem;
+  letter-spacing: -0.01em;
+}
+.prose h2 {
+  margin-top: 2.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid rgb(var(--color-border-light));
+}
+.prose h3 {
+  margin-top: 2em;
+}
+
+/* Blockquotes become callouts: accent border, tinted surface, serif italic */
+.prose blockquote {
+  border-left: 4px solid rgb(var(--color-primary));
+  background-color: rgb(var(--color-background-alt) / 0.6);
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 1rem 1.25rem;
+  margin: 1.75em 0;
+  font-style: italic;
+}
+.prose blockquote p {
+  font-style: italic;
+}
+.prose blockquote :is(strong, b) {
+  font-style: normal;
+}
+
+/* Lists: comfortable rhythm, accent markers */
+.prose :is(ul, ol) > li {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+.prose ul > li::marker {
+  color: rgb(var(--color-primary));
+}
+.prose ol > li::marker {
+  color: rgb(var(--color-primary));
+  font-weight: 600;
+}
+
+/* Tables: framed, zebra-striped, rounded */
+.prose table {
+  border: 1px solid rgb(var(--color-border));
+  border-radius: 0.5rem;
+  overflow: hidden;
+  font-size: 0.95em;
+}
+.prose thead {
+  background-color: rgb(var(--color-background-alt));
+}
+.prose tbody tr:nth-child(even) {
+  background-color: rgb(var(--color-background-alt) / 0.45);
+}
+.prose th,
+.prose td {
+  padding: 0.6em 0.9em;
+}
+
+/* Dividers: soft gradient rule instead of a plain line */
+.prose hr {
+  border: none;
+  height: 1px;
+  margin: 3em auto;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgb(var(--color-border)),
+    transparent
+  );
+}
+
+/* Images and figures: rounded, subtle elevation */
+.prose :is(img) {
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1));
+}
+.prose figure {
+  margin: 2em 0;
+}
+.prose figcaption {
+  margin-top: 0.75em;
+  font-size: 0.875em;
+  text-align: center;
+}
+
+/* Code blocks: rounded frame that matches the article surface */
+.prose pre {
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--color-border-light));
+}
+
+/* Definition lists (remark-definition-list plugin) */
+.prose dt {
+  font-weight: 600;
+  color: rgb(var(--color-text));
+  margin-top: 1.25em;
+}
+.prose dd {
+  margin-top: 0.35em;
+  padding-left: 1em;
+  border-left: 2px solid rgb(var(--color-border-light));
+}
+
+/* Keyboard input (kbd tags from markdown) */
+.prose kbd {
+  background-color: rgb(var(--color-background-alt));
+  border: 1px solid rgb(var(--color-border));
+  border-bottom-width: 2px;
+  border-radius: 0.3em;
+  padding: 0.1em 0.45em;
+  font-size: 0.85em;
+  font-family: var(--font-family-mono, monospace);
 }
 
 /* Comment Components */
