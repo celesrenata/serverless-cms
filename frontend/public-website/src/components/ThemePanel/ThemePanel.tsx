@@ -205,7 +205,7 @@ function ThemePanel() {
         type="button"
         aria-label="Open theme panel"
         onClick={openPanel}
-        className="fixed bottom-4 right-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-theme-primary text-theme-text-inverse shadow-lg transition hover:scale-105 hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 md:bottom-6 md:right-6"
+        className="fixed bottom-4 right-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-theme-primary text-theme-on-primary shadow-lg transition hover:scale-105 hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 md:bottom-6 md:right-6"
       >
         <svg
           aria-hidden="true"
@@ -328,7 +328,7 @@ function ThemePanel() {
                               {isActive && (
                                 <span
                                   aria-label="Active theme"
-                                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-theme-primary text-xs text-theme-text-inverse"
+                                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-theme-primary text-xs text-theme-on-primary"
                                 >
                                   ✓
                                 </span>
@@ -377,7 +377,7 @@ function ThemePanel() {
                   <button
                     type="button"
                     onClick={handleImportClick}
-                    className="inline-flex items-center justify-center rounded-lg bg-theme-primary px-4 py-2 text-sm font-medium text-theme-text-inverse transition hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2"
+                    className="inline-flex items-center justify-center rounded-lg bg-theme-primary px-4 py-2 text-sm font-medium text-theme-on-primary transition hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2"
                   >
                     Import JSON
                   </button>

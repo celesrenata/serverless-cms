@@ -22,6 +22,7 @@ export default {
           text: 'rgb(var(--color-text) / <alpha-value>)',
           'text-muted': 'rgb(var(--color-text-muted) / <alpha-value>)',
           'text-inverse': 'rgb(var(--color-text-inverse) / <alpha-value>)',
+          'on-primary': 'rgb(var(--color-on-primary, 255 255 255) / <alpha-value>)',
           border: 'rgb(var(--color-border) / <alpha-value>)',
           'border-light': 'rgb(var(--color-border-light) / <alpha-value>)',
           accent: 'rgb(var(--color-accent) / <alpha-value>)',

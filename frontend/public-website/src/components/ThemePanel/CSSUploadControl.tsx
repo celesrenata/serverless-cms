@@ -90,7 +90,7 @@ export default function CSSUploadControl(): JSX.Element {
           type="button"
           onClick={handleChooseFile}
           disabled={status === 'validating'}
-          className="rounded-lg bg-theme-primary px-3 py-2 text-sm font-medium text-theme-text-inverse hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg bg-theme-primary px-3 py-2 text-sm font-medium text-theme-on-primary hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Choose file
         </button>

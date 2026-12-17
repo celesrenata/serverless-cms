@@ -184,14 +184,14 @@ export const Post = () => {
 
           {/* Comments Section */}
           {settings?.comments_enabled && (
-            <section className="border-t border-gray-200 pt-12 mt-12">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">
+            <section className="mt-12 border-t border-theme-border-light pt-12">
+              <h2 className="mb-6 text-2xl font-bold text-theme-text">
                 Comments
               </h2>
 
               {/* Comment Form */}
-              <div className="mb-8">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              <div className="mb-10">
+                <h3 className="mb-4 text-lg font-semibold text-theme-text">
                   Leave a Comment
                 </h3>
                 <CommentForm
@@ -204,18 +204,18 @@ export const Post = () => {
 
               {/* Comments List */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                <h3 className="mb-4 text-lg font-semibold text-theme-text">
                   {comments.length} {comments.length === 1 ? 'Comment' : 'Comments'}
                 </h3>
-                
+
                 {commentsLoading && (
                   <div className="flex justify-center py-8">
-                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <div className="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-theme-primary"></div>
                   </div>
                 )}
 
                 {commentsError && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+                  <div className="rounded-lg border border-theme-error/30 bg-theme-error/10 px-4 py-3 text-theme-error">
                     {commentsError}
                   </div>
                 )}

@@ -17,7 +17,7 @@ function cn(...classes: Array<string | false | null | undefined>) {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-theme-primary text-theme-text-inverse border-theme-primary hover:bg-theme-primary-hover active:opacity-80',
+    'bg-theme-primary text-theme-on-primary border-theme-primary hover:bg-theme-primary-hover active:opacity-80',
   secondary:
     'bg-theme-surface text-theme-text border-theme-border hover:bg-theme-surface-alt active:opacity-80',
   ghost:

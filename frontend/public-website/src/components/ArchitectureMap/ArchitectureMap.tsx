@@ -409,7 +409,7 @@ export function ArchitectureMap({
           onClick={() => setMode('simple')}
           className={`px-3 py-1.5 text-sm font-medium rounded-md border transition-colors ${
             mode === 'simple'
-              ? 'bg-theme-primary text-theme-text-inverse border-transparent'
+              ? 'bg-theme-primary text-theme-on-primary border-transparent'
               : 'bg-theme-surface text-theme-text border-theme-border hover:bg-theme-surface-alt'
           } focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2`}
         >
@@ -421,7 +421,7 @@ export function ArchitectureMap({
           onClick={() => setMode('technical')}
           className={`px-3 py-1.5 text-sm font-medium rounded-md border transition-colors ${
             mode === 'technical'
-              ? 'bg-theme-primary text-theme-text-inverse border-transparent'
+              ? 'bg-theme-primary text-theme-on-primary border-transparent'
               : 'bg-theme-surface text-theme-text border-theme-border hover:bg-theme-surface-alt'
           } focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2`}
         >

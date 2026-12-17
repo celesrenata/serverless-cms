@@ -185,6 +185,30 @@ export function buildCSSVariables(tokens: ThemeTokens): Map<string, string> {
     vars.set(`--color-${toKebab(key)}`, value);
   }
 
+  // Computed: readable text color on the primary color.
+  // textInverse is tuned for the page background (dark themes use near-black),
+  // so it is unreadable on a bright primary button. Pick white or near-black
+  // by WCAG relative luminance of the primary color instead.
+  const parseRgb = (value: string): [number, number, number] | null => {
+    const [r, g, b] = value.split(/[\s,]+/).map((v) => Number.parseFloat(v));
+    if ([r, g, b].some((v) => Number.isNaN(v))) return null;
+    return [r, g, b];
+  };
+  const channel = (c: number): number => {
+    const cs = c / 255;
+    return cs <= 0.03928 ? cs / 12.92 : ((cs + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = (rgb: [number, number, number]): number =>
+    0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+
+  const primaryRgb = parseRgb(tokens.colors.primary);
+  if (primaryRgb) {
+    // WCAG threshold: white text needs >= 4.5:1 contrast; pick whichever of
+    // white/near-black has higher contrast against the primary color.
+    const onPrimary = luminance(primaryRgb) > 0.4 ? '15 23 42' : '255 255 255';
+    vars.set('--color-on-primary', onPrimary);
+  }
+
   // Typography → --font-{kebab}
   vars.set('--font-family', tokens.typography.fontFamily);
   vars.set('--font-family-mono', tokens.typography.fontFamilyMono);

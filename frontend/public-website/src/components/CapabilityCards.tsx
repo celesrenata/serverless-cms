@@ -9,7 +9,7 @@ type Capability = {
   tags?: string[];
 };
 
-const iconClassName = 'h-6 w-6 text-theme-text-inverse';
+const iconClassName = 'h-6 w-6 text-theme-on-primary';
 
 const capabilities: Capability[] = [
   {
@@ -182,7 +182,7 @@ export function CapabilityCards() {
               }
             >
               <div
-                className={`mb-5 flex items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-accent text-theme-text-inverse shadow-lg shadow-theme-primary/30 ${
+                className={`mb-5 flex items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-accent text-theme-on-primary shadow-lg shadow-theme-primary/30 ${
                   capability.featured ? 'h-14 w-14' : 'h-12 w-12'
                 }`}
               >

@@ -41,7 +41,7 @@ export const Header: React.FC = () => {
             >
               <span
                 aria-hidden="true"
-                className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-theme-primary to-theme-accent text-sm text-theme-text-inverse shadow-md shadow-theme-primary/30"
+                className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-theme-primary to-theme-accent text-sm text-theme-on-primary shadow-md shadow-theme-primary/30"
               >
                 ✦
               </span>

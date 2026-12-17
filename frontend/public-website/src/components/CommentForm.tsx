@@ -178,11 +178,20 @@ export const CommentForm: React.FC<CommentFormProps> = ({
       {parentId && (
         <div className="reply-indicator">
           <p>Replying to comment</p>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="text-xs font-semibold underline underline-offset-2 hover:opacity-80"
+            >
+              Cancel reply
+            </button>
+          )}
         </div>
       )}
-      
+
       {error && (
-        <div className="error-message">
+        <div className="error-message" role="alert">
           {error}
         </div>
       )}
@@ -194,6 +203,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
           id="author_name"
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
+          placeholder="Your name"
           maxLength={100}
           required
           disabled={submitting}
@@ -201,12 +211,13 @@ export const CommentForm: React.FC<CommentFormProps> = ({
       </div>
 
       <div className="form-group">
-        <label htmlFor="author_email">Email * (will not be published)</label>
+        <label htmlFor="author_email">Email * <span className="font-normal text-theme-text-muted">(will not be published)</span></label>
         <input
           type="email"
           id="author_email"
           value={authorEmail}
           onChange={(e) => setAuthorEmail(e.target.value)}
+          placeholder="you@example.com"
           maxLength={255}
           required
           disabled={submitting}
@@ -219,12 +230,15 @@ export const CommentForm: React.FC<CommentFormProps> = ({
           id="comment_text"
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
+          placeholder="Share your thoughts…"
           maxLength={5000}
           rows={5}
           required
           disabled={submitting}
         />
-        <small>{commentText.length} / 5000 characters</small>
+        <small className={commentText.length > 4500 ? 'text-theme-warning' : undefined}>
+          {commentText.length} / 5000 characters
+        </small>
       </div>
 
       {captchaEnabled && (
@@ -235,9 +249,9 @@ export const CommentForm: React.FC<CommentFormProps> = ({
 
       <div className="form-actions">
         <button type="submit" disabled={submitting}>
-          {submitting ? 'Submitting...' : 'Submit Comment'}
+          {submitting ? 'Submitting…' : 'Submit Comment'}
         </button>
-        {onCancel && (
+        {onCancel && !parentId && (
           <button type="button" onClick={onCancel} disabled={submitting}>
             Cancel
           </button>

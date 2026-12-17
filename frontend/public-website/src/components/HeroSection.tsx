@@ -9,8 +9,8 @@ const architectureNodes = [
 ] as const;
 
 const toneClasses: Record<string, string> = {
-  primary: 'bg-theme-primary text-theme-text-inverse',
-  accent: 'bg-theme-accent text-theme-text-inverse',
+  primary: 'bg-theme-primary text-theme-on-primary',
+  accent: 'bg-theme-accent text-theme-on-primary',
   sky: 'bg-sky-500 text-white',
   violet: 'bg-violet-500 text-white',
 };

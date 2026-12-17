@@ -109,7 +109,7 @@ export const Blog = () => {
                   aria-pressed={selectedCategory === ''}
                   className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
                     selectedCategory === ''
-                      ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                      ? 'border-theme-primary bg-theme-primary text-theme-on-primary'
                       : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
                   }`}
                 >
@@ -123,7 +123,7 @@ export const Blog = () => {
                     aria-pressed={selectedCategory === category}
                     className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
                       selectedCategory === category
-                        ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                        ? 'border-theme-primary bg-theme-primary text-theme-on-primary'
                         : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
                     }`}
                   >
@@ -145,7 +145,7 @@ export const Blog = () => {
                   aria-pressed={selectedTag === ''}
                   className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
                     selectedTag === ''
-                      ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                      ? 'border-theme-primary bg-theme-primary text-theme-on-primary'
                       : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
                   }`}
                 >
@@ -159,7 +159,7 @@ export const Blog = () => {
                     aria-pressed={selectedTag === tag}
                     className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
                       selectedTag === tag
-                        ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                        ? 'border-theme-primary bg-theme-primary text-theme-on-primary'
                         : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
                     }`}
                   >
@@ -203,7 +203,7 @@ export const Blog = () => {
                   <button
                     onClick={handleLoadMore}
                     disabled={isLoadingMore}
-                    className="bg-theme-primary text-theme-text-inverse px-8 py-3 rounded-lg font-semibold hover:bg-theme-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-theme-primary text-theme-on-primary px-8 py-3 rounded-lg font-semibold hover:bg-theme-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isLoadingMore ? 'Loading…' : 'Load More Posts'}
                   </button>

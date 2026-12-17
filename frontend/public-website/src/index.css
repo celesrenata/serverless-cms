@@ -336,56 +336,56 @@
   font-family: var(--font-family-mono, monospace);
 }
 
-/* Comment Components */
+/* Comment Components — theme-token styled (layout redesign) */
 @layer components {
   .comment-form {
-    @apply bg-gray-50 p-6 rounded-lg;
+    @apply rounded-2xl border border-theme-border-light bg-theme-surface p-6 shadow-sm sm:p-8;
   }
 
   .comment-form .reply-indicator {
-    @apply mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 text-blue-700;
+    @apply mb-5 flex items-center justify-between gap-3 rounded-lg border border-theme-primary/20 bg-theme-primary/10 px-4 py-3 text-sm font-medium text-theme-primary;
   }
 
   .comment-form .error-message {
-    @apply mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded;
+    @apply mb-5 rounded-lg border border-theme-error/30 bg-theme-error/10 px-4 py-3 text-sm text-theme-error;
   }
 
   .comment-form .form-group {
-    @apply mb-4;
+    @apply mb-5;
   }
 
   .comment-form label {
-    @apply block text-sm font-medium text-gray-700 mb-1;
+    @apply mb-1.5 block text-sm font-semibold text-theme-text;
   }
 
   .comment-form input,
   .comment-form textarea {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+    @apply w-full rounded-lg border border-theme-border bg-theme-background px-3.5 py-2.5 text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-primary focus:outline-none focus:ring-2 focus:ring-theme-primary/30;
   }
 
   .comment-form input:disabled,
   .comment-form textarea:disabled {
-    @apply bg-gray-100 cursor-not-allowed;
+    @apply cursor-not-allowed bg-theme-surface-alt opacity-60;
   }
 
   .comment-form small {
-    @apply text-xs text-gray-500;
+    @apply text-xs text-theme-text-muted;
   }
 
   .comment-form .form-actions {
-    @apply flex gap-2 mb-2;
+    @apply mb-2 flex gap-2;
   }
 
   .comment-form button[type="submit"] {
-    @apply px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition;
+    @apply inline-flex items-center justify-center rounded-lg bg-theme-primary px-5 py-2.5 font-semibold text-theme-on-primary shadow-md shadow-theme-primary/25 transition-all duration-150 hover:-translate-y-0.5 hover:bg-theme-primary-hover hover:shadow-lg hover:shadow-theme-primary/30 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
   }
 
   .comment-form button[type="button"] {
-    @apply px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 disabled:bg-gray-100 disabled:cursor-not-allowed transition;
+    @apply inline-flex items-center justify-center rounded-lg border border-theme-border bg-transparent px-5 py-2.5 font-medium text-theme-text transition-colors duration-150 hover:bg-theme-surface-alt disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .comment-form .form-note {
-    @apply text-sm text-gray-600 italic;
+    @apply text-sm italic text-theme-text-muted;
   }
 
   .comment-list {
@@ -393,34 +393,34 @@
   }
 
   .no-comments {
-    @apply text-center py-8 text-gray-500;
+    @apply rounded-xl border border-dashed border-theme-border bg-theme-surface/50 py-10 text-center text-theme-text-muted;
   }
 
   .comment {
-    @apply bg-white border border-gray-200 rounded-lg p-4;
+    @apply rounded-xl border border-theme-border-light bg-theme-surface p-4;
   }
 
   .comment-header {
-    @apply flex items-center gap-2 mb-2;
+    @apply mb-2 flex items-center gap-2;
   }
 
   .comment-author {
-    @apply text-gray-900 font-semibold;
+    @apply text-sm font-semibold text-theme-text;
   }
 
   .comment-date {
-    @apply text-sm text-gray-500;
+    @apply text-xs text-theme-text-muted;
   }
 
   .comment-text {
-    @apply text-gray-700 mb-2 whitespace-pre-wrap;
+    @apply mb-2 whitespace-pre-line text-sm leading-relaxed text-theme-text;
   }
 
   .comment-reply-btn {
-    @apply text-sm text-blue-600 hover:text-blue-700 font-medium;
+    @apply mt-1 text-xs font-semibold uppercase tracking-wide text-theme-primary transition-colors duration-150 hover:text-theme-primary-hover;
   }
 
   .comment-replies {
-    @apply mt-4 space-y-4;
+    @apply mt-3 space-y-3;
   }
 }
