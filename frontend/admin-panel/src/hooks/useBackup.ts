@@ -101,8 +101,19 @@ export const useBackupSchedule = () => {
     queryFn: () => api.getBackupSchedule(),
   });
 
+  // The backend serializes DynamoDB Decimals as strings (default=str), so
+  // retention/last_run arrive as "7"/"0". Normalize to numbers so the form
+  // state and subsequent PUTs send integers the backend validates.
+  const schedule = query.data?.schedule
+    ? {
+        ...query.data.schedule,
+        retention: Number(query.data.schedule.retention) || 0,
+        last_run: Number(query.data.schedule.last_run) || 0,
+      }
+    : null;
+
   return {
-    schedule: query.data?.schedule || null,
+    schedule,
     isLoading: query.isLoading,
     error: query.error,
   };

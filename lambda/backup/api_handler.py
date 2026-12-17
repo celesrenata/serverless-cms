@@ -468,7 +468,17 @@ def _put_schedule(event, context, user_id, role):
         enabled = body.get('enabled', False)
         frequency = body.get('frequency', 'daily')
         components = body.get('components', ALL_COMPONENTS)
-        retention = body.get('retention', 7)
+        # Coerce retention/last_run to int — GET /backup/schedule serializes
+        # DynamoDB Decimals as strings (default=str), so clients that echo the
+        # values back would otherwise send "7" and fail isinstance(int).
+        try:
+            retention = int(body.get('retention', 7))
+        except (TypeError, ValueError):
+            retention = 0
+        try:
+            last_run = int(body.get('last_run', 0))
+        except (TypeError, ValueError):
+            last_run = 0
 
         if frequency not in ('daily', 'weekly', 'monthly'):
             return {
@@ -480,7 +490,7 @@ def _put_schedule(event, context, user_id, role):
                 }),
             }
 
-        if not isinstance(retention, int) or retention < 1 or retention > 365:
+        if retention < 1 or retention > 365:
             return {
                 'statusCode': 400,
                 'headers': HEADERS,
@@ -506,7 +516,7 @@ def _put_schedule(event, context, user_id, role):
             'frequency': frequency,
             'components': components,
             'retention': retention,
-            'last_run': body.get('last_run', 0),
+            'last_run': last_run,
         }
 
         # Save to settings table

@@ -140,23 +140,23 @@ export function Login() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-theme-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-theme-primary mx-auto"></div>
+          <p className="mt-4 text-theme-text-muted">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-screen flex items-center justify-center bg-theme-background py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-theme-surface rounded-xl shadow-lg border border-theme-border p-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-theme-text">
             Sign in to your account
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-sm text-theme-text-muted">
             Serverless CMS Admin Panel
           </p>
         </div>
@@ -198,10 +198,10 @@ export function Login() {
                 type="email"
                 autoComplete="email"
                 required
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                   validationErrors.email
                     ? 'border-red-300 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500'
-                    : 'border-gray-300 placeholder-gray-500 text-gray-900 focus:ring-blue-500 focus:border-blue-500'
+                    : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
                 } rounded-t-md focus:outline-none focus:z-10 sm:text-sm`}
                 placeholder="Email address"
                 value={email}
@@ -227,10 +227,10 @@ export function Login() {
                 type="password"
                 autoComplete="current-password"
                 required
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                   validationErrors.password
                     ? 'border-red-300 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500'
-                    : 'border-gray-300 placeholder-gray-500 text-gray-900 focus:ring-blue-500 focus:border-blue-500'
+                    : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
                 } rounded-b-md focus:outline-none focus:z-10 sm:text-sm`}
                 placeholder="Password"
                 value={password}
@@ -252,10 +252,10 @@ export function Login() {
             <button
               type="submit"
               disabled={isLoading}
-              className={`group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white ${
+              className={`group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-theme-on-primary ${
                 isLoading
-                  ? 'bg-blue-400 cursor-not-allowed'
-                  : 'bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500'
+                  ? 'bg-theme-primary/60 cursor-not-allowed'
+                  : 'bg-theme-primary hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-theme-primary'
               }`}
             >
               {isLoading ? (
@@ -290,14 +290,14 @@ export function Login() {
           </form>
         ) : (
           <form className="mt-8 space-y-6" onSubmit={handleNewPasswordSubmit}>
-              <div className="rounded-md bg-blue-50 p-4">
-                <p className="text-sm text-blue-800">
+              <div className="rounded-md bg-theme-primary/10 p-4">
+                <p className="text-sm text-theme-primary">
                   You must change your temporary password before continuing.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="newPassword" className="block text-sm font-medium text-theme-text">
                   New Password
                 </label>
                 <input
@@ -305,11 +305,11 @@ export function Login() {
                   name="newPassword"
                   type="password"
                   required
-                  className={`mt-1 appearance-none block w-full px-3 py-2 border ${
+                  className={`mt-1 appearance-none block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                     validationErrors.newPassword
                       ? 'border-red-300'
-                      : 'border-gray-300'
-                  } rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm`}
+                      : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
+                  } rounded-md shadow-sm focus:outline-none sm:text-sm`}
                   placeholder="Enter new password"
                   value={newPassword}
                   onChange={(e) => {
@@ -323,13 +323,13 @@ export function Login() {
                 {validationErrors.newPassword && (
                   <p className="mt-1 text-sm text-red-600">{validationErrors.newPassword}</p>
                 )}
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-theme-text-muted">
                   Must be at least 8 characters with uppercase, lowercase, number, and special character
                 </p>
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-theme-text">
                   Confirm Password
                 </label>
                 <input
@@ -337,11 +337,11 @@ export function Login() {
                   name="confirmPassword"
                   type="password"
                   required
-                  className={`mt-1 appearance-none block w-full px-3 py-2 border ${
+                  className={`mt-1 appearance-none block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                     validationErrors.confirmPassword
                       ? 'border-red-300'
-                      : 'border-gray-300'
-                  } rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm`}
+                      : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
+                  } rounded-md shadow-sm focus:outline-none sm:text-sm`}
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => {
@@ -361,10 +361,10 @@ export function Login() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white ${
+                  className={`w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-theme-on-primary ${
                     isLoading
-                      ? 'bg-blue-400 cursor-not-allowed'
-                      : 'bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500'
+                      ? 'bg-theme-primary/60 cursor-not-allowed'
+                      : 'bg-theme-primary hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-theme-primary'
                   }`}
                 >
                   {isLoading ? 'Changing Password...' : 'Change Password'}
