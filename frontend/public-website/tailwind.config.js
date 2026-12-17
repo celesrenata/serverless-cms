@@ -1,5 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // The site has its own theming system (ThemeProvider sets data-theme-mode on
+  // <html>), so Tailwind's `dark:` variants must follow that attribute instead
+  // of the OS prefers-color-scheme setting.
+  darkMode: ['selector', '[data-theme-mode="dark"]'],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
