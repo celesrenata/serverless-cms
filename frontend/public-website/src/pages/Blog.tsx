@@ -88,74 +88,106 @@ export const Blog = () => {
         canonical="/blog"
       />
 
-      <div className="bg-white min-h-screen">
+      <div className="bg-theme-background min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-8">Blog</h1>
+          <h1 className="text-4xl font-bold text-theme-text mb-2">Blog</h1>
+          <p className="text-theme-text-muted mb-8">
+            Technical writing on architecture, automation, and everything in
+            between.
+          </p>
 
-          {/* Filters */}
-          <div className="mb-8 flex flex-wrap gap-4">
-            {/* Category Filter */}
+          {/* Filters — pill buttons instead of native selects */}
+          <div className="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter posts">
             {categories.length > 0 && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+              <>
+                <span className="mr-1 text-sm font-medium text-theme-text-muted">
                   Category
-                </label>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('')}
+                  aria-pressed={selectedCategory === ''}
+                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
+                    selectedCategory === ''
+                      ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                      : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
+                  }`}
                 >
-                  <option value="">All Categories</option>
-                  {categories.map((category: string) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  All
+                </button>
+                {categories.map((category: string) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    aria-pressed={selectedCategory === category}
+                    className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
+                      selectedCategory === category
+                        ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                        : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </>
             )}
 
-            {/* Tag Filter */}
             {tags.length > 0 && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+              <>
+                <span className="mx-1 h-5 w-px bg-theme-border" aria-hidden="true" />
+                <span className="mr-1 text-sm font-medium text-theme-text-muted">
                   Tag
-                </label>
-                <select
-                  value={selectedTag}
-                  onChange={(e) => setSelectedTag(e.target.value)}
-                  className="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTag('')}
+                  aria-pressed={selectedTag === ''}
+                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
+                    selectedTag === ''
+                      ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                      : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
+                  }`}
                 >
-                  <option value="">All Tags</option>
-                  {tags.map((tag: string) => (
-                    <option key={tag} value={tag}>
-                      {tag}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  All
+                </button>
+                {tags.map((tag: string) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setSelectedTag(tag)}
+                    aria-pressed={selectedTag === tag}
+                    className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-background ${
+                      selectedTag === tag
+                        ? 'border-theme-primary bg-theme-primary text-theme-text-inverse'
+                        : 'border-theme-border bg-theme-surface text-theme-text-muted hover:border-theme-primary hover:text-theme-primary'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </>
             )}
 
             {/* Clear Filters */}
             {(selectedCategory || selectedTag) && (
-              <div className="flex items-end">
-                <button
-                  onClick={() => {
-                    setSelectedCategory('');
-                    setSelectedTag('');
-                  }}
-                  className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-                >
-                  Clear Filters
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('');
+                  setSelectedTag('');
+                }}
+                className="ml-1 text-sm font-medium text-theme-primary hover:text-theme-primary-hover"
+              >
+                Clear Filters
+              </button>
             )}
           </div>
 
           {/* Posts Grid */}
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-theme-primary"></div>
             </div>
           ) : filteredPosts && filteredPosts.length > 0 ? (
             <>
@@ -171,7 +203,7 @@ export const Blog = () => {
                   <button
                     onClick={handleLoadMore}
                     disabled={isLoadingMore}
-                    className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-theme-primary text-theme-text-inverse px-8 py-3 rounded-lg font-semibold hover:bg-theme-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isLoadingMore ? 'Loading…' : 'Load More Posts'}
                   </button>
@@ -180,7 +212,7 @@ export const Blog = () => {
             </>
           ) : (
             <div className="text-center py-12">
-              <p className="text-gray-600 text-lg">No posts found.</p>
+              <p className="text-theme-text-muted text-lg">No posts found.</p>
             </div>
           )}
         </div>

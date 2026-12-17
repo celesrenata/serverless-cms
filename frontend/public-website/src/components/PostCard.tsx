@@ -12,7 +12,7 @@ export const PostCard = ({ post }: PostCardProps) => {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <article className="bg-white rounded-lg shadow-sm hover:shadow-md transition overflow-hidden">
+    <article className="overflow-hidden rounded-xl border border-theme-border-light bg-theme-surface shadow-sm transition-all duration-150 hover:-translate-y-1 hover:border-theme-primary/30 hover:shadow-lg hover:shadow-theme-text/10">
       {coverImage && !imageFailed && (
         <Link to={`/blog/${post.slug}`}>
           <img
@@ -20,17 +20,17 @@ export const PostCard = ({ post }: PostCardProps) => {
             alt={post.title}
             loading="lazy"
             onError={() => setImageFailed(true)}
-            className="w-full h-48 object-cover hover:opacity-90 transition"
+            className="h-48 w-full object-cover transition-opacity duration-150 hover:opacity-90"
           />
         </Link>
       )}
       <div className="p-6">
         {post.metadata?.categories && post.metadata.categories.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-3">
+          <div className="mb-3 flex flex-wrap gap-2">
             {post.metadata.categories.map((category) => (
               <span
                 key={category}
-                className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded"
+                className="rounded-full bg-theme-primary/10 px-2.5 py-1 text-xs font-medium text-theme-primary"
               >
                 {category}
               </span>
@@ -38,12 +38,12 @@ export const PostCard = ({ post }: PostCardProps) => {
           </div>
         )}
         <Link to={`/blog/${post.slug}`}>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2 hover:text-blue-600 transition">
+          <h2 className="mb-2 text-2xl font-bold text-theme-text transition-colors duration-150 hover:text-theme-primary">
             {post.title}
           </h2>
         </Link>
-        <p className="text-gray-600 mb-4 line-clamp-3">{post.excerpt}</p>
-        <div className="flex items-center justify-between text-sm text-gray-500">
+        <p className="mb-4 line-clamp-3 text-theme-text-muted">{post.excerpt}</p>
+        <div className="flex items-center justify-between text-sm text-theme-text-muted">
           <span>By {post.author_name || 'Unknown Author'}</span>
           {post.published_at && (
             <time dateTime={new Date(post.published_at * 1000).toISOString()}>
@@ -52,11 +52,11 @@ export const PostCard = ({ post }: PostCardProps) => {
           )}
         </div>
         {post.metadata?.tags && post.metadata.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-4">
+          <div className="mt-4 flex flex-wrap gap-2">
             {post.metadata.tags.map((tag) => (
               <span
                 key={tag}
-                className="text-xs text-gray-500"
+                className="rounded-full border border-theme-border-light px-2 py-0.5 text-xs text-theme-text-muted"
               >
                 #{tag}
               </span>
@@ -67,3 +67,5 @@ export const PostCard = ({ post }: PostCardProps) => {
     </article>
   );
 };
+
+export default PostCard;

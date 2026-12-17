@@ -312,6 +312,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       // attribute, so dark themes don't render dark-on-dark text.
       root.setAttribute('data-theme-mode', isDarkTokens(tokens) ? 'dark' : 'light');
 
+      // Expose the motion override as a data attribute so global CSS
+      // (scroll-reveal entrances, hero orbs) can disable animation when the
+      // user explicitly chose "reduce" without waiting for a JS re-render.
+      root.setAttribute('data-motion', motionOverride);
+
       // Remove stale vars
       for (const prev of previousVarsRef.current) {
         if (!vars.has(prev)) {
@@ -328,7 +333,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [activeTheme, tokens]);
+  }, [activeTheme, tokens, motionOverride]);
 
   // --- Actions ---
 

@@ -103,10 +103,13 @@ export function ScrollReveal({
 
   const style: CSSProperties = {
     opacity: isVisible ? 1 : 0,
-    transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+    transform: isVisible ? 'translateY(0)' : 'translateY(24px)',
     transitionProperty: 'opacity, transform',
     transitionDuration: disableAnimation ? '0ms' : `${duration}ms`,
-    transitionTimingFunction: 'ease-out',
+    // Decelerate curve (interaction-design guidance): elements enter fast
+    // and settle gently, which reads as "settling into place" rather than
+    // a generic fade.
+    transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
     transitionDelay: disableAnimation ? '0ms' : `${delay}ms`,
     willChange: isVisible ? 'auto' : 'opacity, transform',
   };

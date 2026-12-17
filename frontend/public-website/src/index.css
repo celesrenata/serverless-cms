@@ -3,6 +3,99 @@
 @tailwind utilities;
 
 /*
+ * Motion design tokens (layout redesign).
+ *
+ * Timing/easing standards follow the interaction-design guidance from the
+ * skillpack research: 100-150ms micro-feedback (hovers), 200-300ms small
+ * transitions, and a decelerate curve (cubic-bezier(0.16, 1, 0.3, 1)) for
+ * elements entering the viewport. All animation is transform/opacity-only
+ * so reveals never cause layout shift (CLS-safe per core-web-vitals).
+ */
+:root {
+  --ease-out-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-micro: 150ms;
+  --duration-transition: 250ms;
+  --duration-reveal: 600ms;
+}
+
+/* Scroll-reveal entrance (used by the ScrollReveal component) */
+.reveal-enter {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.reveal-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--duration-reveal) var(--ease-out-decelerate),
+    transform var(--duration-reveal) var(--ease-out-decelerate);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Hero floating orbs — transform-only, reduced-motion guarded below */
+.hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  pointer-events: none;
+  animation: hero-orb-float 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-orb-one {
+  width: 340px;
+  height: 340px;
+  top: -60px;
+  right: -40px;
+  background: rgb(var(--color-primary) / 0.25);
+}
+
+.hero-orb-two {
+  width: 260px;
+  height: 260px;
+  bottom: -40px;
+  left: 30%;
+  background: rgb(var(--color-accent) / 0.2);
+  animation-delay: -3s;
+}
+
+@keyframes hero-orb-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-22px) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-enter,
+  .reveal-enter-active {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-orb {
+    animation: none;
+  }
+}
+
+/* User motion override (ThemePanel) takes precedence over system setting */
+[data-motion="reduce"] .reveal-enter,
+[data-motion="reduce"] .reveal-enter-active {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+[data-motion="reduce"] .hero-orb {
+  animation: none;
+}
+
+/*
  * Theme-aware remapping of hardcoded Tailwind palette classes.
  *
  * Several pages (Blog, Post, Gallery, NotFound, PostCard, Header) still use

@@ -131,7 +131,7 @@ describe('ScrollReveal', () => {
     const wrapper = renderScrollReveal();
 
     expect(wrapper).toHaveStyle('opacity: 0');
-    expect(wrapper).toHaveStyle('transform: translateY(20px)');
+    expect(wrapper).toHaveStyle('transform: translateY(24px)');
   });
 
   it('becomes visible when IntersectionObserver triggers', () => {
@@ -199,7 +199,7 @@ describe('ScrollReveal', () => {
 
     // Should NOT show immediately — animations enabled despite system preference
     expect(wrapper).toHaveStyle('opacity: 0');
-    expect(wrapper).toHaveStyle('transform: translateY(20px)');
+    expect(wrapper).toHaveStyle('transform: translateY(24px)');
   });
 
   it('respects system preference when celestium.motion.override is "system"', () => {

@@ -69,3 +69,64 @@
     animation: none;
   }
 }
+
+/* Status dot pulse in the hero badge (transform/opacity only) */
+.hero-status-dot {
+  animation: hero-dot-pulse 2s ease-in-out infinite;
+}
+
+@keyframes hero-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.7);
+  }
+}
+
+/* Display headline accent word — gradient text from theme tokens */
+.hero-display-accent {
+  background: linear-gradient(
+    120deg,
+    rgb(var(--color-primary)),
+    rgb(var(--color-accent))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Floating architecture card: slight tilt that straightens on hover */
+.hero-arch-card {
+  transform: rotate(-1.5deg);
+  transition: transform 400ms var(--ease-out-decelerate, ease-out);
+}
+
+.hero-arch-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-status-dot {
+    animation: none;
+  }
+
+  .hero-arch-card,
+  .hero-arch-card:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+[data-motion="reduce"] .hero-status-dot {
+  animation: none;
+}
+
+[data-motion="reduce"] .hero-arch-card,
+[data-motion="reduce"] .hero-arch-card:hover {
+  transform: none;
+  transition: none;
+}

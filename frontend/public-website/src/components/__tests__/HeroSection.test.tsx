@@ -22,7 +22,7 @@ describe('HeroSection', () => {
     renderWithProviders(<HeroSection />);
     // All critical text is in the DOM
     expect(screen.getByText(/celestium/i)).toBeInTheDocument();
-    expect(screen.getByText(/resilient, scalable/i)).toBeInTheDocument();
+    expect(screen.getByText(/serverless platforms engineered for reliability/i)).toBeInTheDocument();
   });
 
   it('has a background pattern element with aria-hidden', () => {
