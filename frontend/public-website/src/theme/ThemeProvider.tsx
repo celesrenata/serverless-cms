@@ -160,6 +160,7 @@ function toKebab(str: string): string {
  * hardcoded Tailwind palette classes (bg-white, text-gray-900, …) that pages
  * still use, instead of leaving them light-on-light or dark-on-dark.
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function isDarkTokens(tokens: ThemeTokens): boolean {
   const [r, g, b] = tokens.colors.background
     .split(/[\s,]+/)

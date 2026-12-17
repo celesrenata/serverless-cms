@@ -48,18 +48,17 @@ export const LoadingIndicator: React.FC = () => {
     const COUNTED_FLAG = '__cmsLoadingCounted';
 
     const patchOpen = function (this: XMLHttpRequest, ...args: any[]) {
-      const xhr = this;
       // Only decrement once per request, even if open() is called multiple times
       const listener = () => {
-        if ((xhr as any)[COUNTED_FLAG]) {
-          (xhr as any)[COUNTED_FLAG] = false;
+        if ((this as any)[COUNTED_FLAG]) {
+          (this as any)[COUNTED_FLAG] = false;
           count = Math.max(0, count - 1);
           update();
         }
-        xhr.removeEventListener('loadend', listener);
+        this.removeEventListener('loadend', listener);
       };
-      xhr.addEventListener('loadend', listener);
-      return origOpen.apply(xhr, args as any);
+      this.addEventListener('loadend', listener);
+      return origOpen.apply(this, args as any);
     };
 
     const patchSend = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
