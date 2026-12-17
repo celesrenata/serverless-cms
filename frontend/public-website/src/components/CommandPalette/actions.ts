@@ -107,7 +107,7 @@ export function createPaletteActions(
       keywords: ['architecture', 'map', 'diagram', 'system', 'structure', 'scroll'],
       category: 'action',
       icon: 'scroll',
-      execute: () => scrollToElement('architecture-map'),
+      execute: () => scrollToElement('architecture'),
     },
     {
       id: 'scroll-capabilities',

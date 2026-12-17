@@ -1,22 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useContentList } from '../hooks/useContent';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import { PostCard } from '../components/PostCard';
 import { PageMeta } from '../components/PageMeta';
 import { Content } from '../types';
 
+const PAGE_SIZE = 12;
+
 export const Blog = () => {
   const { data: settings } = useSiteSettings();
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string>('');
-  const [lastKey, setLastKey] = useState<string | undefined>();
+  // Accumulated pages: "Load More" appends instead of replacing
+  const [pages, setPages] = useState<Content[][]>([]);
+  const [nextKey, setNextKey] = useState<string | undefined>();
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  const { data: posts, isLoading } = useContentList({
+  const { data: firstPage, isLoading } = useContentList({
     type: 'post',
     status: 'published',
-    limit: 12,
-    last_key: lastKey,
+    limit: PAGE_SIZE,
   });
+
+  // Track the first page; reset accumulated pages when filters change
+  useEffect(() => {
+    if (!firstPage) return;
+    setPages([firstPage.items ?? []]);
+    setNextKey(firstPage.last_key ? JSON.stringify(firstPage.last_key) : undefined);
+  }, [firstPage]);
+
+  const posts = {
+    items: pages.flat(),
+    last_key: nextKey,
+    total_count: firstPage?.total_count,
+  };
 
   // Extract unique categories and tags from posts
   const categories: string[] = posts?.items
@@ -43,9 +60,23 @@ export const Blog = () => {
     return matchesCategory && matchesTag;
   });
 
-  const handleLoadMore = () => {
-    if (posts?.last_key) {
-      setLastKey(JSON.stringify(posts.last_key));
+  const handleLoadMore = async () => {
+    if (!nextKey || isLoadingMore) return;
+    setIsLoadingMore(true);
+    try {
+      const { api } = await import('../services/api');
+      const nextPage = await api.listContent({
+        type: 'post',
+        status: 'published',
+        limit: PAGE_SIZE,
+        last_key: nextKey,
+      });
+      setPages((prev) => [...prev, nextPage.items ?? []]);
+      setNextKey(nextPage.last_key ? JSON.stringify(nextPage.last_key) : undefined);
+    } catch (err) {
+      console.error('Failed to load more posts:', err);
+    } finally {
+      setIsLoadingMore(false);
     }
   };
 
@@ -139,9 +170,10 @@ export const Blog = () => {
                 <div className="text-center mt-12">
                   <button
                     onClick={handleLoadMore}
-                    className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                    disabled={isLoadingMore}
+                    className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Load More Posts
+                    {isLoadingMore ? 'Loading…' : 'Load More Posts'}
                   </button>
                 </div>
               )}

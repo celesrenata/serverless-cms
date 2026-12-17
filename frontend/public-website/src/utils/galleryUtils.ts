@@ -1,6 +1,12 @@
 import type { Content, Media } from '../types';
 
-export const PLACEHOLDER_IMAGE = '/images/gallery-placeholder.jpg';
+// Inline SVG data URI placeholder (neutral gray photo icon) so album covers
+// that fail to load don't render as broken images.
+export const PLACEHOLDER_IMAGE =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="%23e5e7eb"/><g fill="none" stroke="%239ca3af" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="140" y="105" width="120" height="90" rx="10"/><circle cx="172" cy="137" r="10"/><path d="M150 185l30-30 25 25 20-20 25 25"/></g></svg>`,
+  );
 
 export interface GalleryAlbumCardModel {
   id: string;

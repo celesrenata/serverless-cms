@@ -10,6 +10,7 @@ import { Projects } from './pages/Projects';
 import { Register } from './pages/Register';
 import { VerifyEmail } from './pages/VerifyEmail';
 import { Login } from './pages/Login';
+import { NotFound } from './pages/NotFound';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { ThemeProvider } from './theme/ThemeProvider';
 
@@ -29,6 +30,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Layout>
       </ThemeProvider>

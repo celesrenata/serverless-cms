@@ -72,4 +72,7 @@ export interface ContentFilters {
 export interface PaginatedResponse<T> {
   items: T[];
   last_key?: Record<string, any>;
+  count?: number;
+  total_count?: number;
+  published_count?: number;
 }

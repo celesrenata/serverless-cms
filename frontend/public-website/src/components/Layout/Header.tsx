@@ -22,23 +22,23 @@ export const Header: React.FC = () => {
   return (
     <header className="bg-white shadow-sm">
       <nav aria-label="Main navigation" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex-shrink-0">
+        <div className="flex justify-between items-center min-h-16">
+          <div className="flex-shrink-0 pr-4">
             <Link to="/" className="text-2xl font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded">
               {settings?.site_title || 'My Website'}
             </Link>
           </div>
-          
-          <div className="hidden md:flex space-x-8">
+
+          <div className="hidden md:flex items-center gap-1 lg:gap-2">
             <Link
               to="/"
-              className="text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-3 py-2 text-sm font-medium"
+              className="whitespace-nowrap text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-2 lg:px-3 py-2 text-sm font-medium"
             >
               Home
             </Link>
             <Link
               to="/blog"
-              className="text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-3 py-2 text-sm font-medium"
+              className="whitespace-nowrap text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-2 lg:px-3 py-2 text-sm font-medium"
             >
               Blog
             </Link>
@@ -48,7 +48,7 @@ export const Header: React.FC = () => {
               <Link
                 key={section.id}
                 to={`/blog/sections/${section.path}`}
-                className="text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-3 py-2 text-sm font-medium"
+                className="whitespace-nowrap text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-2 lg:px-3 py-2 text-sm font-medium"
               >
                 {section.name}
               </Link>

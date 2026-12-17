@@ -7,7 +7,11 @@ import { architectureMapData } from './data';
  */
 function ArchitectureMapSection() {
   return (
-    <section className="py-16 px-4 max-w-6xl mx-auto" aria-label="Architecture overview">
+    <section
+      id="architecture"
+      className="py-16 px-4 max-w-6xl mx-auto scroll-mt-20"
+      aria-label="Architecture overview"
+    >
       <ArchitectureMap
         nodes={architectureMapData.nodes}
         edges={architectureMapData.edges}

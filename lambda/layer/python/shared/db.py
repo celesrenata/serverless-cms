@@ -58,11 +58,70 @@ class ContentRepository:
         except Exception as e:
             raise Exception(f"Failed to get content by slug: {str(e)}")
     
+    # Key schemas for the content table's GSIs (partition key, sort key).
+    _GSI_KEY_SCHEMAS = {
+        'type-published_at-index': ('type', 'published_at'),
+        'status-published_at-index': ('status', 'published_at'),
+        'section_id-published_at-index': ('section_id', 'published_at'),
+    }
+
+    # Base table key attributes
+    _TABLE_KEY_ATTRS = ('id', 'created_at')
+
+    # Attributes that must be numeric in a DynamoDB key
+    _NUMERIC_KEY_ATTRS = ('published_at', 'scheduled_at', 'created_at', 'uploaded_at')
+
+    @staticmethod
+    def _to_number(value: Any) -> Any:
+        """Coerce numeric-valued key attributes to int.
+
+        DynamoDB rejects string values for NUMBER-typed key attributes
+        ("Validate parameter: numeric attribute value expected, given:
+        '...'"), which happens when a key round-trips through JSON.
+        """
+        if isinstance(value, str) and not isinstance(value, bool):
+            try:
+                as_float = float(value)
+            except ValueError:
+                return value
+            return int(as_float) if as_float.is_integer() else as_float
+        if isinstance(value, Decimal):
+            return int(value) if value == value.to_integral_value() else value
+        return value
+
+    @classmethod
+    def _index_start_key(cls, last_key: Dict, index_name: str) -> Dict[str, Any]:
+        """
+        Build a valid DynamoDB ExclusiveStartKey for a GSI query.
+
+        The LastEvaluatedKey returned by a GSI query contains the base
+        table keys (id, created_at) in addition to the index keys. DynamoDB
+        requires ALL of those attributes to be present and type-correct in
+        ExclusiveStartKey; partial or string-encoded numeric keys are
+        rejected with a ValidationException ("The provided starting key is
+        invalid" / "numeric attribute value expected").
+
+        Keep the base table keys plus the index key attributes and coerce
+        numeric attributes to int so client-supplied keys (which survive a
+        JSON round-trip as strings) also work.
+        """
+        key_attrs = cls._GSI_KEY_SCHEMAS.get(index_name)
+        if not key_attrs:
+            return dict(last_key)
+        start_key = {}
+        for attr in (*cls._TABLE_KEY_ATTRS, *key_attrs):
+            if attr in last_key:
+                value = last_key[attr]
+                if attr in cls._NUMERIC_KEY_ATTRS:
+                    value = cls._to_number(value)
+                start_key[attr] = value
+        return start_key
+
     def list_by_type(
-        self, 
-        content_type: str, 
+        self,
+        content_type: str,
         status: Optional[str] = None,
-        limit: int = 20, 
+        limit: int = 20,
         last_key: Optional[Dict] = None
     ) -> Dict[str, Any]:
         """List content by type with pagination."""
@@ -71,8 +130,9 @@ class ContentRepository:
             # For published content, use type-published_at-index
             # For all statuses (None), use type-published_at-index without filter
             if status in ['draft', 'archived']:
+                index_name = 'status-published_at-index'
                 query_params = {
-                    'IndexName': 'status-scheduled_at-index',
+                    'IndexName': index_name,
                     'KeyConditionExpression': Key('status').eq(status),
                     'FilterExpression': Attr('type').eq(content_type),
                     'ScanIndexForward': False,  # Descending order
@@ -80,8 +140,9 @@ class ContentRepository:
                 }
             else:
                 # Use type-published_at-index for published or all statuses
+                index_name = 'type-published_at-index'
                 query_params = {
-                    'IndexName': 'type-published_at-index',
+                    'IndexName': index_name,
                     'KeyConditionExpression': Key('type').eq(content_type),
                     'ScanIndexForward': False,  # Descending order
                     'Limit': limit
@@ -89,9 +150,11 @@ class ContentRepository:
                 # Only filter by status if a specific status is requested
                 if status:
                     query_params['FilterExpression'] = Attr('status').eq(status)
-            
+
             if last_key:
-                query_params['ExclusiveStartKey'] = last_key
+                query_params['ExclusiveStartKey'] = self._index_start_key(
+                    last_key, index_name
+                )
             
             response = self.table.query(**query_params)
             return {
@@ -488,12 +551,16 @@ class CommentRepository:
             else:
                 # Fallback: scan to find by ID only (less efficient)
                 # Use query on GSI if available, otherwise scan
+                import logging
+                logger = logging.getLogger()
+                logger.info(f"Scanning for comment_id: {comment_id}")
                 response = self.table.scan(
                     FilterExpression=Attr('id').eq(comment_id),
                     Limit=1,
                     ConsistentRead=False  # Eventually consistent for better performance
                 )
                 items = response.get('Items', [])
+                logger.info(f"Scan response: Count={response.get('Count')}, Items={len(items)}")
                 return items[0] if items else None
         except Exception as e:
             raise Exception(f"Failed to get comment: {str(e)}")

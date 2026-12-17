@@ -52,8 +52,8 @@ export const architectureMapData: ArchitectureMapData = {
       label: 'S3 Static Assets',
       descriptionSimple: 'This stores the website files such as HTML, CSS, JavaScript, and images used by the CMS interface.',
       descriptionTechnical: 'Amazon S3 hosts versioned static build artifacts for the frontend. CloudFront retrieves objects from the S3 origin using HTTPS and can apply origin access controls to keep the bucket private.',
-      x: 64,
-      y: 20,
+      x: 80,
+      y: 14,
       icon: 'bucket',
     },
     {

@@ -1,9 +1,24 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useContentList } from '../hooks/useContent';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import { PageMeta } from '../components/PageMeta';
-import { toAlbumCard } from '../utils/galleryUtils';
+import { toAlbumCard, PLACEHOLDER_IMAGE } from '../utils/galleryUtils';
 import type { Content } from '../types';
+
+/** Cover image with a graceful fallback when the source URL fails to load. */
+const AlbumCover: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
+  const [errored, setErrored] = useState(false);
+  return (
+    <img
+      src={errored ? PLACEHOLDER_IMAGE : src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setErrored(true)}
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+    />
+  );
+};
 
 export const Gallery = () => {
   const { data: settings } = useSiteSettings();
@@ -43,11 +58,7 @@ export const Gallery = () => {
                   className="group block rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <img
-                      src={card.coverUrl}
-                      alt={card.coverAlt}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
+                    <AlbumCover src={card.coverUrl} alt={card.coverAlt} />
                     <div className="absolute top-0 right-0 bg-black/60 text-white text-xs px-2 py-1 rounded-bl-lg">
                       {card.imageCount} {card.imageCount === 1 ? 'image' : 'images'}
                     </div>

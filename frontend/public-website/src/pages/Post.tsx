@@ -133,6 +133,11 @@ export const Post = () => {
               src={(post.featured_image || extractFirstImageFromContent(post.content))!}
               alt={post.title}
               className="w-full rounded-lg mb-8 shadow-lg"
+              onError={(e) => {
+                // Hide the featured image entirely if it fails to load
+                // (dead legacy URL) instead of showing a broken icon
+                (e.currentTarget as HTMLImageElement).style.display = 'none';
+              }}
             />
           )}
 
@@ -158,7 +163,11 @@ export const Post = () => {
                       <img
                         src={(relatedPost.featured_image || extractFirstImageFromContent(relatedPost.content))!}
                         alt={relatedPost.title}
+                        loading="lazy"
                         className="w-full h-40 object-cover rounded-lg mb-3 group-hover:opacity-90 transition"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = 'none';
+                        }}
                       />
                     )}
                     <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition">

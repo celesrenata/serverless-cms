@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Content } from '../types';
 import { extractFirstImageFromContent } from '../utils/contentUtils';
@@ -8,14 +9,17 @@ interface PostCardProps {
 
 export const PostCard = ({ post }: PostCardProps) => {
   const coverImage = post.featured_image || extractFirstImageFromContent(post.content) || '';
+  const [imageFailed, setImageFailed] = useState(false);
 
   return (
     <article className="bg-white rounded-lg shadow-sm hover:shadow-md transition overflow-hidden">
-      {coverImage && (
+      {coverImage && !imageFailed && (
         <Link to={`/blog/${post.slug}`}>
           <img
             src={coverImage}
             alt={post.title}
+            loading="lazy"
+            onError={() => setImageFailed(true)}
             className="w-full h-48 object-cover hover:opacity-90 transition"
           />
         </Link>

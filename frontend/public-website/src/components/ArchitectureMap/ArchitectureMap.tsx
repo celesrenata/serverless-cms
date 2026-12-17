@@ -433,13 +433,12 @@ export function ArchitectureMap({
       <div className="w-full overflow-x-auto relative">
         <svg
           ref={svgRef}
-          role="img"
+          role="group"
           aria-labelledby={`${titleId} ${descId}`}
           focusable="false"
           viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
           width="100%"
-          height="auto"
-          style={{ minWidth: 768 }}
+          style={{ minWidth: 768, height: 'auto', aspectRatio: `${VIEWBOX_WIDTH} / ${VIEWBOX_HEIGHT}` }}
           xmlns="http://www.w3.org/2000/svg"
           className="block"
         >
@@ -594,20 +593,27 @@ export function ArchitectureMap({
           </g>
         </svg>
 
-        {/* HTML tooltip positioned over the SVG */}
+        {/* HTML tooltip positioned over the SVG.
+            The wrapper spans the full scrollable SVG width so percentage
+            positions match the SVG coordinate space; inner clamping keeps
+            the tooltip inside the visible area for edge nodes. */}
         {activeNode && (
           <div
             id={`architecture-tooltip-${activeNode.id}`}
             role="tooltip"
-            className="absolute z-10 pointer-events-none max-w-[280px] px-3 py-2.5 rounded-lg bg-theme-surface-alt border border-theme-border shadow-lg text-sm text-theme-text"
-            style={{
-              left: `${activeNode.x}%`,
-              top: `${activeNode.y}%`,
-              transform: 'translate(-50%, calc(-100% - 48px))',
-            }}
+            className="pointer-events-none absolute inset-0 z-10"
           >
-            <p className="font-semibold text-theme-text mb-1">{activeNode.label}</p>
-            <p className="text-theme-text-muted leading-relaxed">{getDescription(activeNode)}</p>
+            <div
+              className="absolute max-w-[280px] px-3 py-2.5 rounded-lg bg-theme-surface-alt border border-theme-border shadow-lg text-sm text-theme-text"
+              style={{
+                left: `clamp(140px, ${activeNode.x}%, calc(100% - 140px))`,
+                top: `${activeNode.y}%`,
+                transform: 'translate(-50%, calc(-100% - 48px))',
+              }}
+            >
+              <p className="font-semibold text-theme-text mb-1">{activeNode.label}</p>
+              <p className="text-theme-text-muted leading-relaxed">{getDescription(activeNode)}</p>
+            </div>
           </div>
         )}
       </div>

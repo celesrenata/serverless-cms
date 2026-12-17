@@ -145,7 +145,8 @@ const capabilities: Capability[] = [
 export function CapabilityCards() {
   return (
     <section
-      className="bg-theme-surface px-4 py-16 text-theme-text sm:px-6 lg:px-8"
+      id="capabilities"
+      className="bg-theme-surface px-4 py-16 text-theme-text sm:px-6 lg:px-8 scroll-mt-20"
       aria-labelledby="capability-cards-heading"
     >
       <div className="mx-auto max-w-7xl">

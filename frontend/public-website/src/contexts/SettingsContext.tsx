@@ -20,15 +20,15 @@ interface SettingsContextType {
 // eslint-disable-next-line react-refresh/only-export-components
 export const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
-// Available themes
-const THEMES = ['default', 'dark', 'light', 'minimal', 'custom'];
-
-// Function to apply theme
-const applyTheme = (theme: string) => {
-  // Set data-theme attribute on root element
-  const validTheme = THEMES.includes(theme) ? theme : 'default';
-  document.documentElement.setAttribute('data-theme', validTheme);
-};
+// Function to apply theme.
+//
+// NOTE: The token-based ThemeProvider owns theme selection (built-in themes
+// like celestium-neon / paper-systems plus user preference in localStorage)
+// and is the only writer of the data-theme attribute. The legacy site
+// settings "theme" field (default/dark/light/minimal/custom) predates that
+// system and must not clobber it — doing so caused a mixed-state bug where
+// data-theme was flipped to a legacy value while token CSS variables stayed
+// on the user's theme, producing unreadable light-on-light text.
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -41,13 +41,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setError(null);
       const data = await api.getPublicSettings();
       setSettings(data);
-      
-      // Apply theme if specified
-      if (data.theme) {
-        applyTheme(data.theme);
-      } else {
-        applyTheme('default');
-      }
     } catch (err) {
       console.error('Failed to fetch settings:', err);
       setError('Failed to load site settings');

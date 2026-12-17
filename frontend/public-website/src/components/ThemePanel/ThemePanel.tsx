@@ -73,6 +73,15 @@ function ThemePanel() {
     setIsOpen(false);
   }, []);
 
+  // Listen for external open requests (e.g. the command palette's
+  // "Open Theme Panel" action dispatches this event)
+  useEffect(() => {
+    const handleOpenRequest = () => openPanel();
+    window.addEventListener('celestium:open-theme-panel', handleOpenRequest);
+    return () =>
+      window.removeEventListener('celestium:open-theme-panel', handleOpenRequest);
+  }, [openPanel]);
+
   // Focus close button when panel opens, lock body scroll
   useEffect(() => {
     if (!isOpen) return;
@@ -89,6 +98,23 @@ function ThemePanel() {
       document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
+
+  // Global Escape handler: the panel's onKeyDown only fires when focus is
+  // inside the panel, so also listen on window to guarantee Escape always
+  // closes the panel regardless of where focus landed.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closePanel();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [isOpen, closePanel]);
 
   // Unmount after slide-out transition completes, restore focus
   useEffect(() => {

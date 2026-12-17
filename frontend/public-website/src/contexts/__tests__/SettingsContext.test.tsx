@@ -99,7 +99,7 @@ describe('SettingsContext', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('applies data-theme attribute to document.documentElement when theme is provided', async () => {
+  it('does not override the data-theme attribute from site settings (ThemeProvider owns it)', async () => {
     vi.mocked(api.getPublicSettings).mockResolvedValue({
       site_title: 'Themed Site',
       site_description: 'A themed site',
@@ -109,6 +109,9 @@ describe('SettingsContext', () => {
       captcha_enabled: false,
     });
 
+    // Simulate ThemeProvider having already applied a token theme
+    document.documentElement.setAttribute('data-theme', 'paper-systems');
+
     render(
       <SettingsProvider>
         <TestConsumer />
@@ -116,7 +119,14 @@ describe('SettingsContext', () => {
     );
 
     await waitFor(() => {
-      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+      expect(screen.getByTestId('site-title')).toHaveTextContent('Themed Site');
     });
+
+    // The legacy settings "theme" field must not clobber the token-based
+    // ThemeProvider's data-theme attribute (root cause of the mixed-state
+    // light-on-light text bug).
+    expect(document.documentElement).toHaveAttribute('data-theme', 'paper-systems');
+    // The settings value is still surfaced to consumers
+    expect(screen.getByTestId('theme')).toHaveTextContent('dark');
   });
 });

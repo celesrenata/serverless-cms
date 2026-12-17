@@ -6,6 +6,7 @@ import json
 import sys
 import os
 from datetime import datetime
+from decimal import Decimal
 import uuid
 
 # Add lambda directory to path
@@ -297,7 +298,58 @@ class TestContentLifecycle:
         result = content_repo.list_by_type('post', status='published', limit=2)
         assert len(result['items']) == 2
         assert result['last_key'] is not None
-        
+
         # Get second page
         result2 = content_repo.list_by_type('post', status='published', limit=2, last_key=result['last_key'])
+        assert len(result2['items']) == 2
+
+    def test_pagination_last_key_round_trips_through_json(self, dynamodb_mock, test_user_id):
+        """Regression test: a LastEvaluatedKey that round-trips through JSON
+        (numbers serialized as strings, e.g. via json.dumps(default=str))
+        must still be usable as ExclusiveStartKey.
+
+        DynamoDB rejects string values for NUMBER key attributes with a
+        ValidationException ("The provided starting key is invalid"), which
+        surfaced on the public site as a broken "Load More" button.
+        """
+        content_repo = ContentRepository()
+
+        now = int(datetime.now().timestamp())
+        for i in range(4):
+            content_item = {
+                'id': str(uuid.uuid4()),
+                'type#timestamp': f"'post'#{now}",
+                'type': 'post',
+                'title': f'Test Post {i}',
+                'slug': f'test-post-{i}',
+                'content': f'<p>Content {i}</p>',
+                'excerpt': f'Excerpt {i}',
+                'author': test_user_id,
+                'status': 'published',
+                'metadata': {},
+                'created_at': now + i,
+                'updated_at': now + i,
+                'published_at': now + i
+            }
+            content_repo.create(content_item)
+
+        result = content_repo.list_by_type('post', status='published', limit=2)
+        last_key = result['last_key']
+        assert last_key is not None
+
+        # Simulate the JSON round-trip the public site performs: numbers
+        # become strings (moto returns native ints; json round-trip with
+        # default=str produces strings for Decimals, so coerce explicitly).
+        last_key_json_roundtrip = json.loads(
+            json.dumps(last_key, default=lambda o: str(int(o)) if isinstance(o, Decimal) else str(o))
+        )
+        # Force numeric attributes to string form to mimic the wire format
+        for key in ('created_at', 'published_at'):
+            if key in last_key_json_roundtrip:
+                last_key_json_roundtrip[key] = str(last_key_json_roundtrip[key])
+
+        # Must not raise, and must return the next page
+        result2 = content_repo.list_by_type(
+            'post', status='published', limit=2, last_key=last_key_json_roundtrip
+        )
         assert len(result2['items']) == 2

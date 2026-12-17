@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useSwipe } from '../hooks/useSwipe';
 import { formatPositionIndicator } from '../utils/galleryUtils';
@@ -23,16 +23,45 @@ export const Lightbox = ({
 
   const swipeHandlers = useSwipe({ onSwipeLeft: onNext, onSwipeRight: onPrevious });
 
+  // Keep the latest callbacks in a ref so the keydown listener is attached
+  // once and never goes stale, while still always invoking the current props.
+  const callbacksRef = useRef({ onClose, onNext, onPrevious });
+  callbacksRef.current = { onClose, onNext, onPrevious };
+
+  // Remember which element had focus before the lightbox opened so it can be
+  // restored on close (focus management for the dialog).
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') onNext();
-      if (e.key === 'ArrowLeft') onPrevious();
+      const { onClose, onNext, onPrevious } = callbacksRef.current;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        onNext();
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        onPrevious();
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, onNext, onPrevious]);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      // Restore focus to the element that opened the lightbox
+      const previouslyFocused = previouslyFocusedRef.current;
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus({ preventScroll: true });
+      }
+    };
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';

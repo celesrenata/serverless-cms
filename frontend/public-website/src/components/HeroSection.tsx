@@ -3,12 +3,31 @@ import './HeroSection.css';
 
 export function HeroSection() {
   const scrollToArchitecture = () => {
-    const section = document.getElementById('architecture');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      window.location.hash = 'architecture';
-    }
+    // The architecture section is lazy-loaded, so the #architecture element
+    // may not exist yet on first click. Retry until it mounts (the Suspense
+    // boundary usually resolves within a few frames) instead of only setting
+    // the hash, which does not scroll once the element appears.
+    const maxAttempts = 40;
+    let attempts = 0;
+
+    const tryScroll = () => {
+      const section = document.getElementById('architecture');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Reflect the destination in the URL without triggering the
+        // browser's own (broken, pre-render) anchor jump.
+        if (window.location.hash !== '#architecture') {
+          window.history.replaceState(null, '', '#architecture');
+        }
+        return;
+      }
+      if (attempts < maxAttempts) {
+        attempts += 1;
+        window.requestAnimationFrame(tryScroll);
+      }
+    };
+
+    tryScroll();
   };
 
   return (

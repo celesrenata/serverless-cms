@@ -15,11 +15,14 @@ describe('ArchitectureMap', () => {
       />,
     );
 
-  it('renders the SVG with role="img" and aria-labelledby pointing to title and desc IDs', () => {
+  it('renders the SVG as a group (interactive nodes inside) with aria-labelledby pointing to title and desc IDs', () => {
     renderComponent();
 
-    const svg = screen.getByRole('img');
+    const svg = document.querySelector('svg')!;
     expect(svg.tagName.toLowerCase()).toBe('svg');
+    // The SVG contains focusable interactive nodes, so it must not be
+    // role="img" (which would hide the children from assistive tech).
+    expect(svg.getAttribute('role')).toBe('group');
 
     const ariaLabelledBy = svg.getAttribute('aria-labelledby');
     expect(ariaLabelledBy).toBeTruthy();
@@ -34,14 +37,14 @@ describe('ArchitectureMap', () => {
   it('renders a title element inside the SVG', () => {
     renderComponent();
 
-    const svg = screen.getByRole('img');
+    const svg = document.querySelector('svg')!;
     expect(svg.querySelector('title')).toBeInTheDocument();
   });
 
   it('renders a desc element inside the SVG', () => {
     renderComponent();
 
-    const svg = screen.getByRole('img');
+    const svg = document.querySelector('svg')!;
     expect(svg.querySelector('desc')).toBeInTheDocument();
   });
 
@@ -63,7 +66,7 @@ describe('ArchitectureMap', () => {
   it('renders edges as path elements', () => {
     renderComponent();
 
-    const svg = screen.getByRole('img');
+    const svg = document.querySelector('svg')!;
     const paths = svg.querySelectorAll('path');
 
     expect(paths.length).toBeGreaterThanOrEqual(architectureMapData.edges.length);
@@ -72,7 +75,7 @@ describe('ArchitectureMap', () => {
   it('renders a wrapper div with overflow-x-auto class', () => {
     renderComponent();
 
-    const svg = screen.getByRole('img');
+    const svg = document.querySelector('svg')!;
     const wrapper = svg.closest('div');
 
     expect(wrapper).toHaveClass('overflow-x-auto');
@@ -81,9 +84,20 @@ describe('ArchitectureMap', () => {
   it('sets a minWidth style of 768 on the SVG', () => {
     renderComponent();
 
-    const svg = screen.getByRole('img');
+    const svg = document.querySelector('svg')!;
 
     expect(svg).toHaveStyle({ minWidth: '768px' });
+  });
+
+  it('does not set an invalid height attribute on the SVG (height:auto is not a valid SVG length)', () => {
+    renderComponent();
+
+    const svg = document.querySelector('svg')!;
+
+    // height="auto" triggers a browser console error and is invalid SVG;
+    // sizing must come from the viewBox + CSS instead.
+    expect(svg.getAttribute('height')).toBeNull();
+    expect(svg).toHaveStyle({ height: 'auto' });
   });
 
   describe('data model validation', () => {

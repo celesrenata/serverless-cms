@@ -63,7 +63,10 @@ function CommandPalette() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
 
-  const openThemePanel = useCallback((): void => {}, []);
+  const openThemePanel = useCallback((): void => {
+    // ThemePanel listens for this event and opens itself
+    window.dispatchEvent(new CustomEvent('celestium:open-theme-panel'));
+  }, []);
 
   const actions = useMemo<PaletteAction[]>(
     () => createPaletteActions(navigate, setTheme, openThemePanel),
@@ -156,6 +159,71 @@ function CommandPalette() {
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [closePalette, isOpen, openPalette]);
+
+  // Vim-style "g" prefix navigation shortcuts advertised in the palette
+  // (G H → home, G B → blog, G G → gallery, G P → projects). Only active
+  // when no palette/dialog is open and the user isn't typing in a field.
+  useEffect(() => {
+    if (isOpen) return undefined;
+
+    let prefixTimer: number | undefined;
+
+    const clearPrefix = (): void => {
+      if (prefixTimer !== undefined) {
+        window.clearTimeout(prefixTimer);
+        prefixTimer = undefined;
+      }
+    };
+
+    const handlePrefixKeyDown = (event: KeyboardEvent): void => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+
+      // Check for a pending "g" prefix followed by a navigation key.
+      // Note: this must be checked BEFORE the prefix branch, because "g"
+      // itself is also a navigation key (g g → gallery).
+      if (prefixTimer !== undefined) {
+        clearPrefix();
+        const routeByKey: Record<string, string> = {
+          h: '/',
+          b: '/blog',
+          g: '/gallery',
+          p: '/projects',
+        };
+        const route = routeByKey[key];
+        if (route) {
+          event.preventDefault();
+          navigate(route);
+          return;
+        }
+      }
+
+      if (key === 'g') {
+        event.preventDefault();
+        clearPrefix();
+        prefixTimer = window.setTimeout(clearPrefix, 1000);
+        return;
+      }
+    };
+
+    window.addEventListener('keydown', handlePrefixKeyDown);
+    return () => {
+      clearPrefix();
+      window.removeEventListener('keydown', handlePrefixKeyDown);
+    };
+  }, [isOpen, navigate]);
 
   // Focus input when opening
   useEffect(() => {

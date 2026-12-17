@@ -6,6 +6,50 @@ import { MarkdownContent } from './MarkdownContent';
 import { GalleryEmbed } from './GalleryEmbed';
 import type { GalleryEmbedProps } from './GalleryEmbed';
 
+/**
+ * Hide images that fail to load (dead legacy URLs from the old WordPress
+ * site that were never migrated). Without this, browsers show a broken
+ * image icon and the alt text pops the layout apart.
+ */
+function BrokenImageHider({ root }: { root: React.RefObject<HTMLDivElement | null> }) {
+  useEffect(() => {
+    const container = root.current;
+    if (!container) return;
+
+    const hideIfBroken = (img: HTMLImageElement): void => {
+      const wrapper = img.closest('figure') ?? img.parentElement;
+      if (wrapper) {
+        wrapper.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+    };
+
+    const imgEls = Array.from(container.querySelectorAll('img'));
+    const onErrorHandlers = new Map<HTMLImageElement, EventListener>();
+
+    imgEls.forEach((img) => {
+      // The image may already have failed before this effect ran
+      if (img.complete && img.naturalWidth === 0) {
+        hideIfBroken(img);
+        return;
+      }
+
+      const handler: EventListener = () => hideIfBroken(img);
+      img.addEventListener('error', handler);
+      onErrorHandlers.set(img, handler);
+    });
+
+    return () => {
+      onErrorHandlers.forEach((handler, img) => {
+        img.removeEventListener('error', handler);
+      });
+    };
+  }, [root]);
+
+  return null;
+}
+
 interface BlogContentProps {
   html: string;
   contentMarkdown?: string;
@@ -108,6 +152,7 @@ function ExpandableHtmlSegment({ html }: { html: string }) {
 
   return (
     <>
+      <BrokenImageHider root={containerRef} />
       <div
         ref={containerRef}
         className="wp-content prose prose-slate prose-lg max-w-none prose-img:rounded-lg prose-img:mx-auto prose-img:max-w-full prose-pre:max-w-full prose-pre:overflow-x-auto prose-a:break-words"

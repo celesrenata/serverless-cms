@@ -6,6 +6,7 @@ Handles GET /api/v1/content requests with filtering and pagination.
 import json
 import sys
 import os
+from decimal import Decimal
 
 # Add parent directory to path for imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -51,7 +52,9 @@ def handler(event, context):
         if last_key_str:
             try:
                 last_key = json.loads(last_key_str)
-            except json.JSONDecodeError:
+                if not isinstance(last_key, dict):
+                    raise json.JSONDecodeError('Expected object', last_key_str, 0)
+            except (json.JSONDecodeError, TypeError):
                 return {
                     'statusCode': 400,
                     'headers': {
@@ -193,10 +196,21 @@ def handler(event, context):
             _convert_content_urls(item)
         
         # Prepare response
+        # Normalize the pagination cursor: DynamoDB LastEvaluatedKey values
+        # may be Decimals (or stringify to quoted numbers via default=str),
+        # and the client must be able to send the key back verbatim —
+        # ExclusiveStartKey rejects string values for NUMBER attributes.
+        last_key_out = result['last_key']
+        if isinstance(last_key_out, dict):
+            last_key_out = {
+                k: (int(v) if isinstance(v, Decimal) else v)
+                for k, v in last_key_out.items()
+            }
+
         response_data = {
             'items': items,
             'count': len(items),
-            'last_key': result['last_key'],
+            'last_key': last_key_out,
             'total_count': total_count,
             'published_count': published_count,
         }

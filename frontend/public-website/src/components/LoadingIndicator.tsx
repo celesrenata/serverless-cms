@@ -1,43 +1,90 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
+// Number of in-flight requests after which the indicator becomes visible.
+// Short requests shouldn't flash the indicator; only sustained activity should.
+const SHOW_AFTER_MS = 300;
+
+/**
+ * Global network activity indicator.
+ *
+ * Tracks in-flight XHR requests (axios uses XHR by default) and shows a
+ * small spinner while requests are pending. The indicator is positioned
+ * above the floating theme/command-palette buttons (bottom-right) so it
+ * never overlaps them, and it is hidden via opacity (not unmounted) so the
+ * toast doesn't cause layout shift.
+ */
 export const LoadingIndicator: React.FC = () => {
   const [activeCount, setActiveCount] = useState(0);
-  const countRef = useRef(0);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    let count = 0;
+    let showTimer: number | undefined;
+
+    const update = () => {
+      setActiveCount(count);
+      if (count > 0) {
+        if (showTimer === undefined) {
+          showTimer = window.setTimeout(() => {
+            if (count > 0) setVisible(true);
+            showTimer = undefined;
+          }, SHOW_AFTER_MS);
+        }
+      } else {
+        if (showTimer !== undefined) {
+          window.clearTimeout(showTimer);
+          showTimer = undefined;
+        }
+        setVisible(false);
+      }
+    };
+
     const origOpen = XMLHttpRequest.prototype.open;
     const origSend = XMLHttpRequest.prototype.send;
 
-    (XMLHttpRequest.prototype as any).open = function (this: XMLHttpRequest, ...args: any[]) {
-      this.addEventListener('loadend', () => {
-        countRef.current = Math.max(0, countRef.current - 1);
-        setActiveCount(countRef.current);
-      });
+    const patchOpen = function (this: XMLHttpRequest, ...args: any[]) {
+      // Only count once per request, even if open() is called multiple times
+      let counted = false;
+      const listener = () => {
+        if (counted) {
+          counted = false;
+          count = Math.max(0, count - 1);
+          update();
+        }
+        this.removeEventListener('loadend', listener);
+      };
+      this.addEventListener('loadend', listener);
       return origOpen.apply(this, args as any);
     };
 
-    XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
-      countRef.current++;
-      setActiveCount(countRef.current);
+    const patchSend = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
+      count++;
+      update();
       return origSend.call(this, body);
     };
+
+    XMLHttpRequest.prototype.open = patchOpen as typeof XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.send = patchSend as typeof XMLHttpRequest.prototype.send;
 
     return () => {
       XMLHttpRequest.prototype.open = origOpen;
       XMLHttpRequest.prototype.send = origSend;
+      if (showTimer !== undefined) window.clearTimeout(showTimer);
     };
   }, []);
 
-  if (activeCount === 0) return null;
+  if (activeCount === 0 && !visible) return null;
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-40 flex items-center gap-2 bg-white/90 backdrop-blur-sm shadow-lg rounded-full px-3 py-2 border border-gray-200"
+      className="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full border border-gray-200 bg-white/90 px-3 py-2 shadow-lg backdrop-blur-sm transition-opacity duration-200 md:bottom-28 md:right-6"
       role="status"
       aria-label="Loading content"
+      aria-hidden={!visible}
+      style={{ opacity: visible ? 1 : 0, pointerEvents: 'none' }}
     >
-      <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-      <span className="text-xs text-gray-600 font-medium">Loading...</span>
+      <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+      <span className="text-xs font-medium text-gray-600">Loading...</span>
     </div>
   );
 };

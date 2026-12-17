@@ -88,7 +88,7 @@ describe('createPaletteActions', () => {
     } as unknown as HTMLElement);
 
     const scrollActions: Record<string, string> = {
-      'scroll-architecture-map': 'architecture-map',
+      'scroll-architecture-map': 'architecture',
       'scroll-capabilities': 'capabilities',
     };
 
