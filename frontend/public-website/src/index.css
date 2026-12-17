@@ -46,6 +46,49 @@
   border-color: rgb(var(--color-border)) !important;
 }
 
+/*
+ * Markdown article content.
+ *
+ * The rendered markdown HTML (MarkdownContent / BlogContent, both wrapped in
+ * .prose) uses raw tags with no text-color classes, so it inherits the body
+ * color. The legacy [data-theme="dark"] body rules never match (data-theme
+ * holds the theme ID, not "dark"), leaving article text at the browser
+ * default black — unreadable on dark themes. Give prose content the theme's
+ * text tokens explicitly for dark themes.
+ */
+[data-theme-mode="dark"] .prose {
+  color: rgb(var(--color-text-muted));
+}
+[data-theme-mode="dark"] .prose :is(h1, h2, h3, h4, h5, h6) {
+  color: rgb(var(--color-text));
+}
+[data-theme-mode="dark"] .prose :is(strong, b) {
+  color: rgb(var(--color-text));
+}
+[data-theme-mode="dark"] .prose a {
+  color: rgb(var(--color-primary));
+}
+[data-theme-mode="dark"] .prose a:hover {
+  color: rgb(var(--color-primary-hover));
+}
+[data-theme-mode="dark"] .prose blockquote {
+  color: rgb(var(--color-text-muted));
+  border-color: rgb(var(--color-border));
+}
+[data-theme-mode="dark"] .prose :is(code):not(pre code) {
+  color: rgb(var(--color-text));
+  background-color: rgb(var(--color-background-alt));
+}
+[data-theme-mode="dark"] .prose :is(th, td) {
+  border-color: rgb(var(--color-border));
+}
+[data-theme-mode="dark"] .prose hr {
+  border-color: rgb(var(--color-border));
+}
+[data-theme-mode="dark"] .prose figcaption {
+  color: rgb(var(--color-text-muted));
+}
+
 /* Comment Components */
 @layer components {
   .comment-form {
