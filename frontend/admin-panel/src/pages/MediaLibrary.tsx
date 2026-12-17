@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useMediaList, useMedia } from '../hooks/useMedia';
 import { MediaUpload } from '../components/MediaLibrary/MediaUpload';
 import { MediaItem } from '../components/MediaLibrary/MediaItem';
@@ -7,13 +7,23 @@ import { Media } from '../types/media';
 
 export const MediaLibrary: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
   const [selectedMedia, setSelectedMedia] = useState<Media | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<Media | null>(null);
 
-  const { data, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useMediaList();
+  // 300ms debounce so we don't hit the API on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Server-side search + type filter: the backend filters and paginates,
+  // so results are correct across the whole library (not just loaded pages).
+  const { data, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useMediaList({ search: debouncedSearch, type: filterType });
   const { delete: deleteMedia } = useMedia();
 
   // Flatten all pages into one array
@@ -21,34 +31,6 @@ export const MediaLibrary: React.FC = () => {
     if (!data?.pages) return [];
     return data.pages.flatMap(page => page.items);
   }, [data?.pages]);
-
-  // Filter and search media
-  const filteredMedia = useMemo(() => {
-    let filtered = allMedia;
-
-    // Filter by type
-    if (filterType !== 'all') {
-      filtered = filtered.filter((media: Media) => {
-        if (filterType === 'image') return media.mime_type.startsWith('image/');
-        if (filterType === 'video') return media.mime_type.startsWith('video/');
-        if (filterType === 'document') return media.mime_type.startsWith('application/');
-        return true;
-      });
-    }
-
-    // Search by filename or alt text
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (media: Media) =>
-          media.filename.toLowerCase().includes(query) ||
-          media.metadata?.alt_text?.toLowerCase().includes(query) ||
-          media.metadata?.caption?.toLowerCase().includes(query)
-      );
-    }
-
-    return filtered;
-  }, [allMedia, filterType, searchQuery]);
 
   const handleEdit = (media: Media) => {
     setSelectedMedia(media);
@@ -233,7 +215,7 @@ export const MediaLibrary: React.FC = () => {
             <p className="text-gray-900 font-medium">Failed to load media</p>
             <p className="text-gray-600 mt-1">Please try again later</p>
           </div>
-        ) : filteredMedia.length === 0 ? (
+        ) : allMedia.length === 0 ? (
           <div className="text-center py-12">
             <svg
               className="w-12 h-12 text-gray-400 mx-auto mb-4"
@@ -257,7 +239,7 @@ export const MediaLibrary: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {filteredMedia.map((media: Media) => (
+            {allMedia.map((media: Media) => (
               <MediaItem
                 key={media.id}
                 media={media}

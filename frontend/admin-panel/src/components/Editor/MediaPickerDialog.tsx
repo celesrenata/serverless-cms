@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useInfiniteMediaQuery } from '../../hooks/useInfiniteMediaQuery';
+import { useInfiniteMediaQuery, type MediaTypeFilter } from '../../hooks/useInfiniteMediaQuery';
 import { useGalleriesQuery } from '../../hooks/useGalleriesQuery';
+import { useMedia } from '../../hooks/useMedia';
 import { ScrollSentinel } from './ScrollSentinel';
 import type { Media } from '../../types/media';
 import type { Content } from '../../types/content';
@@ -27,6 +28,13 @@ const defaultConfig: EmbedConfig = {
   showTitle: true,
 };
 
+const TYPE_FILTERS: { id: MediaTypeFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'image', label: 'Images' },
+  { id: 'video', label: 'Videos' },
+  { id: 'document', label: 'Docs' },
+];
+
 export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
   isOpen,
   onClose,
@@ -38,9 +46,11 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
   const [gallerySearch, setGallerySearch] = useState('');
   const [selectedGallery, setSelectedGallery] = useState<Content | null>(null);
   const [config, setConfig] = useState<EmbedConfig>(defaultConfig);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Hooks
   const {
@@ -51,9 +61,13 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
     fetchNextPage,
     search: mediaSearch,
     setSearch: setMediaSearch,
+    typeFilter,
+    setTypeFilter,
     error: mediaError,
     refetch: mediaRefetch,
   } = useInfiniteMediaQuery({ enabled: isOpen });
+
+  const { upload: uploadMediaFile, isUploading } = useMedia();
 
   const {
     galleries,
@@ -116,6 +130,7 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
       setGallerySearch('');
       setSelectedGallery(null);
       setConfig(defaultConfig);
+      setUploadError(null);
     }
   }, [isOpen]);
 
@@ -140,6 +155,26 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
     onSelectMedia?.(media);
     onClose();
   }, [onSelectMedia, onClose]);
+
+  // Upload from inside the picker: upload then insert the uploaded file
+  const handleUploadFiles = useCallback(async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploadError(null);
+    try {
+      for (const file of Array.from(files)) {
+        const uploaded = await uploadMediaFile({ file });
+        // Insert the first uploaded file immediately; the rest just land in the library
+        if (onSelectMedia) {
+          onSelectMedia(uploaded);
+          onClose();
+          return;
+        }
+      }
+      mediaRefetch();
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Upload failed');
+    }
+  }, [uploadMediaFile, onSelectMedia, onClose, mediaRefetch]);
 
   const getImageCount = (gallery: Content): number => {
     return (gallery.metadata as Record<string, unknown>)?.media
@@ -235,20 +270,72 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
           style={{ display: activeTab === 'media' ? undefined : 'none' }}
           className="flex-1 flex flex-col overflow-hidden"
         >
-          {/* Search */}
-          <div className="p-4 border-b border-gray-200">
-            <input
-              type="text"
-              placeholder="Search media..."
-              value={mediaSearch}
-              onChange={(e) => setMediaSearch(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-label="Search media library"
-            />
+          {/* Search + type filter + upload */}
+          <div className="p-4 border-b border-gray-200 space-y-3">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Search by filename, alt text, or caption..."
+                value={mediaSearch}
+                onChange={(e) => setMediaSearch(e.target.value)}
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label="Search media library"
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  handleUploadFiles(e.target.files);
+                  e.target.value = '';
+                }}
+                aria-label="Upload media files"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors whitespace-nowrap"
+              >
+                {isUploading ? 'Uploading…' : 'Upload'}
+              </button>
+            </div>
+            <div className="flex gap-2" role="group" aria-label="Filter media by type">
+              {TYPE_FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setTypeFilter(f.id)}
+                  aria-pressed={typeFilter === f.id}
+                  className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${
+                    typeFilter === f.id
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            {uploadError && (
+              <p className="text-sm text-red-600" role="alert">{uploadError}</p>
+            )}
           </div>
 
           {/* Media Grid */}
-          <div className="flex-1 overflow-y-auto p-4">
+          <div
+            className="flex-1 overflow-y-auto p-4"
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleUploadFiles(e.dataTransfer.files);
+            }}
+          >
             {mediaError ? (
               <div className="flex flex-col items-center justify-center h-full gap-4">
                 <p className="text-red-600">Failed to load media. Please try again.</p>
@@ -266,8 +353,24 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
                 ))}
               </div>
             ) : mediaItems.length === 0 ? (
-              <div className="flex items-center justify-center h-full">
-                <p className="text-gray-500">No media found</p>
+              <div className="flex flex-col items-center justify-center h-full gap-3">
+                <p className="text-gray-500">
+                  {mediaSearch || typeFilter !== 'all'
+                    ? `No ${typeFilter !== 'all' ? typeFilter + ' ' : ''}media found${mediaSearch ? ` for "${mediaSearch}"` : ''}`
+                    : 'No media found'}
+                </p>
+                {(mediaSearch || typeFilter !== 'all') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMediaSearch('');
+                      setTypeFilter('all');
+                    }}
+                    className="px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+                  >
+                    Clear search & filters
+                  </button>
+                )}
               </div>
             ) : (
               <>

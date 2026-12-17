@@ -223,7 +223,7 @@ class ApiClient {
     await this.client.delete(`/media/${id}`);
   }
 
-  async listMedia(params?: { limit?: number; last_key?: string; search?: string }): Promise<MediaListResponse> {
+  async listMedia(params?: { limit?: number; last_key?: string; search?: string; type?: string }): Promise<MediaListResponse> {
     const response = await this.client.get<MediaListResponse>('/media', { params });
     return response.data;
   }

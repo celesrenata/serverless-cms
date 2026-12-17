@@ -8,9 +8,12 @@ interface UseInfiniteMediaQueryOptions {
   pageSize?: number;
 }
 
+export type MediaTypeFilter = 'all' | 'image' | 'video' | 'document';
+
 export function useInfiniteMediaQuery({ enabled, pageSize = 20 }: UseInfiniteMediaQueryOptions) {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<MediaTypeFilter>('all');
 
   // 300ms debounce
   useEffect(() => {
@@ -19,11 +22,12 @@ export function useInfiniteMediaQuery({ enabled, pageSize = 20 }: UseInfiniteMed
   }, [search]);
 
   const query = useInfiniteQuery({
-    queryKey: ['media', 'infinite', { search: debouncedSearch }],
+    queryKey: ['media', 'infinite', { search: debouncedSearch, type: typeFilter }],
     queryFn: ({ pageParam }) => api.listMedia({
       limit: pageSize,
       last_key: pageParam,
       search: debouncedSearch || undefined,
+      type: typeFilter === 'all' ? undefined : typeFilter,
     }),
     getNextPageParam: (lastPage) => {
       if (lastPage.last_key) {
@@ -48,6 +52,8 @@ export function useInfiniteMediaQuery({ enabled, pageSize = 20 }: UseInfiniteMed
     fetchNextPage: query.fetchNextPage,
     search,
     setSearch,
+    typeFilter,
+    setTypeFilter,
     error: query.error,
     refetch: query.refetch,
   };

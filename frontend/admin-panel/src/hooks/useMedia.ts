@@ -50,10 +50,16 @@ export const useMedia = (id?: string) => {
   };
 };
 
-export const useMediaList = () => {
+export const useMediaList = (options?: { search?: string; type?: string }) => {
+  const { search, type } = options ?? {};
   return useInfiniteQuery({
-    queryKey: ['media', 'list'],
-    queryFn: ({ pageParam }) => api.listMedia({ limit: 50, last_key: pageParam }),
+    queryKey: ['media', 'list', { search: search || '', type: type || 'all' }],
+    queryFn: ({ pageParam }) => api.listMedia({
+      limit: 50,
+      last_key: pageParam,
+      search: search || undefined,
+      type: type === 'all' ? undefined : type,
+    }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => {
       if (lastPage.last_key) {
