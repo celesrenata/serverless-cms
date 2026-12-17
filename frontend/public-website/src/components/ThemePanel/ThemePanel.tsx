@@ -205,7 +205,9 @@ function ThemePanel() {
         type="button"
         aria-label="Open theme panel"
         onClick={openPanel}
-        className="fixed bottom-4 right-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-theme-primary text-theme-on-primary shadow-lg transition hover:scale-105 hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 md:bottom-6 md:right-6"
+        // Stacked above the command palette FAB (bottom-5 + h-14 + 12px gap),
+        // so the two floating buttons never overlap on any viewport.
+        className="fixed bottom-[5.5rem] right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-theme-primary text-theme-on-primary shadow-lg transition hover:scale-105 hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2"
       >
         <svg
           aria-hidden="true"

@@ -428,6 +428,8 @@ function CommandPalette() {
         aria-expanded={isOpen}
         title="Open command palette (⌘K)"
         className={[
+          // Stacked at the bottom-right: the ThemePanel toggle sits above this
+          // button (bottom-[5.5rem]) so the two floating buttons never overlap.
           'fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full border',
           'border-[rgb(var(--color-border))] bg-[rgb(var(--color-primary))] text-[rgb(var(--color-background))] shadow-xl',
           'transition-transform hover:scale-105',

@@ -82,7 +82,7 @@ export const LoadingIndicator: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full border border-gray-200 bg-white/90 px-3 py-2 shadow-lg backdrop-blur-sm transition-opacity duration-200 md:bottom-28 md:right-6"
+      className="fixed bottom-[9.5rem] right-4 z-30 flex items-center gap-2 rounded-full border border-gray-200 bg-white/90 px-3 py-2 shadow-lg backdrop-blur-sm transition-opacity duration-200 md:right-6"
       role="status"
       aria-label="Loading content"
       aria-hidden={!visible}
