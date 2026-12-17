@@ -127,7 +127,10 @@ def handler(event, context, user_id, role):
         if not content_type or 'multipart/form-data' not in content_type:
             return {
                 'statusCode': 400,
-                'headers': {'Content-Type': 'application/json'},
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                },
                 'body': json.dumps({'error': 'Content-Type must be multipart/form-data'})
             }
         
@@ -144,7 +147,10 @@ def handler(event, context, user_id, role):
         if not parsed_data:
             return {
                 'statusCode': 400,
-                'headers': {'Content-Type': 'application/json'},
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                },
                 'body': json.dumps({'error': 'Failed to parse file upload'})
             }
         
@@ -157,7 +163,10 @@ def handler(event, context, user_id, role):
         if len(file_data) > max_size:
             return {
                 'statusCode': 400,
-                'headers': {'Content-Type': 'application/json'},
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                },
                 'body': json.dumps({'error': 'File size exceeds 10MB limit'})
             }
         
@@ -229,6 +238,9 @@ def handler(event, context, user_id, role):
         print(f"Error uploading media: {e}")
         return {
             'statusCode': 500,
-            'headers': {'Content-Type': 'application/json'},
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+            },
             'body': json.dumps({'error': f'Failed to upload media: {str(e)}'})
         }

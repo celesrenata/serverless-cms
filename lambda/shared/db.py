@@ -285,10 +285,20 @@ class MediaRepository:
             raise Exception(f"Failed to create media: {str(e)}")
     
     def get_by_id(self, media_id: str) -> Optional[Dict[str, Any]]:
-        """Get media by ID."""
+        """
+        Get media by ID.
+
+        The table has a composite key (id + uploaded_at), so get_item with
+        only the hash key raises ValidationException. Query the id partition
+        and return the first (only) item instead.
+        """
         try:
-            response = self.table.get_item(Key={'id': media_id})
-            return response.get('Item')
+            response = self.table.query(
+                KeyConditionExpression=Key('id').eq(media_id),
+                Limit=1,
+            )
+            items = response.get('Items', [])
+            return items[0] if items else None
         except Exception as e:
             raise Exception(f"Failed to get media: {str(e)}")
     
@@ -432,10 +442,14 @@ class MediaRepository:
         try:
             updates = dict(updates)
 
-            # Recompute the denormalized search key when a searchable field changes.
-            # Read the current item first so we can merge the incoming changes.
+            # Fetch the current item once: needed for the composite range key
+            # (uploaded_at) and to recompute the denormalized search key when a
+            # searchable field changes.
+            current = self.get_by_id(media_id)
+            if not current:
+                raise Exception(f"Media not found: {media_id}")
+
             if 'metadata' in updates or 'filename' in updates:
-                current = self.table.get_item(Key={'id': media_id}).get('Item') or {}
                 merged = dict(current)
                 for key, value in updates.items():
                     if key != 'search_key':
@@ -457,7 +471,10 @@ class MediaRepository:
             update_expr = "SET " + ", ".join(update_expr_parts)
 
             response = self.table.update_item(
-                Key={'id': media_id},
+                Key={
+                    'id': media_id,
+                    'uploaded_at': current['uploaded_at'],
+                },
                 UpdateExpression=update_expr,
                 ExpressionAttributeNames=expr_attr_names,
                 ExpressionAttributeValues=expr_attr_values,
@@ -466,11 +483,19 @@ class MediaRepository:
             return self._serialize_item(response.get('Attributes') or {})
         except Exception as e:
             raise Exception(f"Failed to update media: {str(e)}")
-    
+
     def delete(self, media_id: str) -> None:
-        """Delete media item."""
+        """
+        Delete media item.
+
+        The table key is composite (id + uploaded_at); look up the range key
+        first so delete_item gets the full key.
+        """
         try:
-            self.table.delete_item(Key={'id': media_id})
+            media = self.get_by_id(media_id)
+            if not media:
+                return
+            self.table.delete_item(Key={'id': media_id, 'uploaded_at': media['uploaded_at']})
         except Exception as e:
             raise Exception(f"Failed to delete media: {str(e)}")
 

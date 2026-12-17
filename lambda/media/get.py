@@ -32,7 +32,10 @@ def handler(event, context):
         if not media_id:
             return {
                 'statusCode': 400,
-                'headers': {'Content-Type': 'application/json'},
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                },
                 'body': json.dumps({'error': 'Media ID is required'})
             }
         
@@ -42,7 +45,10 @@ def handler(event, context):
         if not media:
             return {
                 'statusCode': 404,
-                'headers': {'Content-Type': 'application/json'},
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                },
                 'body': json.dumps({'error': 'Media not found'})
             }
         
@@ -69,6 +75,9 @@ def handler(event, context):
         print(f"Error retrieving media: {e}")
         return {
             'statusCode': 500,
-            'headers': {'Content-Type': 'application/json'},
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+            },
             'body': json.dumps({'error': f'Failed to retrieve media: {str(e)}'})
         }

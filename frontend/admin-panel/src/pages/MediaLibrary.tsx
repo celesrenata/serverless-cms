@@ -47,6 +47,7 @@ export const MediaLibrary: React.FC = () => {
       refetch();
     } catch (error) {
       console.error('Failed to delete media:', error);
+      alert(`Failed to delete ${media.filename}: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 

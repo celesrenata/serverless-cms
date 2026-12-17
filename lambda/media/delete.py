@@ -36,7 +36,10 @@ def handler(event, context, user_id, role):
         if not media_id:
             return {
                 'statusCode': 400,
-                'headers': {'Content-Type': 'application/json'},
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                },
                 'body': json.dumps({'error': 'Media ID is required'})
             }
         
@@ -46,7 +49,10 @@ def handler(event, context, user_id, role):
         if not media:
             return {
                 'statusCode': 404,
-                'headers': {'Content-Type': 'application/json'},
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                },
                 'body': json.dumps({'error': 'Media not found'})
             }
         
@@ -83,6 +89,9 @@ def handler(event, context, user_id, role):
         print(f"Error deleting media: {e}")
         return {
             'statusCode': 500,
-            'headers': {'Content-Type': 'application/json'},
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+            },
             'body': json.dumps({'error': f'Failed to delete media: {str(e)}'})
         }

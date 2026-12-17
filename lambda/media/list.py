@@ -55,7 +55,10 @@ def handler(event, context):
             except (json.JSONDecodeError, ValueError):
                 return {
                     'statusCode': 400,
-                    'headers': {'Content-Type': 'application/json'},
+                    'headers': {
+                        'Content-Type': 'application/json',
+                        'Access-Control-Allow-Origin': '*',
+                    },
                     'body': json.dumps({'error': 'Invalid last_key format'})
                 }
 
@@ -110,6 +113,9 @@ def handler(event, context):
         print(f"Error listing media: {e}")
         return {
             'statusCode': 500,
-            'headers': {'Content-Type': 'application/json'},
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+            },
             'body': json.dumps({'error': f'Failed to list media: {str(e)}'})
         }
