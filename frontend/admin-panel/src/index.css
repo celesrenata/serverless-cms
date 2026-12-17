@@ -78,10 +78,30 @@
 
 .ProseMirror pre {
   @apply bg-theme-background-alt text-theme-text p-4 rounded-lg overflow-x-auto;
+  /* Match the public site: keep code on one line with horizontal scroll
+     instead of wrapping mid-token. TipTap injects its own
+     ".ProseMirror pre { white-space: pre-wrap }" at runtime with equal
+     specificity and later document order, so bump specificity by doubling
+     the .ProseMirror class (the editor class list carries it on the same
+     element, and the pre is a descendant). */
+  white-space: pre;
+}
+
+.ProseMirror.ProseMirror pre {
+  white-space: pre;
 }
 
 .ProseMirror pre code {
   @apply bg-transparent p-0;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.ProseMirror.ProseMirror pre code {
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .ProseMirror ul {

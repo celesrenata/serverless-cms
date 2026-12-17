@@ -7,6 +7,7 @@ import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
+import { DOMParser as PMDOMParser } from '@tiptap/pm/model';
 import { useEffect, useState } from 'react';
 import { EditorToolbar } from './EditorToolbar';
 import { MediaPickerDialog } from './MediaPickerDialog';
@@ -68,7 +69,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     },
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none focus:outline-none min-h-[400px] p-4',
+        class: 'tiptap-editor prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none focus:outline-none min-h-[400px] p-4',
       },
     },
   });
@@ -76,7 +77,19 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // Update editor content when prop changes (for external updates)
   useEffect(() => {
     if (editor && content !== editor.getHTML()) {
-      editor.commands.setContent(content);
+      // TipTap's string pipeline runs removeWhitespaces() first, which strips
+      // the "\n" text nodes between shiki <span class="line"> elements inside
+      // <pre> — flattening code blocks into one run-together line. Bypass it:
+      // parse the HTML into a ProseMirror fragment ourselves (no stripping)
+      // and hand the fragment to setContent, which accepts fragments as-is.
+      const parsed = new DOMParser().parseFromString(
+        `<body>${content}</body>`,
+        'text/html',
+      );
+      const fragment = PMDOMParser.fromSchema(editor.schema).parse(parsed.body, {
+        preserveWhitespace: 'full',
+      });
+      editor.commands.setContent(fragment, false);
     }
   }, [content, editor]);
 
