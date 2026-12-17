@@ -8,6 +8,11 @@ from typing import Dict, List, Any, Optional
 import os
 from decimal import Decimal
 
+# Sentinel meaning "remove this attribute from the item" in update expressions.
+# DynamoDB rejects empty strings as GSI key attribute values, so unassigning a
+# GSI key attribute (e.g. section_id) must REMOVE it rather than SET ''.
+_REMOVE_SENTINEL = '__remove__'
+
 
 dynamodb = boto3.resource('dynamodb')
 
@@ -165,23 +170,45 @@ class ContentRepository:
             raise Exception(f"Failed to list content: {str(e)}")
     
     def update(self, content_id: str, created_at: int, updates: Dict[str, Any]) -> Dict[str, Any]:
-        """Update content item."""
+        """Update content item.
+
+        Values equal to the module-level _REMOVE_SENTINEL cause the attribute
+        to be REMOVEd from the item (needed for unassigning GSI key attributes,
+        which DynamoDB rejects as empty strings).
+        """
         try:
             # Build update expression dynamically
             update_expr_parts = []
+            remove_expr_parts = []
             expr_attr_names = {}
             expr_attr_values = {}
-            
+
             for idx, (key, value) in enumerate(updates.items()):
                 # Use sanitized aliases to handle keys with special characters
                 safe_alias = f"#attr{idx}"
+                if value is _REMOVE_SENTINEL:
+                    remove_expr_parts.append(safe_alias)
+                    expr_attr_names[safe_alias] = key
+                    continue
                 safe_value = f":val{idx}"
                 update_expr_parts.append(f"{safe_alias} = {safe_value}")
                 expr_attr_names[safe_alias] = key
                 expr_attr_values[safe_value] = value
-            
-            update_expr = "SET " + ", ".join(update_expr_parts)
-            
+
+            expr_clauses = []
+            if update_expr_parts:
+                expr_clauses.append("SET " + ", ".join(update_expr_parts))
+            if remove_expr_parts:
+                expr_clauses.append("REMOVE " + ", ".join(remove_expr_parts))
+            update_expr = " ".join(expr_clauses)
+
+            if not update_expr:
+                # Nothing to update — return the current item
+                response = self.table.get_item(
+                    Key={'id': content_id, 'created_at': created_at}
+                )
+                return response.get('Item', {})
+
             response = self.table.update_item(
                 Key={
                     'id': content_id,
@@ -189,7 +216,7 @@ class ContentRepository:
                 },
                 UpdateExpression=update_expr,
                 ExpressionAttributeNames=expr_attr_names,
-                ExpressionAttributeValues=expr_attr_values,
+                ExpressionAttributeValues=expr_attr_values or None,
                 ReturnValues='ALL_NEW'
             )
             return response.get('Attributes')
@@ -222,14 +249,36 @@ class ContentRepository:
 
 class MediaRepository:
     """Repository for media management operations."""
-    
+
     def __init__(self):
         table_name = os.environ.get('MEDIA_TABLE', 'cms-media-dev')
         self.table = dynamodb.Table(table_name)
-    
+
+    @staticmethod
+    def _build_search_key(item: Dict[str, Any]) -> str:
+        """Build a lowercased search key from filename, alt_text, caption and tags."""
+        parts = []
+        if item.get('filename'):
+            parts.append(str(item['filename']))
+        metadata = item.get('metadata') or {}
+        if metadata.get('alt_text'):
+            parts.append(str(metadata['alt_text']))
+        if metadata.get('caption'):
+            parts.append(str(metadata['caption']))
+        if metadata.get('tags'):
+            tags = metadata['tags']
+            if isinstance(tags, (list, tuple)):
+                parts.extend(str(t) for t in tags)
+            elif tags:
+                parts.append(str(tags))
+        return ' '.join(parts).lower()
+
     def create(self, item: Dict[str, Any]) -> Dict[str, Any]:
         """Create a new media item."""
         try:
+            # Maintain a denormalized lowercased search key for server-side
+            # case-insensitive substring search (DynamoDB contains is case-sensitive).
+            item['search_key'] = self._build_search_key(item)
             self.table.put_item(Item=item)
             return item
         except Exception as e:
@@ -244,43 +293,169 @@ class MediaRepository:
             raise Exception(f"Failed to get media: {str(e)}")
     
     def list_media(
-        self, 
-        limit: int = 20, 
-        last_key: Optional[Dict] = None
+        self,
+        limit: int = 20,
+        last_key: Optional[Dict] = None,
+        search: Optional[str] = None,
+        type_filter: Optional[str] = None
     ) -> Dict[str, Any]:
-        """List media with pagination."""
+        """
+        List media with pagination, optional search and type filtering.
+
+        Args:
+            limit: Max items per page (DynamoDB applies Limit before filtering,
+                   so with a filter we scan until we have enough matches).
+            last_key: DynamoDB ExclusiveStartKey from a previous response.
+            search: Case-insensitive substring to match against filename,
+                    alt_text, caption and tags (server-side, DynamoDB contains).
+            type_filter: One of 'image', 'video', 'document' (mime prefix match).
+        """
         try:
-            scan_params = {
-                'Limit': limit
-            }
-            
+            scan_params: Dict[str, Any] = {}
+
             if last_key:
                 scan_params['ExclusiveStartKey'] = last_key
-            
-            response = self.table.scan(**scan_params)
+
+            has_filter = bool(search or type_filter)
+
+            if not has_filter:
+                # Fast path: no filtering, single scan page.
+                scan_params['Limit'] = limit
+                response = self.table.scan(**scan_params)
+                return {
+                    'items': response.get('Items', []),
+                    'last_key': response.get('LastEvaluatedKey')
+                }
+
+            # Filtered path: build a FilterExpression.
+            # DynamoDB applies Limit to items *scanned*, not returned, so we
+            # scan page by page until we have `limit` matches (or the table
+            # is exhausted), and pass LastEvaluatedKey through for pagination.
+            expr_parts = []
+            expr_names = {}
+            expr_values = {}
+
+            if search:
+                terms = search.strip().lower().split()
+                if terms:
+                    term_parts = []
+                    for i, term in enumerate(terms):
+                        # Match filename, alt_text or caption against the term.
+                        # search_key holds the lowercased concatenation.
+                        attr = f"#sk{i}"
+                        val = f":sk{i}"
+                        expr_names[attr] = 'search_key'
+                        expr_values[val] = term
+                        term_parts.append(f"contains({attr}, {val})")
+                    # AND across terms: every term must match somewhere.
+                    expr_parts.append("(" + " AND ".join(term_parts) + ")")
+
+            if type_filter:
+                attr = "#type"
+                val = ":type"
+                expr_names[attr] = 'mime_type'
+                # Map friendly type names to mime prefixes
+                type_prefix_map = {
+                    'image': 'image/',
+                    'video': 'video/',
+                    'document': 'application/',
+                }
+                prefix = type_prefix_map.get(type_filter.lower(), type_filter.lower())
+                expr_values[val] = prefix
+                expr_parts.append(f"begins_with({attr}, {val})")
+
+            filter_expr = " AND ".join(expr_parts)
+
+            items: List[Dict[str, Any]] = []
+            next_key = None
+            scanned_last_key = last_key
+
+            while len(items) < limit:
+                page_params = dict(scan_params)
+                page_params['FilterExpression'] = filter_expr
+                page_params['ExpressionAttributeNames'] = expr_names
+                page_params['ExpressionAttributeValues'] = expr_values
+                if scanned_last_key:
+                    page_params['ExclusiveStartKey'] = scanned_last_key
+
+                response = self.table.scan(**page_params)
+                items.extend(response.get('Items', []))
+                scanned_last_key = response.get('LastEvaluatedKey')
+
+                if not scanned_last_key:
+                    break
+
+            # Truncate to the requested page size and build the pagination key
+            # from the last item actually returned (not the scan boundary).
+            items = items[:limit]
+            if len(items) < limit:
+                next_key = scanned_last_key
+            else:
+                # More matches may exist past this page; continue scanning from
+                # the item right after the last one we returned.
+                last_item = items[-1]
+                next_key = {'id': last_item['id']}
+
+            # Keep pagination keys JSON-serializable (DynamoDB Decimals).
+            def _serialize_key(key):
+                if not key:
+                    return None
+                return {k: (int(v) if isinstance(v, Decimal) else v) for k, v in key.items()}
+
             return {
-                'items': response.get('Items', []),
-                'last_key': response.get('LastEvaluatedKey')
+                'items': items,
+                'last_key': _serialize_key(next_key)
             }
         except Exception as e:
             raise Exception(f"Failed to list media: {str(e)}")
+
+    @staticmethod
+    def _serialize_item(item):
+        """Convert Decimal values in an item to int for JSON serialization."""
+        result = {}
+        for k, v in item.items():
+            if isinstance(v, Decimal):
+                result[k] = int(v) if v % 1 == 0 else float(v)
+            elif isinstance(v, dict):
+                result[k] = MediaRepository._serialize_item(v)
+            elif isinstance(v, list):
+                result[k] = [
+                    (int(x) if isinstance(x, Decimal) and x % 1 == 0 else (float(x) if isinstance(x, Decimal) else x))
+                    for x in v
+                ]
+            else:
+                result[k] = v
+        return result
     
     def update(self, media_id: str, updates: Dict[str, Any]) -> Dict[str, Any]:
         """Update media item."""
         try:
+            updates = dict(updates)
+
+            # Recompute the denormalized search key when a searchable field changes.
+            # Read the current item first so we can merge the incoming changes.
+            if 'metadata' in updates or 'filename' in updates:
+                current = self.table.get_item(Key={'id': media_id}).get('Item') or {}
+                merged = dict(current)
+                for key, value in updates.items():
+                    if key != 'search_key':
+                        merged[key] = value
+                merged['search_key'] = self._build_search_key(merged)
+                updates['search_key'] = merged['search_key']
+
             update_expr_parts = []
             expr_attr_names = {}
             expr_attr_values = {}
-            
+
             for key, value in updates.items():
                 attr_name = f"#{key}"
                 attr_value = f":{key}"
                 update_expr_parts.append(f"{attr_name} = {attr_value}")
                 expr_attr_names[attr_name] = key
                 expr_attr_values[attr_value] = value
-            
+
             update_expr = "SET " + ", ".join(update_expr_parts)
-            
+
             response = self.table.update_item(
                 Key={'id': media_id},
                 UpdateExpression=update_expr,
@@ -288,7 +463,7 @@ class MediaRepository:
                 ExpressionAttributeValues=expr_attr_values,
                 ReturnValues='ALL_NEW'
             )
-            return response.get('Attributes')
+            return self._serialize_item(response.get('Attributes') or {})
         except Exception as e:
             raise Exception(f"Failed to update media: {str(e)}")
     
