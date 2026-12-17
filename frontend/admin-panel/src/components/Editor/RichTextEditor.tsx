@@ -3,6 +3,10 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import CodeBlock from '@tiptap/extension-code-block';
 import Link from '@tiptap/extension-link';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableCell from '@tiptap/extension-table-cell';
+import TableHeader from '@tiptap/extension-table-header';
 import { useEffect, useState } from 'react';
 import { EditorToolbar } from './EditorToolbar';
 import { MediaPickerDialog } from './MediaPickerDialog';
@@ -45,6 +49,18 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           class: 'text-theme-primary underline',
         },
       }),
+      // Tables — markdown content (remark-gfm) renders <table> HTML; without
+      // these extensions TipTap drops the table markup and flattens cells
+      // into a single run-together paragraph.
+      Table.configure({
+        resizable: false,
+        HTMLAttributes: {
+          class: 'editor-table',
+        },
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
     ],
     content,
     onUpdate: ({ editor }) => {

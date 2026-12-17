@@ -103,3 +103,17 @@
 .ProseMirror img {
   @apply max-w-full h-auto rounded-lg;
 }
+
+/* Tables (markdown GFM tables render as <table> in the WYSIWYG editor) */
+.ProseMirror table {
+  @apply border-collapse table-auto w-full my-4;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  @apply border border-theme-border px-3 py-2 text-left align-top;
+}
+
+.ProseMirror th {
+  @apply bg-theme-background-alt font-semibold;
+}
