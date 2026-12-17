@@ -88,7 +88,7 @@ export default function UserEditModal({ user, onClose, onUpdate }: UserEditModal
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+              className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
                 errors.name ? 'border-theme-error' : 'border-theme-border'
               }`}
             />
@@ -104,7 +104,7 @@ export default function UserEditModal({ user, onClose, onUpdate }: UserEditModal
             <select
               value={formData.role}
               onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             >
               <option value="viewer">Viewer</option>
               <option value="author">Author</option>

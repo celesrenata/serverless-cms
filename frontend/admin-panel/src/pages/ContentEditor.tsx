@@ -350,7 +350,7 @@ export const ContentEditor: React.FC = () => {
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as ContentType)}
-                className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               >
                 <option value="post">Post</option>
                 <option value="page">Page</option>
@@ -369,7 +369,7 @@ export const ContentEditor: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Enter title..."
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+                className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
                   errors.title ? 'border-theme-error' : 'border-theme-border'
                 }`}
               />
@@ -388,7 +388,7 @@ export const ContentEditor: React.FC = () => {
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="url-friendly-slug"
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+                className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
                   errors.slug ? 'border-theme-error' : 'border-theme-border'
                 }`}
               />
@@ -410,7 +410,7 @@ export const ContentEditor: React.FC = () => {
                 onChange={(e) => setExcerpt(e.target.value)}
                 placeholder="Brief summary..."
                 rows={3}
-                className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               />
             </div>
 
@@ -508,7 +508,7 @@ export const ContentEditor: React.FC = () => {
                     onChange={(e) => setSeoTitle(e.target.value)}
                     placeholder="Leave empty to use content title"
                     maxLength={60}
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+                    className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
                       errors.seoTitle ? 'border-theme-error' : 'border-theme-border'
                     }`}
                   />
@@ -527,7 +527,7 @@ export const ContentEditor: React.FC = () => {
                     placeholder="Leave empty to use excerpt"
                     rows={3}
                     maxLength={160}
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+                    className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
                       errors.seoDescription ? 'border-theme-error' : 'border-theme-border'
                     }`}
                   />
@@ -547,7 +547,7 @@ export const ContentEditor: React.FC = () => {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ContentStatus)}
-                className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               >
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
@@ -562,7 +562,7 @@ export const ContentEditor: React.FC = () => {
                 value={sectionId}
                 onChange={(e) => setSectionId(e.target.value)}
                 disabled={isSectionsLoading}
-                className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               >
                 <option value="">None</option>
                 {flattenedSections.map((section) => (
@@ -585,7 +585,7 @@ export const ContentEditor: React.FC = () => {
                 type="datetime-local"
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
-                className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               />
               <p className="text-xs text-theme-text-muted mt-2">
                 Leave empty for immediate publishing
@@ -634,7 +634,7 @@ export const ContentEditor: React.FC = () => {
                   onChange={(e) => setCategoryInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
                   placeholder="Add category..."
-                  className="flex-1 px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                  className="flex-1 px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
                 />
                 <button
                   onClick={handleAddCategory}
@@ -671,7 +671,7 @@ export const ContentEditor: React.FC = () => {
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
                   placeholder="Add tag..."
-                  className="flex-1 px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                  className="flex-1 px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
                 />
                 <button
                   onClick={handleAddTag}

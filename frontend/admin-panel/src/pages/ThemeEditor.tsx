@@ -164,7 +164,7 @@ function ColorPickerSection({
                 type="text"
                 value={colors[key]}
                 onChange={(e) => onChange(key, e.target.value)}
-                className={`w-full px-2 py-1 text-sm border rounded ${
+                className={`w-full px-2 py-1 text-sm bg-theme-surface text-theme-text border rounded ${
                   errors[`color_${key}`]
                     ? 'border-theme-error'
                     : 'border-theme-border'
@@ -203,7 +203,7 @@ function TypographySection({
             type="text"
             value={typography.fontFamily}
             onChange={(e) => onChange('fontFamily', e.target.value)}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
             placeholder="Inter, system-ui, sans-serif"
           />
         </div>
@@ -213,7 +213,7 @@ function TypographySection({
             type="text"
             value={typography.fontFamilyMono}
             onChange={(e) => onChange('fontFamilyMono', e.target.value)}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
             placeholder="JetBrains Mono, monospace"
           />
         </div>
@@ -224,7 +224,7 @@ function TypographySection({
               type="text"
               value={typography.fontSizeBase}
               onChange={(e) => onChange('fontSizeBase', e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="1rem"
             />
           </div>
@@ -234,7 +234,7 @@ function TypographySection({
               type="number"
               value={typography.fontSizeScale}
               onChange={(e) => onChange('fontSizeScale', Number(e.target.value))}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={1.0}
               max={2.0}
               step={0.05}
@@ -248,7 +248,7 @@ function TypographySection({
               type="text"
               value={typography.lineHeight}
               onChange={(e) => onChange('lineHeight', e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="1.6"
             />
           </div>
@@ -258,7 +258,7 @@ function TypographySection({
               type="number"
               value={typography.fontWeightNormal}
               onChange={(e) => onChange('fontWeightNormal', Number(e.target.value))}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={100}
               max={900}
               step={100}
@@ -270,7 +270,7 @@ function TypographySection({
               type="number"
               value={typography.fontWeightBold}
               onChange={(e) => onChange('fontWeightBold', Number(e.target.value))}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={100}
               max={900}
               step={100}
@@ -304,7 +304,7 @@ function SpacingSection({
               type="text"
               value={radius[key]}
               onChange={(e) => onChange(key, e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder={key === 'full' ? '9999px' : '0.5rem'}
             />
             <div
@@ -345,7 +345,7 @@ function EffectsSection({
                 type="text"
                 value={shadow[key]}
                 onChange={(e) => onShadowChange(key, e.target.value)}
-                className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               />
               <div
                 className="mt-1 w-16 h-16 bg-theme-surface rounded"
@@ -365,7 +365,7 @@ function EffectsSection({
               type="text"
               value={motion.durationFast}
               onChange={(e) => onMotionChange('durationFast', e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="150ms"
             />
           </div>
@@ -375,7 +375,7 @@ function EffectsSection({
               type="text"
               value={motion.durationNormal}
               onChange={(e) => onMotionChange('durationNormal', e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="300ms"
             />
           </div>
@@ -385,7 +385,7 @@ function EffectsSection({
               type="text"
               value={motion.durationSlow}
               onChange={(e) => onMotionChange('durationSlow', e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="500ms"
             />
           </div>
@@ -395,7 +395,7 @@ function EffectsSection({
               type="text"
               value={motion.easing}
               onChange={(e) => onMotionChange('easing', e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="cubic-bezier(0.4, 0, 0.2, 1)"
             />
           </div>
@@ -439,7 +439,7 @@ function PatternsSection({
           <select
             value={patterns.type}
             onChange={(e) => onChange('type', e.target.value)}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
           >
             {PATTERN_TYPES.map((type) => (
               <option key={type} value={type}>
@@ -477,7 +477,7 @@ function PatternsSection({
               type="text"
               value={patterns.color}
               onChange={(e) => onChange('color', e.target.value)}
-              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="139 92 246"
             />
           </div>
@@ -508,7 +508,7 @@ function CustomCssSection({
       <textarea
         value={css}
         onChange={(e) => onChange(e.target.value)}
-        className={`w-full h-64 px-4 py-3 font-mono text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary resize-y ${
+        className={`w-full h-64 px-4 py-3 font-mono text-sm bg-theme-surface text-theme-text border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary resize-y ${
           error ? 'border-theme-error' : 'border-theme-border'
         }`}
         placeholder="/* Your custom CSS here */"
@@ -912,7 +912,7 @@ export function ThemeEditor() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+            className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
               errors.name ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="My Custom Theme"
@@ -930,7 +930,7 @@ export function ThemeEditor() {
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+            className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
               errors.description ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="A short description of this theme"

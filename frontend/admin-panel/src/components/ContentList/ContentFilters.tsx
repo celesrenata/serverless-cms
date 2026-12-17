@@ -45,7 +45,7 @@ export function ContentFilters({ filters, onFilterChange }: ContentFiltersProps)
             value={filters.search || ''}
             onChange={handleSearchChange}
             placeholder="Search by title..."
-            className="w-full px-3 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
           />
         </div>
 
@@ -57,7 +57,7 @@ export function ContentFilters({ filters, onFilterChange }: ContentFiltersProps)
             id="type"
             value={filters.type || ''}
             onChange={handleTypeChange}
-            className="w-full px-3 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
           >
             <option value="">All Types</option>
             <option value="post">Post</option>
@@ -75,7 +75,7 @@ export function ContentFilters({ filters, onFilterChange }: ContentFiltersProps)
             id="status"
             value={filters.status || ''}
             onChange={handleStatusChange}
-            className="w-full px-3 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
           >
             <option value="">All Statuses</option>
             <option value="draft">Draft</option>

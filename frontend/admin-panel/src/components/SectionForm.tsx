@@ -303,7 +303,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             value={formData.name}
             onChange={(e) => handleNameChange(e.target.value)}
             maxLength={100}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+            className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
               errors.name ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="e.g. Web Development"
@@ -323,7 +323,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             value={formData.slug}
             onChange={(e) => handleSlugChange(e.target.value)}
             maxLength={120}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+            className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
               errors.slug ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="e.g. web-development"
@@ -349,7 +349,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, parent_id: e.target.value || null }))
             }
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           >
             <option value="">None (root level)</option>
             {parentOptions.map((opt) => (
@@ -371,7 +371,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             }
             maxLength={500}
             rows={3}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+            className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
               errors.description ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="Optional description for this section"
@@ -394,7 +394,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             value={formData.page_id || ''}
             onChange={(e) => setFormData((prev) => ({ ...prev, page_id: e.target.value || null }))}
             disabled={pagesLoading}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           >
             <option value="">None</option>
             {(publishedPages?.items || []).map((page) => (
@@ -438,7 +438,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             }
             min={0}
             max={1000}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+            className={`w-full px-3 py-2 bg-theme-surface text-theme-text border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
               errors.sort_order ? 'border-theme-error' : 'border-theme-border'
             }`}
           />

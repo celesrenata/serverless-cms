@@ -46,7 +46,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             type="text"
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             placeholder={schema.placeholder}
           />
         );
@@ -57,7 +57,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             type="number"
             value={Number(value)}
             onChange={(e) => handleChange(key, parseFloat(e.target.value))}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             placeholder={schema.placeholder}
           />
         );
@@ -80,7 +80,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
           <select
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           >
             {schema.options?.map((option: string) => (
               <option key={option} value={option}>
@@ -96,7 +96,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             placeholder={schema.placeholder}
           />
         );
@@ -107,7 +107,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             type="text"
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
+            className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           />
         );
     }

@@ -87,7 +87,7 @@ function SectionTreeItem({
               onChange={(e) => onEditChange(e.target.value)}
               onBlur={onEditSave}
               onKeyDown={handleKeyDown}
-              className="w-full px-2 py-0.5 text-sm font-medium border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-2 py-0.5 text-sm font-medium bg-theme-surface text-theme-text border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
               maxLength={100}
               aria-label="Edit section name"
             />
@@ -111,7 +111,7 @@ function SectionTreeItem({
               onChange={(e) => onEditChange(e.target.value)}
               onBlur={onEditSave}
               onKeyDown={handleKeyDown}
-              className="w-full px-2 py-0.5 text-xs border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary mt-0.5"
+              className="w-full px-2 py-0.5 text-xs bg-theme-surface text-theme-text border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary mt-0.5"
               maxLength={500}
               placeholder="Add description..."
               aria-label="Edit section description"
@@ -138,7 +138,7 @@ function SectionTreeItem({
               onChange={(e) => onEditChange(e.target.value)}
               onBlur={onEditSave}
               onKeyDown={handleKeyDown}
-              className="w-16 px-2 py-0.5 text-xs border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-16 px-2 py-0.5 text-xs bg-theme-surface text-theme-text border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={0}
               max={1000}
               aria-label="Edit sort order"

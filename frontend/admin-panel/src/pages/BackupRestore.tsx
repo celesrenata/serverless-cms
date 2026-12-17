@@ -196,7 +196,7 @@ function RestoreDialog({ job, onClose }: { job: BackupJob; onClose: () => void }
             type="text"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            className="w-full border rounded px-3 py-2 text-sm"
+            className="w-full bg-theme-surface text-theme-text border border-theme-border rounded px-3 py-2 text-sm"
             placeholder="RESTORE"
           />
         </div>
@@ -356,7 +356,7 @@ function ScheduleSettings({ onClose }: { onClose: () => void }) {
             <select
               value={form.frequency}
               onChange={(e) => setForm({ ...form, frequency: e.target.value as BackupSchedule['frequency'] })}
-              className="w-full border rounded px-3 py-2 text-sm"
+              className="w-full bg-theme-surface text-theme-text border border-theme-border rounded px-3 py-2 text-sm"
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -390,7 +390,7 @@ function ScheduleSettings({ onClose }: { onClose: () => void }) {
               max={90}
               value={form.retention}
               onChange={(e) => setForm({ ...form, retention: parseInt(e.target.value) || 7 })}
-              className="w-32 border rounded px-3 py-2 text-sm"
+              className="w-32 bg-theme-surface text-theme-text border border-theme-border rounded px-3 py-2 text-sm"
             />
           </div>
 
@@ -645,7 +645,7 @@ function UploadRestoreModal({ onClose }: { onClose: () => void }) {
             type="text"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            className="w-full border rounded px-3 py-2 text-sm"
+            className="w-full bg-theme-surface text-theme-text border border-theme-border rounded px-3 py-2 text-sm"
             placeholder="RESTORE"
           />
         </div>

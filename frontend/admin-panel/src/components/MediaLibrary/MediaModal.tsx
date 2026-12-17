@@ -157,7 +157,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                     value={altText}
                     onChange={(e) => setAltText(e.target.value)}
                     placeholder="Describe the image for accessibility"
-                    className="w-full px-3 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                    className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
                   />
                   <p className="mt-1 text-xs text-theme-text-muted">
                     Used for screen readers and when the image cannot be displayed
@@ -174,7 +174,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                     onChange={(e) => setCaption(e.target.value)}
                     placeholder="Add a caption for this media"
                     rows={4}
-                    className="w-full px-3 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                    className="w-full px-3 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
                   />
                   <p className="mt-1 text-xs text-theme-text-muted">
                     Optional caption displayed with the media

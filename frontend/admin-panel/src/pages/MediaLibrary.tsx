@@ -124,7 +124,7 @@ export const MediaLibrary: React.FC = () => {
                 placeholder="Search by filename, alt text, or caption..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="w-full pl-10 pr-4 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
               />
               <svg
                 className="absolute left-3 top-2.5 w-5 h-5 text-theme-text-muted"

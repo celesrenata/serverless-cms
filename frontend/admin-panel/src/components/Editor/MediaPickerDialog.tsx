@@ -278,7 +278,7 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
                 placeholder="Search by filename, alt text, or caption..."
                 value={mediaSearch}
                 onChange={(e) => setMediaSearch(e.target.value)}
-                className="flex-1 px-4 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                className="flex-1 px-4 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
                 aria-label="Search media library"
               />
               <input
@@ -417,7 +417,7 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
               placeholder="Search galleries..."
               value={gallerySearch}
               onChange={(e) => setGallerySearch(e.target.value)}
-              className="w-full px-4 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
+              className="w-full px-4 py-2 bg-theme-surface text-theme-text border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               aria-label="Search galleries"
             />
           </div>
@@ -486,7 +486,7 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
                   <select
                     value={config.layout}
                     onChange={(e) => setConfig({ ...config, layout: e.target.value as EmbedConfig['layout'] })}
-                    className="w-full px-2 py-1 text-sm border border-theme-border rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                    className="w-full px-2 py-1 text-sm bg-theme-surface text-theme-text border border-theme-border rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
                   >
                     <option value="grid">Grid</option>
                     <option value="carousel">Carousel</option>
@@ -500,7 +500,7 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
                     min={0}
                     value={config.limit}
                     onChange={(e) => setConfig({ ...config, limit: Math.max(0, parseInt(e.target.value) || 0) })}
-                    className="w-full px-2 py-1 text-sm border border-theme-border rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
+                    className="w-full px-2 py-1 text-sm bg-theme-surface text-theme-text border border-theme-border rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
                   />
                 </div>
                 <div className="flex items-center gap-2">
