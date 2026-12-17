@@ -323,7 +323,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   // Req 4.1, 4.2: apply theme via data-theme + CSS custom properties in single rAF
   useLayoutEffect(() => {
-    const frame = requestAnimationFrame(() => {
+    const applyVars = () => {
       const root = document.documentElement;
       const vars = buildCSSVariables(tokens);
 
@@ -354,9 +354,27 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       }
 
       previousVarsRef.current = new Set(vars.keys());
-    });
+    };
 
-    return () => cancelAnimationFrame(frame);
+    // rAF batches the write with the browser's paint cycle (FOUC prevention).
+    // But rAF is paused in background tabs — a page opened in a hidden tab
+    // would render unstyled until the user switches to it. Fall back to a
+    // timeout when the tab is hidden, and re-apply on visibility change.
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      applyVars();
+    } else {
+      const frame = requestAnimationFrame(applyVars);
+      const onVisible = () => {
+        if (document.visibilityState === 'visible') {
+          applyVars();
+        }
+      };
+      document.addEventListener('visibilitychange', onVisible);
+      return () => {
+        cancelAnimationFrame(frame);
+        document.removeEventListener('visibilitychange', onVisible);
+      };
+    }
   }, [activeTheme, tokens, motionOverride]);
 
   // --- Actions ---
