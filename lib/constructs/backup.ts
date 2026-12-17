@@ -55,6 +55,21 @@ export class BackupConstruct extends Construct {
       removalPolicy: cdk.RemovalPolicy.RETAIN,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       encryption: s3.BucketEncryption.S3_MANAGED,
+      // Allow the admin panel to fetch presigned GET/PUT URLs from the browser
+      // (Download All as ZIP fetches each object; restore uploads via PUT).
+      // Without this, cross-origin fetch() of a presigned URL is blocked by CORS.
+      cors: [
+        {
+          allowedMethods: [
+            s3.HttpMethods.GET,
+            s3.HttpMethods.PUT,
+          ],
+          allowedOrigins: ['*'],
+          allowedHeaders: ['*'],
+          exposedHeaders: ['ETag'],
+          maxAge: 3000,
+        },
+      ],
       lifecycleRules: [
         {
           id: 'TransitionToGlacier',
