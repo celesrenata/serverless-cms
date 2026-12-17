@@ -33,15 +33,15 @@ export const Plugins = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500">Loading plugins...</div>
+        <div className="text-theme-text-muted">Loading plugins...</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p className="text-red-800">Error loading plugins: {(error as Error).message}</p>
+      <div className="bg-theme-error/10 border border-theme-error/40 rounded-lg p-4">
+        <p className="text-theme-error">Error loading plugins: {(error as Error).message}</p>
       </div>
     );
   }
@@ -50,22 +50,22 @@ export const Plugins = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Plugins</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-theme-text">Plugins</h1>
+          <p className="mt-1 text-sm text-theme-text-muted">
             Extend your CMS functionality with plugins
           </p>
         </div>
         <button
           onClick={() => setShowUpload(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition-colors"
         >
           Install Plugin
         </button>
       </div>
 
       {plugins.length === 0 ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-          <div className="text-gray-400 mb-4">
+        <div className="bg-theme-surface rounded-lg border border-theme-border p-12 text-center">
+          <div className="text-theme-text-muted mb-4">
             <svg
               className="mx-auto h-12 w-12"
               fill="none"
@@ -80,13 +80,13 @@ export const Plugins = () => {
               />
             </svg>
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No plugins installed</h3>
-          <p className="text-gray-500 mb-4">
+          <h3 className="text-lg font-medium text-theme-text mb-2">No plugins installed</h3>
+          <p className="text-theme-text-muted mb-4">
             Get started by installing your first plugin
           </p>
           <button
             onClick={() => setShowUpload(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition-colors"
           >
             Install Plugin
           </button>

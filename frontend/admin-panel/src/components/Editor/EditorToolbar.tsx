@@ -26,8 +26,8 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
       title={title}
       className={`px-3 py-2 text-sm font-medium rounded transition-colors ${
         isActive
-          ? 'bg-blue-600 text-white'
-          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+          ? 'bg-theme-primary text-theme-on-primary'
+          : 'bg-theme-background-alt text-theme-text-muted hover:bg-theme-surface-alt'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       {children}
@@ -35,7 +35,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
   );
 
   return (
-    <div className="flex flex-wrap gap-1 p-2 bg-gray-50 border-b border-gray-300">
+    <div className="flex flex-wrap gap-1 p-2 bg-theme-background-alt border-b border-theme-border">
       {/* Text formatting */}
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleBold().run()}
@@ -73,7 +73,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
         {'</>'}
       </ToolbarButton>
 
-      <div className="w-px bg-gray-300 mx-1" />
+      <div className="w-px bg-theme-border mx-1" />
 
       {/* Headings */}
       <ToolbarButton
@@ -108,7 +108,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
         P
       </ToolbarButton>
 
-      <div className="w-px bg-gray-300 mx-1" />
+      <div className="w-px bg-theme-border mx-1" />
 
       {/* Lists */}
       <ToolbarButton
@@ -127,7 +127,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
         1. List
       </ToolbarButton>
 
-      <div className="w-px bg-gray-300 mx-1" />
+      <div className="w-px bg-theme-border mx-1" />
 
       {/* Code block */}
       <ToolbarButton
@@ -147,7 +147,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
         " "
       </ToolbarButton>
 
-      <div className="w-px bg-gray-300 mx-1" />
+      <div className="w-px bg-theme-border mx-1" />
 
       {/* Link */}
       <ToolbarButton
@@ -179,7 +179,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
         🖼️📁
       </ToolbarButton>
 
-      <div className="w-px bg-gray-300 mx-1" />
+      <div className="w-px bg-theme-border mx-1" />
 
       {/* Horizontal rule */}
       <ToolbarButton
@@ -189,7 +189,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onMediaIns
         ―
       </ToolbarButton>
 
-      <div className="w-px bg-gray-300 mx-1" />
+      <div className="w-px bg-theme-border mx-1" />
 
       {/* Undo/Redo */}
       <ToolbarButton

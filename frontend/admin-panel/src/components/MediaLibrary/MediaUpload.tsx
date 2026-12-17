@@ -91,8 +91,8 @@ export const MediaUpload: React.FC<MediaUploadProps> = ({ onUploadComplete }) =>
         onClick={handleClick}
         className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
           isDragging
-            ? 'border-blue-500 bg-blue-50'
-            : 'border-gray-300 hover:border-gray-400 bg-gray-50'
+            ? 'border-theme-primary bg-theme-primary/10'
+            : 'border-theme-border hover:border-theme-border bg-theme-background-alt'
         }`}
       >
         <input
@@ -106,7 +106,7 @@ export const MediaUpload: React.FC<MediaUploadProps> = ({ onUploadComplete }) =>
         
         <div className="flex flex-col items-center">
           <svg
-            className={`w-12 h-12 mb-4 ${isDragging ? 'text-blue-500' : 'text-gray-400'}`}
+            className={`w-12 h-12 mb-4 ${isDragging ? 'text-theme-primary' : 'text-theme-text-muted'}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -119,11 +119,11 @@ export const MediaUpload: React.FC<MediaUploadProps> = ({ onUploadComplete }) =>
             />
           </svg>
           
-          <p className="text-lg font-medium text-gray-700 mb-2">
+          <p className="text-lg font-medium text-theme-text-muted mb-2">
             {isDragging ? 'Drop files here' : 'Drag & drop files here'}
           </p>
-          <p className="text-sm text-gray-500 mb-4">or click to browse</p>
-          <p className="text-xs text-gray-400">
+          <p className="text-sm text-theme-text-muted mb-4">or click to browse</p>
+          <p className="text-xs text-theme-text-muted">
             Supports images, videos, and PDFs
           </p>
         </div>
@@ -132,16 +132,16 @@ export const MediaUpload: React.FC<MediaUploadProps> = ({ onUploadComplete }) =>
       {/* Upload Progress */}
       {hasUploads && (
         <div className="space-y-2">
-          <h3 className="text-sm font-medium text-gray-700">Uploading...</h3>
+          <h3 className="text-sm font-medium text-theme-text-muted">Uploading...</h3>
           {Object.entries(uploadProgress).map(([filename, progress]) => (
             <div key={filename} className="space-y-1">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600 truncate">{filename}</span>
-                <span className="text-gray-500">{progress}%</span>
+                <span className="text-theme-text-muted truncate">{filename}</span>
+                <span className="text-theme-text-muted">{progress}%</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-theme-surface-alt rounded-full h-2">
                 <div
-                  className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                  className="bg-theme-primary h-2 rounded-full transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>

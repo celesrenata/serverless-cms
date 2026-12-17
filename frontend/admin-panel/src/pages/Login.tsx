@@ -162,11 +162,11 @@ export function Login() {
         </div>
         
         {error && (
-          <div className="rounded-md bg-red-50 p-4">
+          <div className="rounded-md bg-theme-error/10 p-4">
             <div className="flex">
               <div className="flex-shrink-0">
                 <svg
-                  className="h-5 w-5 text-red-400"
+                  className="h-5 w-5 text-theme-error"
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 20 20"
                   fill="currentColor"
@@ -179,7 +179,7 @@ export function Login() {
                 </svg>
               </div>
               <div className="ml-3">
-                <p className="text-sm font-medium text-red-800">{error}</p>
+                <p className="text-sm font-medium text-theme-error">{error}</p>
               </div>
             </div>
           </div>
@@ -200,7 +200,7 @@ export function Login() {
                 required
                 className={`appearance-none rounded-none relative block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                   validationErrors.email
-                    ? 'border-red-300 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500'
+                    ? 'border-theme-error/60 text-theme-error placeholder-theme-error focus:ring-theme-error focus:border-theme-error'
                     : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
                 } rounded-t-md focus:outline-none focus:z-10 sm:text-sm`}
                 placeholder="Email address"
@@ -214,7 +214,7 @@ export function Login() {
                 disabled={isLoading}
               />
               {validationErrors.email && (
-                <p className="mt-1 text-sm text-red-600">{validationErrors.email}</p>
+                <p className="mt-1 text-sm text-theme-error">{validationErrors.email}</p>
               )}
             </div>
             <div>
@@ -229,7 +229,7 @@ export function Login() {
                 required
                 className={`appearance-none rounded-none relative block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                   validationErrors.password
-                    ? 'border-red-300 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500'
+                    ? 'border-theme-error/60 text-theme-error placeholder-theme-error focus:ring-theme-error focus:border-theme-error'
                     : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
                 } rounded-b-md focus:outline-none focus:z-10 sm:text-sm`}
                 placeholder="Password"
@@ -243,7 +243,7 @@ export function Login() {
                 disabled={isLoading}
               />
               {validationErrors.password && (
-                <p className="mt-1 text-sm text-red-600">{validationErrors.password}</p>
+                <p className="mt-1 text-sm text-theme-error">{validationErrors.password}</p>
               )}
             </div>
           </div>
@@ -261,7 +261,7 @@ export function Login() {
               {isLoading ? (
                 <>
                   <svg
-                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-theme-on-primary"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -307,7 +307,7 @@ export function Login() {
                   required
                   className={`mt-1 appearance-none block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                     validationErrors.newPassword
-                      ? 'border-red-300'
+                      ? 'border-theme-error/60'
                       : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
                   } rounded-md shadow-sm focus:outline-none sm:text-sm`}
                   placeholder="Enter new password"
@@ -321,7 +321,7 @@ export function Login() {
                   disabled={isLoading}
                 />
                 {validationErrors.newPassword && (
-                  <p className="mt-1 text-sm text-red-600">{validationErrors.newPassword}</p>
+                  <p className="mt-1 text-sm text-theme-error">{validationErrors.newPassword}</p>
                 )}
                 <p className="mt-1 text-xs text-theme-text-muted">
                   Must be at least 8 characters with uppercase, lowercase, number, and special character
@@ -339,7 +339,7 @@ export function Login() {
                   required
                   className={`mt-1 appearance-none block w-full px-3 py-2 border bg-theme-background text-theme-text ${
                     validationErrors.confirmPassword
-                      ? 'border-red-300'
+                      ? 'border-theme-error/60'
                       : 'border-theme-border placeholder-theme-text-muted focus:ring-theme-primary focus:border-theme-primary'
                   } rounded-md shadow-sm focus:outline-none sm:text-sm`}
                   placeholder="Confirm new password"
@@ -353,7 +353,7 @@ export function Login() {
                   disabled={isLoading}
                 />
                 {validationErrors.confirmPassword && (
-                  <p className="mt-1 text-sm text-red-600">{validationErrors.confirmPassword}</p>
+                  <p className="mt-1 text-sm text-theme-error">{validationErrors.confirmPassword}</p>
                 )}
               </div>
 

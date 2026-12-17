@@ -142,8 +142,8 @@ function ColorPickerSection({
 }) {
   return (
     <div className="space-y-3">
-      <h3 className="text-lg font-semibold text-gray-900">Color Tokens</h3>
-      <p className="text-sm text-gray-500">
+      <h3 className="text-lg font-semibold text-theme-text">Color Tokens</h3>
+      <p className="text-sm text-theme-text-muted">
         Space-separated RGB values (e.g. &quot;139 92 246&quot;)
       </p>
       <div className="grid grid-cols-1 gap-3">
@@ -153,11 +153,11 @@ function ColorPickerSection({
               type="color"
               value={isValidRgb(colors[key]) ? rgbToHex(colors[key]) : '#000000'}
               onChange={(e) => onChange(key, hexToRgb(e.target.value))}
-              className="w-10 h-10 rounded border border-gray-300 cursor-pointer p-0"
+              className="w-10 h-10 rounded border border-theme-border cursor-pointer p-0"
               title={COLOR_TOKEN_LABELS[key]}
             />
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-theme-text-muted">
                 {COLOR_TOKEN_LABELS[key]}
               </label>
               <input
@@ -166,13 +166,13 @@ function ColorPickerSection({
                 onChange={(e) => onChange(key, e.target.value)}
                 className={`w-full px-2 py-1 text-sm border rounded ${
                   errors[`color_${key}`]
-                    ? 'border-red-500'
-                    : 'border-gray-300'
-                } focus:outline-none focus:ring-1 focus:ring-blue-500`}
+                    ? 'border-theme-error'
+                    : 'border-theme-border'
+                } focus:outline-none focus:ring-1 focus:ring-theme-primary`}
                 placeholder="R G B"
               />
               {errors[`color_${key}`] && (
-                <p className="text-xs text-red-600 mt-0.5">
+                <p className="text-xs text-theme-error mt-0.5">
                   {errors[`color_${key}`]}
                 </p>
               )}
@@ -195,46 +195,46 @@ function TypographySection({
 }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Typography</h3>
+      <h3 className="text-lg font-semibold text-theme-text">Typography</h3>
       <div className="space-y-3">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Font Family</label>
+          <label className="block text-sm font-medium text-theme-text-muted">Font Family</label>
           <input
             type="text"
             value={typography.fontFamily}
             onChange={(e) => onChange('fontFamily', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
             placeholder="Inter, system-ui, sans-serif"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Mono Font Family</label>
+          <label className="block text-sm font-medium text-theme-text-muted">Mono Font Family</label>
           <input
             type="text"
             value={typography.fontFamilyMono}
             onChange={(e) => onChange('fontFamilyMono', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
             placeholder="JetBrains Mono, monospace"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Size Base</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Size Base</label>
             <input
               type="text"
               value={typography.fontSizeBase}
               onChange={(e) => onChange('fontSizeBase', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="1rem"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Scale Ratio</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Scale Ratio</label>
             <input
               type="number"
               value={typography.fontSizeScale}
               onChange={(e) => onChange('fontSizeScale', Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={1.0}
               max={2.0}
               step={0.05}
@@ -243,34 +243,34 @@ function TypographySection({
         </div>
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Line Height</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Line Height</label>
             <input
               type="text"
               value={typography.lineHeight}
               onChange={(e) => onChange('lineHeight', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="1.6"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Normal Weight</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Normal Weight</label>
             <input
               type="number"
               value={typography.fontWeightNormal}
               onChange={(e) => onChange('fontWeightNormal', Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={100}
               max={900}
               step={100}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Bold Weight</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Bold Weight</label>
             <input
               type="number"
               value={typography.fontWeightBold}
               onChange={(e) => onChange('fontWeightBold', Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={100}
               max={900}
               step={100}
@@ -293,22 +293,22 @@ function SpacingSection({
 }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Border Radius</h3>
+      <h3 className="text-lg font-semibold text-theme-text">Border Radius</h3>
       <div className="grid grid-cols-2 gap-3">
         {(['sm', 'md', 'lg', 'full'] as const).map((key) => (
           <div key={key}>
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-theme-text-muted">
               {key === 'full' ? 'Full (pill)' : key.toUpperCase()}
             </label>
             <input
               type="text"
               value={radius[key]}
               onChange={(e) => onChange(key, e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder={key === 'full' ? '9999px' : '0.5rem'}
             />
             <div
-              className="mt-1 w-12 h-12 bg-blue-500"
+              className="mt-1 w-12 h-12 bg-theme-primary"
               style={{ borderRadius: radius[key] }}
             />
           </div>
@@ -334,21 +334,21 @@ function EffectsSection({
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900">Shadows</h3>
+        <h3 className="text-lg font-semibold text-theme-text">Shadows</h3>
         <div className="space-y-3">
           {(['sm', 'md', 'lg', 'glow'] as const).map((key) => (
             <div key={key}>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-theme-text-muted">
                 {key === 'glow' ? 'Glow' : `Shadow ${key.toUpperCase()}`}
               </label>
               <input
                 type="text"
                 value={shadow[key]}
                 onChange={(e) => onShadowChange(key, e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               />
               <div
-                className="mt-1 w-16 h-16 bg-white rounded"
+                className="mt-1 w-16 h-16 bg-theme-surface rounded"
                 style={{ boxShadow: shadow[key] }}
               />
             </div>
@@ -357,45 +357,45 @@ function EffectsSection({
       </div>
 
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900">Motion</h3>
+        <h3 className="text-lg font-semibold text-theme-text">Motion</h3>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Fast Duration</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Fast Duration</label>
             <input
               type="text"
               value={motion.durationFast}
               onChange={(e) => onMotionChange('durationFast', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="150ms"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Normal Duration</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Normal Duration</label>
             <input
               type="text"
               value={motion.durationNormal}
               onChange={(e) => onMotionChange('durationNormal', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="300ms"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Slow Duration</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Slow Duration</label>
             <input
               type="text"
               value={motion.durationSlow}
               onChange={(e) => onMotionChange('durationSlow', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="500ms"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Easing</label>
+            <label className="block text-sm font-medium text-theme-text-muted">Easing</label>
             <input
               type="text"
               value={motion.easing}
               onChange={(e) => onMotionChange('easing', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="cubic-bezier(0.4, 0, 0.2, 1)"
             />
           </div>
@@ -406,9 +406,9 @@ function EffectsSection({
             id="reducedMotion"
             checked={motion.reducedMotion}
             onChange={(e) => onMotionChange('reducedMotion', e.target.checked)}
-            className="rounded border-gray-300"
+            className="rounded border-theme-border"
           />
-          <label htmlFor="reducedMotion" className="text-sm text-gray-700">
+          <label htmlFor="reducedMotion" className="text-sm text-theme-text-muted">
             Reduced Motion (respect prefers-reduced-motion)
           </label>
         </div>
@@ -432,14 +432,14 @@ function PatternsSection({
 }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Background Pattern</h3>
+      <h3 className="text-lg font-semibold text-theme-text">Background Pattern</h3>
       <div className="space-y-3">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Pattern Type</label>
+          <label className="block text-sm font-medium text-theme-text-muted">Pattern Type</label>
           <select
             value={patterns.type}
             onChange={(e) => onChange('type', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
           >
             {PATTERN_TYPES.map((type) => (
               <option key={type} value={type}>
@@ -449,7 +449,7 @@ function PatternsSection({
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-theme-text-muted">
             Opacity: {patterns.opacity.toFixed(2)}
           </label>
           <input
@@ -467,17 +467,17 @@ function PatternsSection({
             type="color"
             value={isValidRgb(patterns.color) ? rgbToHex(patterns.color) : '#000000'}
             onChange={(e) => onChange('color', hexToRgb(e.target.value))}
-            className="w-10 h-10 rounded border border-gray-300 cursor-pointer p-0"
+            className="w-10 h-10 rounded border border-theme-border cursor-pointer p-0"
           />
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-theme-text-muted">
               Pattern Color (RGB)
             </label>
             <input
               type="text"
               value={patterns.color}
               onChange={(e) => onChange('color', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
               placeholder="139 92 246"
             />
           </div>
@@ -500,22 +500,22 @@ function CustomCssSection({
 }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Custom CSS</h3>
-      <p className="text-sm text-gray-500">
+      <h3 className="text-lg font-semibold text-theme-text">Custom CSS</h3>
+      <p className="text-sm text-theme-text-muted">
         Add custom styles. No @import, external URLs, expression(), javascript:,
         or -moz-binding allowed.
       </p>
       <textarea
         value={css}
         onChange={(e) => onChange(e.target.value)}
-        className={`w-full h-64 px-4 py-3 font-mono text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y ${
-          error ? 'border-red-500' : 'border-gray-300'
+        className={`w-full h-64 px-4 py-3 font-mono text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary resize-y ${
+          error ? 'border-theme-error' : 'border-theme-border'
         }`}
         placeholder="/* Your custom CSS here */"
         spellCheck={false}
       />
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <p className="text-xs text-gray-400">
+      {error && <p className="text-sm text-theme-error">{error}</p>}
+      <p className="text-xs text-theme-text-muted">
         {css.length.toLocaleString()} / 102,400 characters
       </p>
     </div>
@@ -851,7 +851,7 @@ export function ThemeEditor() {
   if (!isNew && isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-600">Loading theme...</div>
+        <div className="text-theme-text-muted">Loading theme...</div>
       </div>
     );
   }
@@ -863,11 +863,11 @@ export function ThemeEditor() {
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate('/appearance')}
-            className="text-gray-600 hover:text-gray-900"
+            className="text-theme-text-muted hover:text-theme-text"
           >
             ← Back
           </button>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-theme-text">
             {isNew ? 'Create Theme' : `Edit: ${name}`}
           </h1>
         </div>
@@ -894,8 +894,8 @@ export function ThemeEditor() {
         <div
           className={`px-4 py-2 rounded-lg text-sm ${
             saveMessage.startsWith('Error')
-              ? 'bg-red-100 text-red-700'
-              : 'bg-green-100 text-green-700'
+              ? 'bg-theme-error/20 text-theme-error'
+              : 'bg-theme-success/20 text-theme-success'
           }`}
         >
           {saveMessage}
@@ -905,39 +905,39 @@ export function ThemeEditor() {
       {/* Name and Description */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-theme-text-muted">
             Theme Name
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.name ? 'border-red-500' : 'border-gray-300'
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+              errors.name ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="My Custom Theme"
             maxLength={100}
           />
           {errors.name && (
-            <p className="text-xs text-red-600 mt-1">{errors.name}</p>
+            <p className="text-xs text-theme-error mt-1">{errors.name}</p>
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-theme-text-muted">
             Description
           </label>
           <input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.description ? 'border-red-500' : 'border-gray-300'
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary ${
+              errors.description ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="A short description of this theme"
             maxLength={500}
           />
           {errors.description && (
-            <p className="text-xs text-red-600 mt-1">{errors.description}</p>
+            <p className="text-xs text-theme-error mt-1">{errors.description}</p>
           )}
         </div>
       </div>
@@ -948,17 +948,17 @@ export function ThemeEditor() {
         style={{ minHeight: '600px' }}
       >
         {/* Left: Token Editor */}
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden flex flex-col">
+        <div className="bg-theme-surface rounded-lg border border-theme-border overflow-hidden flex flex-col">
           {/* Tabs */}
-          <div className="flex border-b border-gray-200 overflow-x-auto">
+          <div className="flex border-b border-theme-border overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                   activeTab === tab.key
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'border-theme-primary text-theme-primary'
+                    : 'border-transparent text-theme-text-muted hover:text-theme-text-muted'
                 }`}
               >
                 {tab.label}
@@ -1012,9 +1012,9 @@ export function ThemeEditor() {
         </div>
 
         {/* Right: Live Preview */}
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-gray-200">
-            <h3 className="text-sm font-medium text-gray-700">Live Preview</h3>
+        <div className="bg-theme-surface rounded-lg border border-theme-border overflow-hidden flex flex-col">
+          <div className="px-4 py-3 border-b border-theme-border">
+            <h3 className="text-sm font-medium text-theme-text-muted">Live Preview</h3>
           </div>
           <div className="flex-1 overflow-hidden p-2">
             <LivePreview tokens={tokens} customCss={customCss} />

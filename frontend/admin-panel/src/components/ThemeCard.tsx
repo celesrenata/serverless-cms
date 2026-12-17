@@ -25,10 +25,10 @@ export function ThemeCard({
 
   return (
     <div
-      className={`relative bg-white rounded-lg border-2 shadow-sm overflow-hidden transition-all ${
+      className={`relative bg-theme-surface rounded-lg border-2 shadow-sm overflow-hidden transition-all ${
         theme.is_active
-          ? 'border-blue-500 ring-2 ring-blue-200'
-          : 'border-gray-200 hover:border-gray-300'
+          ? 'border-theme-primary ring-2 ring-theme-primary'
+          : 'border-theme-border hover:border-theme-border'
       }`}
     >
       {/* Color swatches preview */}
@@ -54,12 +54,12 @@ export function ThemeCard({
       {/* Badges */}
       <div className="absolute top-2 right-2 flex gap-1">
         {theme.is_active && (
-          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
+          <span className="px-2 py-0.5 text-xs font-medium bg-theme-primary/20 text-theme-primary rounded-full">
             Active
           </span>
         )}
         {theme.builtin && (
-          <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full">
+          <span className="px-2 py-0.5 text-xs font-medium bg-theme-background-alt text-theme-text-muted rounded-full">
             Built-in
           </span>
         )}
@@ -67,8 +67,8 @@ export function ThemeCard({
 
       {/* Content */}
       <div className="p-4">
-        <h3 className="text-sm font-semibold text-gray-900 truncate">{theme.name}</h3>
-        <p className="mt-1 text-xs text-gray-500 line-clamp-2 min-h-[2rem]">
+        <h3 className="text-sm font-semibold text-theme-text truncate">{theme.name}</h3>
+        <p className="mt-1 text-xs text-theme-text-muted line-clamp-2 min-h-[2rem]">
           {theme.description || 'No description'}
         </p>
 
@@ -78,7 +78,7 @@ export function ThemeCard({
             <button
               onClick={() => onActivate(theme.id)}
               disabled={isActivating}
-              className="px-2 py-1 text-xs font-medium text-blue-700 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-50 transition-colors"
+              className="px-2 py-1 text-xs font-medium text-theme-primary bg-theme-primary/10 rounded hover:bg-theme-primary/20 disabled:opacity-50 transition-colors"
             >
               {isActivating ? 'Activating...' : 'Activate'}
             </button>
@@ -86,13 +86,13 @@ export function ThemeCard({
           <button
             onClick={() => onDuplicate(theme.id)}
             disabled={isDuplicating}
-            className="px-2 py-1 text-xs font-medium text-purple-700 bg-purple-50 rounded hover:bg-purple-100 disabled:opacity-50 transition-colors"
+            className="px-2 py-1 text-xs font-medium text-theme-accent bg-theme-accent/10 rounded hover:bg-theme-accent/20 disabled:opacity-50 transition-colors"
           >
             {isDuplicating ? 'Duplicating...' : 'Duplicate'}
           </button>
           <button
             onClick={() => onExport(theme)}
-            className="px-2 py-1 text-xs font-medium text-green-700 bg-green-50 rounded hover:bg-green-100 transition-colors"
+            className="px-2 py-1 text-xs font-medium text-theme-success bg-theme-success/10 rounded hover:bg-theme-success/20 transition-colors"
           >
             Export JSON
           </button>
@@ -100,7 +100,7 @@ export function ThemeCard({
             <button
               onClick={() => onDelete(theme.id)}
               disabled={isDeleting}
-              className="px-2 py-1 text-xs font-medium text-red-700 bg-red-50 rounded hover:bg-red-100 disabled:opacity-50 transition-colors"
+              className="px-2 py-1 text-xs font-medium text-theme-error bg-theme-error/10 rounded hover:bg-theme-error/20 disabled:opacity-50 transition-colors"
             >
               {isDeleting ? 'Deleting...' : 'Delete'}
             </button>

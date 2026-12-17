@@ -44,7 +44,7 @@ export default function CommentActions({ comment, onUpdateStatus, onDelete }: Co
         <button
           onClick={() => handleStatusChange('approved')}
           disabled={loading}
-          className="text-green-600 hover:text-green-900 disabled:opacity-50"
+          className="text-theme-success hover:text-theme-success disabled:opacity-50"
           title="Approve"
         >
           ✓
@@ -54,7 +54,7 @@ export default function CommentActions({ comment, onUpdateStatus, onDelete }: Co
         <button
           onClick={() => handleStatusChange('rejected')}
           disabled={loading}
-          className="text-gray-600 hover:text-gray-900 disabled:opacity-50"
+          className="text-theme-text-muted hover:text-theme-text disabled:opacity-50"
           title="Reject"
         >
           ✗
@@ -64,7 +64,7 @@ export default function CommentActions({ comment, onUpdateStatus, onDelete }: Co
         <button
           onClick={() => handleStatusChange('spam')}
           disabled={loading}
-          className="text-red-600 hover:text-red-900 disabled:opacity-50"
+          className="text-theme-error hover:text-theme-error disabled:opacity-50"
           title="Mark as Spam"
         >
           🚫
@@ -73,7 +73,7 @@ export default function CommentActions({ comment, onUpdateStatus, onDelete }: Co
       <button
         onClick={handleDelete}
         disabled={loading}
-        className="text-red-600 hover:text-red-900 disabled:opacity-50"
+        className="text-theme-error hover:text-theme-error disabled:opacity-50"
         title="Delete"
       >
         🗑️

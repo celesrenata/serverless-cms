@@ -10,90 +10,20 @@
 }
 
 /*
- * Theme remap layer (same technique as the public website).
- * ThemeProvider sets data-theme-mode="dark"|"light" on <html> based on the
- * active theme's background luminance. Most admin pages still use the
- * hardcoded Tailwind palette (bg-white, text-gray-900, bg-blue-600, …), so
- * for dark themes we remap those classes to theme tokens — every page adapts
- * automatically without touching each component.
- * Light themes keep the original palette (light-on-light safe), so no
- * overrides are needed for them.
+ * Theme tokens.
+ *
+ * All admin components use the theme-token utilities defined in
+ * tailwind.config.js (bg-theme-surface, text-theme-text, bg-theme-primary,
+ * text-theme-on-primary, …) which resolve to the active theme's CSS custom
+ * properties. ThemeProvider sets those properties on <html> from the active
+ * theme, so every component adapts to light and dark themes automatically.
+ *
+ * The only intentional literal colors left are:
+ *  - bg-black overlays (modal backdrops) — deliberately dark regardless of theme
+ *  - bg-white on toggle knobs (Settings toggles, plugin switch) — a small
+ *    white circle that reads correctly on any theme
+ *  - text-white on the dark image overlays in MediaPicker/MediaPickerDialog
  */
-[data-theme-mode="dark"] .bg-white {
-  background-color: rgb(var(--color-surface)) !important;
-}
-[data-theme-mode="dark"] .bg-white\/90,
-[data-theme-mode="dark"] .bg-white\/95 {
-  background-color: rgb(var(--color-surface) / 0.92) !important;
-}
-[data-theme-mode="dark"] .bg-gray-50,
-[data-theme-mode="dark"] .bg-gray-100 {
-  background-color: rgb(var(--color-background-alt)) !important;
-}
-[data-theme-mode="dark"] .bg-gray-200 {
-  background-color: rgb(var(--color-surface-alt)) !important;
-}
-[data-theme-mode="dark"] .bg-gray-300 {
-  background-color: rgb(var(--color-border)) !important;
-}
-[data-theme-mode="dark"] .bg-gray-800,
-[data-theme-mode="dark"] .bg-gray-900 {
-  background-color: rgb(var(--color-surface)) !important;
-}
-
-[data-theme-mode="dark"] .text-gray-900,
-[data-theme-mode="dark"] .text-gray-800 {
-  color: rgb(var(--color-text)) !important;
-}
-[data-theme-mode="dark"] .text-gray-700,
-[data-theme-mode="dark"] .text-gray-600 {
-  color: rgb(var(--color-text-muted)) !important;
-}
-[data-theme-mode="dark"] .text-gray-500,
-[data-theme-mode="dark"] .text-gray-400 {
-  color: rgb(var(--color-text-muted) / 0.8) !important;
-}
-[data-theme-mode="dark"] .text-gray-300,
-[data-theme-mode="dark"] .text-gray-200,
-[data-theme-mode="dark"] .text-gray-100 {
-  color: rgb(var(--color-text)) !important;
-}
-
-[data-theme-mode="dark"] .border-gray-200,
-[data-theme-mode="dark"] .border-gray-300,
-[data-theme-mode="dark"] .border-gray-400 {
-  border-color: rgb(var(--color-border)) !important;
-}
-[data-theme-mode="dark"] .ring-gray-500 {
-  --tw-ring-color: rgb(var(--color-border)) !important;
-}
-
-/* Blue accent classes → theme primary */
-[data-theme-mode="dark"] .bg-blue-600,
-[data-theme-mode="dark"] .hover\:bg-blue-700:hover {
-  background-color: rgb(var(--color-primary)) !important;
-}
-[data-theme-mode="dark"] .bg-blue-50 {
-  background-color: rgb(var(--color-primary) / 0.15) !important;
-}
-[data-theme-mode="dark"] .text-blue-600,
-[data-theme-mode="dark"] .text-blue-700,
-[data-theme-mode="dark"] .text-blue-800 {
-  color: rgb(var(--color-primary)) !important;
-}
-[data-theme-mode="dark"] .border-blue-300,
-[data-theme-mode="dark"] .border-blue-500,
-[data-theme-mode="dark"] .border-blue-600 {
-  border-color: rgb(var(--color-primary)) !important;
-}
-[data-theme-mode="dark"] .focus\:ring-blue-500:focus {
-  --tw-ring-color: rgb(var(--color-primary)) !important;
-}
-
-/* Keep white text readable on primary backgrounds in both modes */
-[data-theme-mode="dark"] .text-white {
-  color: rgb(var(--color-on-primary, 255 255 255)) !important;
-}
 
 @layer components {
   .btn-primary {
@@ -105,7 +35,7 @@
   }
 
   .btn-danger {
-    @apply px-4 py-2 bg-theme-error text-white rounded-lg hover:opacity-90 transition-opacity;
+    @apply px-4 py-2 bg-theme-error text-theme-on-primary rounded-lg hover:opacity-90 transition-opacity;
   }
 
   .input {

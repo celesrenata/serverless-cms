@@ -42,7 +42,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-blue-600 underline',
+          class: 'text-theme-primary underline',
         },
       }),
     ],
@@ -88,9 +88,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
 
   return (
-    <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
+    <div className="border border-theme-border rounded-lg overflow-hidden bg-theme-surface">
       <EditorToolbar editor={editor} onMediaInsert={() => setMediaDialogOpen(true)} onGalleryInsert={() => setMediaDialogOpen(true)} />
-      <div className="border-t border-gray-300">
+      <div className="border-t border-theme-border">
         <EditorContent editor={editor} />
       </div>
       <MediaPickerDialog

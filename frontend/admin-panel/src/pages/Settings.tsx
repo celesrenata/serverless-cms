@@ -58,7 +58,7 @@ export function Settings() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-600">Loading settings...</div>
+        <div className="text-theme-text-muted">Loading settings...</div>
       </div>
     );
   }
@@ -66,17 +66,17 @@ export function Settings() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
+        <h1 className="text-3xl font-bold text-theme-text">Settings</h1>
       </div>
 
       {/* Site Settings Form */}
       <div className="card">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">Site Settings</h2>
+        <h2 className="text-xl font-bold text-theme-text mb-6">Site Settings</h2>
         
         <form onSubmit={handleSaveSettings} className="space-y-6">
           {/* Site Title */}
           <div>
-            <label htmlFor="site_title" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="site_title" className="block text-sm font-medium text-theme-text-muted mb-2">
               Site Title
             </label>
             <input
@@ -88,14 +88,14 @@ export function Settings() {
               placeholder="My Awesome Site"
               required
             />
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-theme-text-muted">
               The name of your website
             </p>
           </div>
 
           {/* Site Description */}
           <div>
-            <label htmlFor="site_description" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="site_description" className="block text-sm font-medium text-theme-text-muted mb-2">
               Site Description
             </label>
             <textarea
@@ -107,22 +107,22 @@ export function Settings() {
               placeholder="A brief description of your website"
               required
             />
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-theme-text-muted">
               A short description used in search results and social media
             </p>
           </div>
 
           {/* Feature Toggles Section */}
           <div className="pt-6 border-t">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Feature Settings</h3>
+            <h3 className="text-lg font-semibold text-theme-text mb-4">Feature Settings</h3>
             
             {/* User Registration Toggle */}
             <div className="flex items-center justify-between py-4 border-b">
               <div className="flex-1">
-                <label htmlFor="registration_enabled" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="registration_enabled" className="block text-sm font-medium text-theme-text-muted">
                   User Registration
                 </label>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-theme-text-muted mt-1">
                   Allow new users to register accounts on your site
                 </p>
               </div>
@@ -132,8 +132,8 @@ export function Settings() {
                   role="switch"
                   aria-checked={registrationEnabled}
                   onClick={() => setRegistrationEnabled(!registrationEnabled)}
-                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                    registrationEnabled ? 'bg-blue-600' : 'bg-gray-200'
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 ${
+                    registrationEnabled ? 'bg-theme-primary' : 'bg-theme-surface-alt'
                   }`}
                 >
                   <span
@@ -148,10 +148,10 @@ export function Settings() {
             {/* Comments Toggle */}
             <div className="flex items-center justify-between py-4 border-b">
               <div className="flex-1">
-                <label htmlFor="comments_enabled" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="comments_enabled" className="block text-sm font-medium text-theme-text-muted">
                   Comments
                 </label>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-theme-text-muted mt-1">
                   Enable comments on blog posts and pages
                 </p>
               </div>
@@ -161,8 +161,8 @@ export function Settings() {
                   role="switch"
                   aria-checked={commentsEnabled}
                   onClick={() => setCommentsEnabled(!commentsEnabled)}
-                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                    commentsEnabled ? 'bg-blue-600' : 'bg-gray-200'
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 ${
+                    commentsEnabled ? 'bg-theme-primary' : 'bg-theme-surface-alt'
                   }`}
                 >
                   <span
@@ -177,10 +177,10 @@ export function Settings() {
             {/* Comment Moderation Toggle */}
             <div className="flex items-center justify-between py-4 border-b">
               <div className="flex-1">
-                <label htmlFor="comment_moderation_enabled" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="comment_moderation_enabled" className="block text-sm font-medium text-theme-text-muted">
                   Comment Moderation
                 </label>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-theme-text-muted mt-1">
                   Require approval before comments are published (recommended)
                 </p>
               </div>
@@ -191,10 +191,10 @@ export function Settings() {
                   aria-checked={commentModerationEnabled}
                   onClick={() => setCommentModerationEnabled(!commentModerationEnabled)}
                   disabled={!commentsEnabled}
-                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 ${
                     !commentsEnabled ? 'opacity-50 cursor-not-allowed' : ''
                   } ${
-                    commentModerationEnabled ? 'bg-blue-600' : 'bg-gray-200'
+                    commentModerationEnabled ? 'bg-theme-primary' : 'bg-theme-surface-alt'
                   }`}
                 >
                   <span
@@ -209,10 +209,10 @@ export function Settings() {
             {/* CAPTCHA Toggle */}
             <div className="flex items-center justify-between py-4">
               <div className="flex-1">
-                <label htmlFor="captcha_enabled" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="captcha_enabled" className="block text-sm font-medium text-theme-text-muted">
                   CAPTCHA Protection
                 </label>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-theme-text-muted mt-1">
                   Require CAPTCHA verification for comments to prevent spam
                 </p>
               </div>
@@ -223,10 +223,10 @@ export function Settings() {
                   aria-checked={captchaEnabled}
                   onClick={() => setCaptchaEnabled(!captchaEnabled)}
                   disabled={!commentsEnabled}
-                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 ${
                     !commentsEnabled ? 'opacity-50 cursor-not-allowed' : ''
                   } ${
-                    captchaEnabled ? 'bg-blue-600' : 'bg-gray-200'
+                    captchaEnabled ? 'bg-theme-primary' : 'bg-theme-surface-alt'
                   }`}
                 >
                   <span
@@ -245,7 +245,7 @@ export function Settings() {
               {saveMessage && (
                 <span
                   className={`text-sm ${
-                    saveMessage.includes('Error') ? 'text-red-600' : 'text-green-600'
+                    saveMessage.includes('Error') ? 'text-theme-error' : 'text-theme-success'
                   }`}
                 >
                   {saveMessage}

@@ -151,15 +151,15 @@ export function Appearance() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500">Loading themes...</div>
+        <div className="text-theme-text-muted">Loading themes...</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p className="text-red-800">Error loading themes: {(error as Error).message}</p>
+      <div className="bg-theme-error/10 border border-theme-error/40 rounded-lg p-4">
+        <p className="text-theme-error">Error loading themes: {(error as Error).message}</p>
       </div>
     );
   }
@@ -169,21 +169,21 @@ export function Appearance() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Appearance</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-theme-text">Appearance</h1>
+          <p className="mt-1 text-sm text-theme-text-muted">
             Manage your site&apos;s look and feel with themes
           </p>
         </div>
         <div className="flex gap-3">
           <button
             onClick={handleImportClick}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-theme-text-muted bg-theme-surface border border-theme-border rounded-lg hover:bg-theme-background-alt transition-colors"
           >
             Import Theme
           </button>
           <button
             onClick={() => navigate('/appearance/new')}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-theme-on-primary bg-theme-primary rounded-lg hover:bg-theme-primary-hover transition-colors"
           >
             + Create Theme
           </button>
@@ -201,20 +201,20 @@ export function Appearance() {
 
       {/* Feedback messages */}
       {importError && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-          <p className="text-sm text-red-800">{importError}</p>
+        <div className="bg-theme-error/10 border border-theme-error/40 rounded-lg p-3">
+          <p className="text-sm text-theme-error">{importError}</p>
         </div>
       )}
       {importSuccess && (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-          <p className="text-sm text-green-800">{importSuccess}</p>
+        <div className="bg-theme-success/10 border border-theme-success/40 rounded-lg p-3">
+          <p className="text-sm text-theme-success">{importSuccess}</p>
         </div>
       )}
 
       {/* Theme gallery grid */}
       {themes.length === 0 ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-          <div className="text-gray-400 mb-4">
+        <div className="bg-theme-surface rounded-lg border border-theme-border p-12 text-center">
+          <div className="text-theme-text-muted mb-4">
             <svg
               className="mx-auto h-12 w-12"
               fill="none"
@@ -229,13 +229,13 @@ export function Appearance() {
               />
             </svg>
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No themes available</h3>
-          <p className="text-gray-500 mb-4">
+          <h3 className="text-lg font-medium text-theme-text mb-2">No themes available</h3>
+          <p className="text-theme-text-muted mb-4">
             Get started by creating or importing a theme
           </p>
           <button
             onClick={() => navigate('/appearance/new')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition-colors"
           >
             + Create Theme
           </button>

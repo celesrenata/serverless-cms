@@ -180,7 +180,7 @@ describe('ContentEditor — Sections & Markdown Mode', () => {
     const cancelButtons = screen.getAllByRole('button', { name: /Cancel/i });
     // The warning Cancel is the one closest to the Confirm button
     const warningCancel = cancelButtons.find(
-      (btn) => btn.closest('.bg-amber-50') !== null,
+      (btn) => btn.closest('.bg-theme-warning\\/10') !== null,
     );
     expect(warningCancel).toBeDefined();
     fireEvent.click(warningCancel!);

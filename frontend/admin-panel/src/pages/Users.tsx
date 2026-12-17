@@ -35,7 +35,7 @@ export default function Users() {
         <h1 className="text-3xl font-bold">Users</h1>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="flex items-center gap-2 px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover"
         >
           <Plus size={20} />
           Add User
@@ -43,27 +43,27 @@ export default function Users() {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+        <div className="bg-theme-error/10 border border-theme-error/40 text-theme-error px-4 py-3 rounded">
           {error}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow p-6">
+      <div className="bg-theme-surface rounded-lg shadow p-6">
         <div className="flex gap-4 mb-6">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-theme-text-muted" size={20} />
             <input
               type="text"
               placeholder="Search users..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             />
           </div>
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="px-4 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           >
             <option value="all">All Roles</option>
             <option value="admin">Admin</option>
@@ -90,15 +90,15 @@ export default function Users() {
               </thead>
               <tbody>
                 {filteredUsers.map((user: User) => (
-                  <tr key={user.id} className="border-b hover:bg-gray-50">
+                  <tr key={user.id} className="border-b hover:bg-theme-background-alt">
                     <td className="py-3 px-4">{user.name || user.display_name || 'N/A'}</td>
                     <td className="py-3 px-4">{user.email}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-1 rounded text-sm ${
-                        user.role === 'admin' ? 'bg-purple-100 text-purple-800' :
-                        user.role === 'editor' ? 'bg-blue-100 text-blue-800' :
-                        user.role === 'author' ? 'bg-green-100 text-green-800' :
-                        'bg-gray-100 text-gray-800'
+                        user.role === 'admin' ? 'bg-theme-accent/20 text-theme-accent' :
+                        user.role === 'editor' ? 'bg-theme-primary/20 text-theme-primary' :
+                        user.role === 'author' ? 'bg-theme-success/20 text-theme-success' :
+                        'bg-theme-background-alt text-theme-text'
                       }`}>
                         {user.role}
                       </span>
@@ -113,19 +113,19 @@ export default function Users() {
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() => setEditingUser(user)}
-                          className="px-3 py-1 text-blue-600 hover:bg-blue-50 rounded"
+                          className="px-3 py-1 text-theme-primary hover:bg-theme-primary/10 rounded"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => setResettingUser(user)}
-                          className="px-3 py-1 text-orange-600 hover:bg-orange-50 rounded"
+                          className="px-3 py-1 text-theme-warning hover:bg-theme-warning/10 rounded"
                         >
                           Reset Password
                         </button>
                         <button
                           onClick={() => handleDelete(user.id)}
-                          className="px-3 py-1 text-red-600 hover:bg-red-50 rounded"
+                          className="px-3 py-1 text-theme-error hover:bg-theme-error/10 rounded"
                         >
                           Delete
                         </button>
@@ -136,7 +136,7 @@ export default function Users() {
               </tbody>
             </table>
             {filteredUsers.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-theme-text-muted">
                 No users found
               </div>
             )}

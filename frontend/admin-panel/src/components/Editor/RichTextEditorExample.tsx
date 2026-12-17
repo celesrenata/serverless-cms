@@ -44,7 +44,7 @@ export const RichTextEditorExample: React.FC = () => {
       <h1 className="text-2xl font-bold mb-4">Rich Text Editor Example</h1>
       
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-theme-text-muted mb-2">
           Content
         </label>
         <RichTextEditor
@@ -57,14 +57,14 @@ export const RichTextEditorExample: React.FC = () => {
       <div className="mb-4">
         <h2 className="text-lg font-semibold mb-2">Preview</h2>
         <div 
-          className="prose max-w-none p-4 border border-gray-300 rounded-lg bg-gray-50"
+          className="prose max-w-none p-4 border border-theme-border rounded-lg bg-theme-background-alt"
           dangerouslySetInnerHTML={{ __html: content }}
         />
       </div>
 
       <div className="mb-4">
         <h2 className="text-lg font-semibold mb-2">HTML Output</h2>
-        <pre className="p-4 bg-gray-900 text-gray-100 rounded-lg overflow-x-auto text-sm">
+        <pre className="p-4 bg-theme-surface-alt text-theme-text rounded-lg overflow-x-auto text-sm">
           {content}
         </pre>
       </div>

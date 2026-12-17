@@ -79,7 +79,7 @@ function TocList({ items }: { items: TocItem[] }) {
         <li key={item.id}>
           <a
             href={`#${item.id}`}
-            className="text-blue-600 hover:text-blue-800 hover:underline text-sm"
+            className="text-theme-primary hover:text-theme-primary hover:underline text-sm"
           >
             {item.text}
           </a>
@@ -129,7 +129,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
 
   if (!markdown || markdown.trim().length === 0) {
     return (
-      <div className={`flex items-center justify-center h-full text-gray-400 italic ${className}`}>
+      <div className={`flex items-center justify-center h-full text-theme-text-muted italic ${className}`}>
         Start typing to see a preview...
       </div>
     );
@@ -138,12 +138,12 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
   return (
     <div className={`overflow-auto ${className}`}>
       {isRendering && (
-        <div className="text-xs text-gray-400 mb-2 animate-pulse">Rendering...</div>
+        <div className="text-xs text-theme-text-muted mb-2 animate-pulse">Rendering...</div>
       )}
 
       {result.shouldShowToc && (
-        <nav className="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-          <h4 className="text-sm font-semibold text-gray-700 mb-2">Table of Contents</h4>
+        <nav className="mb-6 p-4 bg-theme-background-alt border border-theme-border rounded-lg">
+          <h4 className="text-sm font-semibold text-theme-text-muted mb-2">Table of Contents</h4>
           <TocList items={result.toc} />
         </nav>
       )}

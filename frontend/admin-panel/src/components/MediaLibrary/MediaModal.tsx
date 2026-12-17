@@ -60,13 +60,13 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
       onClick={handleBackdropClick}
     >
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-theme-surface rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold text-gray-900">Edit Media</h2>
+          <h2 className="text-xl font-semibold text-theme-text">Edit Media</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-theme-text-muted hover:text-theme-text-muted transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -84,8 +84,8 @@ export const MediaModal: React.FC<MediaModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Preview */}
             <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-3">Preview</h3>
-              <div className="bg-gray-100 rounded-lg overflow-hidden">
+              <h3 className="text-sm font-medium text-theme-text-muted mb-3">Preview</h3>
+              <div className="bg-theme-background-alt rounded-lg overflow-hidden">
                 {isImage ? (
                   <img
                     src={previewUrl}
@@ -93,7 +93,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                     className="w-full h-auto"
                   />
                 ) : (
-                  <div className="aspect-video flex flex-col items-center justify-center text-gray-400">
+                  <div className="aspect-video flex flex-col items-center justify-center text-theme-text-muted">
                     <svg className="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
@@ -110,32 +110,32 @@ export const MediaModal: React.FC<MediaModalProps> = ({
               {/* File Info */}
               <div className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Filename:</span>
-                  <span className="text-gray-900 font-medium">{media.filename}</span>
+                  <span className="text-theme-text-muted">Filename:</span>
+                  <span className="text-theme-text font-medium">{media.filename}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">File size:</span>
-                  <span className="text-gray-900">{fileSize} KB</span>
+                  <span className="text-theme-text-muted">File size:</span>
+                  <span className="text-theme-text">{fileSize} KB</span>
                 </div>
                 {media.dimensions && (
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Dimensions:</span>
-                    <span className="text-gray-900">
+                    <span className="text-theme-text-muted">Dimensions:</span>
+                    <span className="text-theme-text">
                       {media.dimensions.width} × {media.dimensions.height}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Uploaded:</span>
-                  <span className="text-gray-900">{uploadDate}</span>
+                  <span className="text-theme-text-muted">Uploaded:</span>
+                  <span className="text-theme-text">{uploadDate}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">URL:</span>
+                  <span className="text-theme-text-muted">URL:</span>
                   <a
                     href={media.s3_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-700 truncate max-w-xs"
+                    className="text-theme-primary hover:text-theme-primary truncate max-w-xs"
                   >
                     View file
                   </a>
@@ -145,10 +145,10 @@ export const MediaModal: React.FC<MediaModalProps> = ({
 
             {/* Metadata Form */}
             <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-3">Metadata</h3>
+              <h3 className="text-sm font-medium text-theme-text-muted mb-3">Metadata</h3>
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="alt-text" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="alt-text" className="block text-sm font-medium text-theme-text-muted mb-1">
                     Alt Text
                   </label>
                   <input
@@ -157,15 +157,15 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                     value={altText}
                     onChange={(e) => setAltText(e.target.value)}
                     placeholder="Describe the image for accessibility"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
                   />
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-theme-text-muted">
                     Used for screen readers and when the image cannot be displayed
                   </p>
                 </div>
 
                 <div>
-                  <label htmlFor="caption" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="caption" className="block text-sm font-medium text-theme-text-muted mb-1">
                     Caption
                   </label>
                   <textarea
@@ -174,9 +174,9 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                     onChange={(e) => setCaption(e.target.value)}
                     placeholder="Add a caption for this media"
                     rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-theme-border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-primary"
                   />
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-theme-text-muted">
                     Optional caption displayed with the media
                   </p>
                 </div>
@@ -186,17 +186,17 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 p-6 border-t bg-gray-50">
+        <div className="flex items-center justify-end gap-3 p-6 border-t bg-theme-background-alt">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-theme-text-muted bg-theme-surface border border-theme-border rounded-md hover:bg-theme-background-alt transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={isUpdating}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-2 text-sm font-medium text-theme-on-primary bg-theme-primary rounded-md hover:bg-theme-primary-hover disabled:bg-theme-primary/70 disabled:cursor-not-allowed transition-colors"
           >
             {isUpdating ? 'Saving...' : 'Save Changes'}
           </button>

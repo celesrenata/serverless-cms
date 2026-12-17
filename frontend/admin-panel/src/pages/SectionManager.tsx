@@ -55,11 +55,11 @@ function SectionTreeItem({
 
   return (
     <div className="select-none">
-      <div className="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-gray-50 group">
+      <div className="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-theme-background-alt group">
         {/* Expand/collapse toggle */}
         <button
           onClick={() => setExpanded(!expanded)}
-          className="w-5 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 flex-shrink-0"
+          className="w-5 h-5 flex items-center justify-center text-theme-text-muted hover:text-theme-text-muted flex-shrink-0"
           aria-label={expanded ? 'Collapse section' : 'Expand section'}
           disabled={!hasChildren}
         >
@@ -87,14 +87,14 @@ function SectionTreeItem({
               onChange={(e) => onEditChange(e.target.value)}
               onBlur={onEditSave}
               onKeyDown={handleKeyDown}
-              className="w-full px-2 py-0.5 text-sm font-medium border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-2 py-0.5 text-sm font-medium border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
               maxLength={100}
               aria-label="Edit section name"
             />
           ) : (
             <button
               onClick={() => onEdit(node.id, 'name', node.name)}
-              className="text-sm font-medium text-gray-900 hover:text-blue-600 cursor-text text-left truncate block w-full"
+              className="text-sm font-medium text-theme-text hover:text-theme-primary cursor-text text-left truncate block w-full"
               title="Click to edit name"
               aria-label={`Edit name: ${node.name}`}
             >
@@ -111,7 +111,7 @@ function SectionTreeItem({
               onChange={(e) => onEditChange(e.target.value)}
               onBlur={onEditSave}
               onKeyDown={handleKeyDown}
-              className="w-full px-2 py-0.5 text-xs border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 mt-0.5"
+              className="w-full px-2 py-0.5 text-xs border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary mt-0.5"
               maxLength={500}
               placeholder="Add description..."
               aria-label="Edit section description"
@@ -119,7 +119,7 @@ function SectionTreeItem({
           ) : (
             <button
               onClick={() => onEdit(node.id, 'description', node.description || '')}
-              className="text-xs text-gray-500 hover:text-blue-600 cursor-text text-left truncate block w-full"
+              className="text-xs text-theme-text-muted hover:text-theme-primary cursor-text text-left truncate block w-full"
               title="Click to edit description"
               aria-label={`Edit description: ${node.description || 'empty'}`}
             >
@@ -138,7 +138,7 @@ function SectionTreeItem({
               onChange={(e) => onEditChange(e.target.value)}
               onBlur={onEditSave}
               onKeyDown={handleKeyDown}
-              className="w-16 px-2 py-0.5 text-xs border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-16 px-2 py-0.5 text-xs border border-theme-primary/60 rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
               min={0}
               max={1000}
               aria-label="Edit sort order"
@@ -146,7 +146,7 @@ function SectionTreeItem({
           ) : (
             <button
               onClick={() => onEdit(node.id, 'sort_order', String(node.sort_order))}
-              className="text-xs text-gray-500 hover:text-blue-600 px-2 py-0.5 rounded hover:bg-gray-100"
+              className="text-xs text-theme-text-muted hover:text-theme-primary px-2 py-0.5 rounded hover:bg-theme-background-alt"
               title="Click to edit sort order"
               aria-label={`Sort order: ${node.sort_order}. Click to edit.`}
             >
@@ -156,7 +156,7 @@ function SectionTreeItem({
 
           {/* Post count badge */}
           {'post_count' in node && (
-            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+            <span className="text-xs bg-theme-primary/20 text-theme-primary px-2 py-0.5 rounded-full">
               {(node as SectionTreeNode & { post_count?: number }).post_count ?? 0} posts
             </span>
           )}
@@ -164,7 +164,7 @@ function SectionTreeItem({
           {/* Edit button - visible on hover */}
           <button
             onClick={() => onFullEdit(node)}
-            className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-blue-600 rounded transition-opacity"
+            className="opacity-0 group-hover:opacity-100 p-1 text-theme-text-muted hover:text-theme-primary rounded transition-opacity"
             title="Edit all settings"
             aria-label={`Edit ${node.name} settings`}
           >
@@ -174,7 +174,7 @@ function SectionTreeItem({
           </button>
 
           {/* Slug display */}
-          <span className="text-xs text-gray-400 font-mono hidden md:inline">
+          <span className="text-xs text-theme-text-muted font-mono hidden md:inline">
             /{node.slug}
           </span>
         </div>
@@ -182,7 +182,7 @@ function SectionTreeItem({
 
       {/* Children */}
       {hasChildren && expanded && (
-        <div className="ml-6 border-l border-gray-200 pl-2">
+        <div className="ml-6 border-l border-theme-border pl-2">
           {node.children.map((child) => (
             <SectionTreeItem
               key={child.id}
@@ -276,11 +276,11 @@ export function SectionManager() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-gray-900">Sections</h1>
+        <h1 className="text-3xl font-bold text-theme-text">Sections</h1>
         <div className="card">
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
-            <span className="ml-3 text-gray-600">Loading sections...</span>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-theme-primary" />
+            <span className="ml-3 text-theme-text-muted">Loading sections...</span>
           </div>
         </div>
       </div>
@@ -290,11 +290,11 @@ export function SectionManager() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-gray-900">Sections</h1>
+        <h1 className="text-3xl font-bold text-theme-text">Sections</h1>
         <div className="card">
           <div className="text-center py-12">
-            <p className="text-red-600 font-medium">Failed to load sections</p>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-theme-error font-medium">Failed to load sections</p>
+            <p className="text-sm text-theme-text-muted mt-1">
               {error instanceof Error ? error.message : 'An unexpected error occurred'}
             </p>
           </div>
@@ -306,10 +306,10 @@ export function SectionManager() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900">Sections</h1>
+        <h1 className="text-3xl font-bold text-theme-text">Sections</h1>
         <button
           onClick={() => setShowCreateForm(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition-colors"
         >
           + New Section
         </button>
@@ -328,7 +328,7 @@ export function SectionManager() {
       {editingSection && (
         <div className="card">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Edit Section: {editingSection.name}</h2>
+            <h2 className="text-lg font-semibold text-theme-text">Edit Section: {editingSection.name}</h2>
           </div>
           <SectionForm
             mode="edit"
@@ -341,7 +341,7 @@ export function SectionManager() {
 
       <div className="card">
         {sections && sections.length > 0 ? (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-theme-border">
             {sections.map((section) => (
               <SectionTreeItem
                 key={section.id}
@@ -358,8 +358,8 @@ export function SectionManager() {
         ) : (
           <div className="text-center py-12">
             <div className="text-4xl mb-3">📂</div>
-            <p className="text-gray-500">No sections yet.</p>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-theme-text-muted">No sections yet.</p>
+            <p className="text-sm text-theme-text-muted mt-1">
               Create your first section to organize blog posts.
             </p>
           </div>
@@ -372,7 +372,7 @@ export function SectionManager() {
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className="bg-red-600 text-white px-4 py-3 rounded-lg shadow-lg max-w-sm animate-pulse"
+              className="bg-theme-error text-theme-on-primary px-4 py-3 rounded-lg shadow-lg max-w-sm animate-pulse"
               role="alert"
             >
               <div className="flex items-center gap-2">
@@ -387,7 +387,7 @@ export function SectionManager() {
                 <span className="text-sm">{toast.message}</span>
                 <button
                   onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-                  className="ml-auto text-white hover:text-gray-200"
+                  className="ml-auto text-theme-on-primary hover:opacity-80"
                   aria-label="Dismiss"
                 >
                   &times;

@@ -78,13 +78,13 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
+      <div className="bg-theme-surface rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Select Album</h2>
+        <div className="flex items-center justify-between p-4 border-b border-theme-border">
+          <h2 className="text-xl font-semibold text-theme-text">Select Album</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-theme-text-muted hover:text-theme-text-muted transition-colors"
             title="Close"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,13 +94,13 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
         </div>
 
         {/* Search */}
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-4 border-b border-theme-border">
           <input
             type="text"
             placeholder="Search albums..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-primary"
           />
         </div>
 
@@ -108,11 +108,11 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
         <div className="flex-1 overflow-y-auto p-4">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
-              <div className="text-gray-500">Loading albums...</div>
+              <div className="text-theme-text-muted">Loading albums...</div>
             </div>
           ) : filteredAlbums.length === 0 ? (
             <div className="flex items-center justify-center h-full">
-              <div className="text-gray-500">
+              <div className="text-theme-text-muted">
                 {searchQuery ? 'No albums found matching your search' : 'No published albums available'}
               </div>
             </div>
@@ -122,10 +122,10 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
                 <button
                   key={album.id}
                   onClick={() => setSelectedAlbum(album)}
-                  className={`group relative rounded-lg overflow-hidden border-2 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`group relative rounded-lg overflow-hidden border-2 transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary ${
                     selectedAlbum?.id === album.id
-                      ? 'border-blue-500'
-                      : 'border-gray-200 hover:border-blue-300'
+                      ? 'border-theme-primary'
+                      : 'border-theme-border hover:border-theme-primary/60'
                   }`}
                 >
                   <div className="aspect-square">
@@ -136,16 +136,16 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                        <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <div className="w-full h-full flex items-center justify-center bg-theme-background-alt">
+                        <svg className="w-12 h-12 text-theme-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       </div>
                     )}
                   </div>
-                  <div className="p-2 bg-white">
-                    <p className="text-sm font-medium text-gray-900 truncate">{album.title}</p>
-                    <p className="text-xs text-gray-500">{getImageCount(album)} images</p>
+                  <div className="p-2 bg-theme-surface">
+                    <p className="text-sm font-medium text-theme-text truncate">{album.title}</p>
+                    <p className="text-xs text-theme-text-muted">{getImageCount(album)} images</p>
                   </div>
                 </button>
               ))}
@@ -155,18 +155,18 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
 
         {/* Configuration Panel */}
         {selectedAlbum && (
-          <div className="p-4 border-t border-gray-200 bg-gray-50">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">
+          <div className="p-4 border-t border-theme-border bg-theme-background-alt">
+            <h3 className="text-sm font-semibold text-theme-text-muted mb-3">
               Configure embed for: {selectedAlbum.title}
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {/* Layout */}
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Layout</label>
+                <label className="block text-xs font-medium text-theme-text-muted mb-1">Layout</label>
                 <select
                   value={config.layout}
                   onChange={(e) => setConfig({ ...config, layout: e.target.value as EmbedConfig['layout'] })}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2 py-1 text-sm border border-theme-border rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
                 >
                   <option value="grid">Grid</option>
                   <option value="carousel">Carousel</option>
@@ -176,13 +176,13 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
 
               {/* Limit */}
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Limit (0 = all)</label>
+                <label className="block text-xs font-medium text-theme-text-muted mb-1">Limit (0 = all)</label>
                 <input
                   type="number"
                   min={0}
                   value={config.limit}
                   onChange={(e) => setConfig({ ...config, limit: Math.max(0, parseInt(e.target.value) || 0) })}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2 py-1 text-sm border border-theme-border rounded focus:outline-none focus:ring-2 focus:ring-theme-primary"
                 />
               </div>
 
@@ -193,9 +193,9 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
                   id="showDescription"
                   checked={config.showDescription}
                   onChange={(e) => setConfig({ ...config, showDescription: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-theme-border text-theme-primary focus:ring-theme-primary"
                 />
-                <label htmlFor="showDescription" className="text-xs font-medium text-gray-600">
+                <label htmlFor="showDescription" className="text-xs font-medium text-theme-text-muted">
                   Show Description
                 </label>
               </div>
@@ -207,9 +207,9 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
                   id="showTitle"
                   checked={config.showTitle}
                   onChange={(e) => setConfig({ ...config, showTitle: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-theme-border text-theme-primary focus:ring-theme-primary"
                 />
-                <label htmlFor="showTitle" className="text-xs font-medium text-gray-600">
+                <label htmlFor="showTitle" className="text-xs font-medium text-theme-text-muted">
                   Show Title
                 </label>
               </div>
@@ -218,10 +218,10 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
         )}
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
+        <div className="p-4 border-t border-theme-border flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-theme-text-muted bg-theme-background-alt rounded-lg hover:bg-theme-surface-alt transition-colors"
           >
             Cancel
           </button>
@@ -230,8 +230,8 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
             disabled={!selectedAlbum}
             className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
               selectedAlbum
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                ? 'bg-theme-primary text-theme-on-primary hover:bg-theme-primary-hover'
+                : 'bg-theme-border text-theme-text-muted cursor-not-allowed'
             }`}
           >
             Insert Gallery

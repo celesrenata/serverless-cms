@@ -152,13 +152,13 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const isNearLimit = charCount > maxLength * 0.9;
 
   return (
-    <div className={`border border-gray-300 rounded-lg overflow-hidden bg-white ${className}`}>
+    <div className={`border border-theme-border rounded-lg overflow-hidden bg-theme-surface ${className}`}>
       {/* Preview toggle bar */}
-      <div className="flex items-center justify-end px-4 py-2 border-b border-gray-200 bg-gray-50 gap-2">
+      <div className="flex items-center justify-end px-4 py-2 border-b border-theme-border bg-theme-background-alt gap-2">
         <button
           type="button"
           onClick={() => setMediaDialogOpen(true)}
-          className="px-3 py-1 text-xs font-medium rounded bg-gray-200 text-gray-700 hover:bg-gray-300"
+          className="px-3 py-1 text-xs font-medium rounded bg-theme-surface-alt text-theme-text-muted hover:bg-theme-border"
         >
           🖼️ Media
         </button>
@@ -167,15 +167,15 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           onClick={() => setPreviewVisible(!previewVisible)}
           className={`px-3 py-1 text-xs font-medium rounded ${
             previewVisible
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              ? 'bg-theme-primary text-theme-on-primary'
+              : 'bg-theme-surface-alt text-theme-text-muted hover:bg-theme-border'
           }`}
         >
           {previewVisible ? 'Hide Preview' : 'Show Preview'}
         </button>
       </div>
 
-      <div className={previewVisible ? 'grid grid-cols-2 divide-x divide-gray-200' : ''}>
+      <div className={previewVisible ? 'grid grid-cols-2 divide-x divide-theme-border' : ''}>
         {/* Editor pane */}
         <div className={previewVisible ? 'min-h-[400px]' : ''}>
           <div ref={containerRef} />
@@ -183,20 +183,20 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
         {/* Preview pane */}
         {previewVisible && (
-          <div className="p-4 overflow-auto max-h-[600px] min-h-[400px] bg-white">
+          <div className="p-4 overflow-auto max-h-[600px] min-h-[400px] bg-theme-surface">
             <MarkdownPreview markdown={value} />
           </div>
         )}
       </div>
 
-      <div className="flex justify-end px-4 py-2 border-t border-gray-200 bg-gray-50 text-sm">
+      <div className="flex justify-end px-4 py-2 border-t border-theme-border bg-theme-background-alt text-sm">
         <span
           className={
             isOverLimit
-              ? 'text-red-600 font-medium'
+              ? 'text-theme-error font-medium'
               : isNearLimit
-                ? 'text-amber-600'
-                : 'text-gray-500'
+                ? 'text-theme-warning'
+                : 'text-theme-text-muted'
           }
         >
           {charCount.toLocaleString()} / {maxLength.toLocaleString()}

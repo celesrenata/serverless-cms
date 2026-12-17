@@ -22,12 +22,12 @@ export const MediaItem: React.FC<MediaItemProps> = ({
   return (
     <div
       className={`relative group rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-        isSelected ? 'border-blue-500 shadow-lg' : 'border-gray-200 hover:border-gray-300'
+        isSelected ? 'border-theme-primary shadow-lg' : 'border-theme-border hover:border-theme-border'
       }`}
       onClick={() => onSelect?.(media)}
     >
       {/* Media Preview */}
-      <div className="aspect-square bg-gray-100 flex items-center justify-center">
+      <div className="aspect-square bg-theme-background-alt flex items-center justify-center">
         {isImage ? (
           <img
             src={thumbnailUrl}
@@ -35,7 +35,7 @@ export const MediaItem: React.FC<MediaItemProps> = ({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center text-gray-400">
+          <div className="flex flex-col items-center justify-center text-theme-text-muted">
             <svg
               className="w-16 h-16"
               fill="none"
@@ -55,11 +55,11 @@ export const MediaItem: React.FC<MediaItemProps> = ({
       </div>
 
       {/* Media Info */}
-      <div className="p-3 bg-white">
-        <p className="text-sm font-medium text-gray-900 truncate" title={media.filename}>
+      <div className="p-3 bg-theme-surface">
+        <p className="text-sm font-medium text-theme-text truncate" title={media.filename}>
           {media.filename}
         </p>
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-theme-text-muted mt-1">
           {fileSize || media.mime_type.split('/')[1]?.toUpperCase() || ''}
           {fileSize && media.dimensions && ' • '}
           {media.dimensions && `${media.dimensions.width}×${media.dimensions.height}`}
@@ -74,11 +74,11 @@ export const MediaItem: React.FC<MediaItemProps> = ({
               e.stopPropagation();
               onEdit(media);
             }}
-            className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors"
+            className="p-2 bg-theme-surface rounded-full shadow-lg hover:bg-theme-background-alt transition-colors"
             title="Edit metadata"
           >
             <svg
-              className="w-4 h-4 text-gray-700"
+              className="w-4 h-4 text-theme-text-muted"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -100,11 +100,11 @@ export const MediaItem: React.FC<MediaItemProps> = ({
                 onDelete(media);
               }
             }}
-            className="p-2 bg-white rounded-full shadow-lg hover:bg-red-50 transition-colors"
+            className="p-2 bg-theme-surface rounded-full shadow-lg hover:bg-theme-error/10 transition-colors"
             title="Delete"
           >
             <svg
-              className="w-4 h-4 text-red-600"
+              className="w-4 h-4 text-theme-error"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -123,9 +123,9 @@ export const MediaItem: React.FC<MediaItemProps> = ({
       {/* Selection Indicator */}
       {isSelected && (
         <div className="absolute top-2 left-2">
-          <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+          <div className="w-6 h-6 bg-theme-primary rounded-full flex items-center justify-center">
             <svg
-              className="w-4 h-4 text-white"
+              className="w-4 h-4 text-theme-on-primary"
               fill="currentColor"
               viewBox="0 0 20 20"
             >

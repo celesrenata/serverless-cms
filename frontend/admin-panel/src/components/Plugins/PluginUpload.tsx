@@ -49,12 +49,12 @@ export const PluginUpload = ({ onClose }: PluginUploadProps) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Install Plugin</h2>
+      <div className="bg-theme-surface rounded-lg shadow-xl max-w-lg w-full mx-4">
+        <div className="flex items-center justify-between p-6 border-b border-theme-border">
+          <h2 className="text-xl font-semibold text-theme-text">Install Plugin</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-theme-text-muted hover:text-theme-text-muted transition-colors"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -71,8 +71,8 @@ export const PluginUpload = ({ onClose }: PluginUploadProps) => {
           <div
             className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
               dragActive
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-gray-300 hover:border-gray-400'
+                ? 'border-theme-primary bg-theme-primary/10'
+                : 'border-theme-border hover:border-theme-border'
             }`}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
@@ -89,7 +89,7 @@ export const PluginUpload = ({ onClose }: PluginUploadProps) => {
 
             {selectedFile ? (
               <div className="space-y-2">
-                <div className="text-green-600">
+                <div className="text-theme-success">
                   <svg
                     className="mx-auto h-12 w-12"
                     fill="none"
@@ -104,20 +104,20 @@ export const PluginUpload = ({ onClose }: PluginUploadProps) => {
                     />
                   </svg>
                 </div>
-                <p className="text-sm font-medium text-gray-900">{selectedFile.name}</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm font-medium text-theme-text">{selectedFile.name}</p>
+                <p className="text-xs text-theme-text-muted">
                   {(selectedFile.size / 1024).toFixed(2)} KB
                 </p>
                 <button
                   onClick={() => setSelectedFile(null)}
-                  className="text-sm text-blue-600 hover:text-blue-700"
+                  className="text-sm text-theme-primary hover:text-theme-primary"
                 >
                   Choose different file
                 </button>
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="text-gray-400">
+                <div className="text-theme-text-muted">
                   <svg
                     className="mx-auto h-12 w-12"
                     fill="none"
@@ -132,33 +132,33 @@ export const PluginUpload = ({ onClose }: PluginUploadProps) => {
                     />
                   </svg>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-theme-text-muted">
                   Drag and drop your plugin file here, or
                 </p>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-sm text-theme-primary hover:text-theme-primary font-medium"
                 >
                   browse files
                 </button>
-                <p className="text-xs text-gray-500">Supports .zip and .tar.gz files</p>
+                <p className="text-xs text-theme-text-muted">Supports .zip and .tar.gz files</p>
               </div>
             )}
           </div>
 
           {installError && (
-            <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-sm text-red-800">
+            <div className="mt-4 bg-theme-error/10 border border-theme-error/40 rounded-lg p-3">
+              <p className="text-sm text-theme-error">
                 Error: {(installError as Error).message}
               </p>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
+        <div className="flex items-center justify-end gap-3 p-6 border-t border-theme-border">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 hover:text-gray-900 transition-colors"
+            className="px-4 py-2 text-theme-text-muted hover:text-theme-text transition-colors"
             disabled={isInstalling}
           >
             Cancel
@@ -166,7 +166,7 @@ export const PluginUpload = ({ onClose }: PluginUploadProps) => {
           <button
             onClick={handleUpload}
             disabled={!selectedFile || isInstalling}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isInstalling ? 'Installing...' : 'Install Plugin'}
           </button>

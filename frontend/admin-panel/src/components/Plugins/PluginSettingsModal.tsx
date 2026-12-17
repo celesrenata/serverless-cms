@@ -46,7 +46,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             type="text"
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             placeholder={schema.placeholder}
           />
         );
@@ -57,7 +57,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             type="number"
             value={Number(value)}
             onChange={(e) => handleChange(key, parseFloat(e.target.value))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             placeholder={schema.placeholder}
           />
         );
@@ -69,9 +69,9 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
               type="checkbox"
               checked={Boolean(value)}
               onChange={(e) => handleChange(key, e.target.checked)}
-              className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="w-4 h-4 text-theme-primary border-theme-border rounded focus:ring-theme-primary"
             />
-            <span className="ml-2 text-sm text-gray-700">{schema.label || key}</span>
+            <span className="ml-2 text-sm text-theme-text-muted">{schema.label || key}</span>
           </label>
         );
 
@@ -80,7 +80,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
           <select
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           >
             {schema.options?.map((option: string) => (
               <option key={option} value={option}>
@@ -96,7 +96,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
             placeholder={schema.placeholder}
           />
         );
@@ -107,7 +107,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             type="text"
             value={String(value)}
             onChange={(e) => handleChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           />
         );
     }
@@ -115,15 +115,15 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+      <div className="bg-theme-surface rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="flex items-center justify-between p-6 border-b border-theme-border">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">{plugin.name} Settings</h2>
-            <p className="text-sm text-gray-500 mt-1">Configure plugin options</p>
+            <h2 className="text-xl font-semibold text-theme-text">{plugin.name} Settings</h2>
+            <p className="text-sm text-theme-text-muted mt-1">Configure plugin options</p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-theme-text-muted hover:text-theme-text-muted transition-colors"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -140,33 +140,33 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
           <div className="p-6 space-y-6">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="text-gray-500">Loading settings...</div>
+                <div className="text-theme-text-muted">Loading settings...</div>
               </div>
             ) : plugin.config_schema ? (
               Object.entries(plugin.config_schema).map(([key, schema]) => (
                 <div key={key}>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-theme-text-muted mb-2">
                     {schema.label || key}
-                    {schema.required && <span className="text-red-500 ml-1">*</span>}
+                    {schema.required && <span className="text-theme-error ml-1">*</span>}
                   </label>
                   {schema.description && (
-                    <p className="text-sm text-gray-500 mb-2">{schema.description}</p>
+                    <p className="text-sm text-theme-text-muted mb-2">{schema.description}</p>
                   )}
                   {renderField(key, schema)}
                 </div>
               ))
             ) : (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-theme-text-muted">
                 This plugin has no configurable settings
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
+          <div className="flex items-center justify-end gap-3 p-6 border-t border-theme-border bg-theme-background-alt">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:text-gray-900 transition-colors"
+              className="px-4 py-2 text-theme-text-muted hover:text-theme-text transition-colors"
               disabled={isUpdating}
             >
               Cancel
@@ -174,7 +174,7 @@ export const PluginSettingsModal = ({ plugin, onClose }: PluginSettingsModalProp
             <button
               type="submit"
               disabled={isUpdating || !plugin.config_schema}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isUpdating ? 'Saving...' : 'Save Settings'}
             </button>

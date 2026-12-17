@@ -289,59 +289,59 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
     <>
       <form onSubmit={handleSubmit} className="space-y-4">
         {errors.submit && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+          <div className="bg-theme-error/10 border border-theme-error/40 text-theme-error px-4 py-3 rounded">
             {errors.submit}
           </div>
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Name <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-theme-text-muted mb-1">
+            Name <span className="text-theme-error">*</span>
           </label>
           <input
             type="text"
             value={formData.name}
             onChange={(e) => handleNameChange(e.target.value)}
             maxLength={100}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.name ? 'border-red-500' : 'border-gray-300'
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+              errors.name ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="e.g. Web Development"
           />
           <div className="flex justify-between mt-1">
-            {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
-            <p className="text-gray-400 text-xs ml-auto">{formData.name.length}/100</p>
+            {errors.name && <p className="text-theme-error text-sm">{errors.name}</p>}
+            <p className="text-theme-text-muted text-xs ml-auto">{formData.name.length}/100</p>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Slug <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-theme-text-muted mb-1">
+            Slug <span className="text-theme-error">*</span>
           </label>
           <input
             type="text"
             value={formData.slug}
             onChange={(e) => handleSlugChange(e.target.value)}
             maxLength={120}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.slug ? 'border-red-500' : 'border-gray-300'
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+              errors.slug ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="e.g. web-development"
           />
           <div className="flex justify-between mt-1">
             {errors.slug ? (
-              <p className="text-red-500 text-sm">{errors.slug}</p>
+              <p className="text-theme-error text-sm">{errors.slug}</p>
             ) : (
-              <p className="text-gray-400 text-xs">
+              <p className="text-theme-text-muted text-xs">
                 Lowercase letters, numbers, and hyphens only
               </p>
             )}
-            <p className="text-gray-400 text-xs ml-auto">{formData.slug.length}/120</p>
+            <p className="text-theme-text-muted text-xs ml-auto">{formData.slug.length}/120</p>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-theme-text-muted mb-1">
             Parent Section
           </label>
           <select
@@ -349,7 +349,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, parent_id: e.target.value || null }))
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           >
             <option value="">None (root level)</option>
             {parentOptions.map((opt) => (
@@ -361,7 +361,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-theme-text-muted mb-1">
             Description
           </label>
           <textarea
@@ -371,30 +371,30 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             }
             maxLength={500}
             rows={3}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.description ? 'border-red-500' : 'border-gray-300'
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+              errors.description ? 'border-theme-error' : 'border-theme-border'
             }`}
             placeholder="Optional description for this section"
           />
           <div className="flex justify-between mt-1">
             {errors.description && (
-              <p className="text-red-500 text-sm">{errors.description}</p>
+              <p className="text-theme-error text-sm">{errors.description}</p>
             )}
-            <p className="text-gray-400 text-xs ml-auto">
+            <p className="text-theme-text-muted text-xs ml-auto">
               {formData.description.length}/500
             </p>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-theme-text-muted mb-1">
             Landing Page
           </label>
           <select
             value={formData.page_id || ''}
             onChange={(e) => setFormData((prev) => ({ ...prev, page_id: e.target.value || null }))}
             disabled={pagesLoading}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent"
           >
             <option value="">None</option>
             {(publishedPages?.items || []).map((page) => (
@@ -403,7 +403,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
               </option>
             ))}
           </select>
-          <p className="text-gray-400 text-xs mt-1">
+          <p className="text-theme-text-muted text-xs mt-1">
             Select a published page to display as this section's landing content
           </p>
         </div>
@@ -415,16 +415,16 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
               id="show_posts"
               checked={formData.show_posts}
               onChange={(e) => setFormData((prev) => ({ ...prev, show_posts: e.target.checked }))}
-              className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="h-4 w-4 text-theme-primary border-theme-border rounded focus:ring-theme-primary"
             />
-            <label htmlFor="show_posts" className="text-sm text-gray-700">
+            <label htmlFor="show_posts" className="text-sm text-theme-text-muted">
               Show post index below landing page
             </label>
           </div>
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-theme-text-muted mb-1">
             Sort Order
           </label>
           <input
@@ -438,14 +438,14 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             }
             min={0}
             max={1000}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.sort_order ? 'border-red-500' : 'border-gray-300'
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent ${
+              errors.sort_order ? 'border-theme-error' : 'border-theme-border'
             }`}
           />
           {errors.sort_order && (
-            <p className="text-red-500 text-sm mt-1">{errors.sort_order}</p>
+            <p className="text-theme-error text-sm mt-1">{errors.sort_order}</p>
           )}
-          <p className="text-gray-400 text-xs mt-1">
+          <p className="text-theme-text-muted text-xs mt-1">
             Lower values appear first (0–1000)
           </p>
         </div>
@@ -456,7 +456,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
               <button
                 type="button"
                 onClick={() => setShowDeleteDialog(true)}
-                className="flex items-center gap-2 px-4 py-2 text-red-600 border border-red-300 rounded-lg hover:bg-red-50"
+                className="flex items-center gap-2 px-4 py-2 text-theme-error border border-theme-error/60 rounded-lg hover:bg-theme-error/10"
               >
                 <Trash2 size={16} />
                 Delete Section
@@ -467,14 +467,14 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-theme-border rounded-lg hover:bg-theme-background-alt"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover disabled:opacity-50"
             >
               {isLoading
                 ? mode === 'create'
@@ -491,32 +491,32 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
       {/* Delete Confirmation Dialog */}
       {showDeleteDialog && section && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+          <div className="bg-theme-surface rounded-lg shadow-xl w-full max-w-md p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex-shrink-0 w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                <AlertTriangle size={20} className="text-red-600" />
+              <div className="flex-shrink-0 w-10 h-10 bg-theme-error/20 rounded-full flex items-center justify-center">
+                <AlertTriangle size={20} className="text-theme-error" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-lg font-semibold text-theme-text">
                 Delete Section
               </h3>
             </div>
 
-            <p className="text-gray-700 mb-4">
+            <p className="text-theme-text-muted mb-4">
               Are you sure you want to delete <strong>{section.name}</strong>?
               This action cannot be undone.
             </p>
 
             {childInfo.count > 0 && (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
-                <p className="text-sm text-yellow-800 font-medium mb-1">
+              <div className="bg-theme-warning/10 border border-theme-warning/40 rounded-lg p-3 mb-4">
+                <p className="text-sm text-theme-warning font-medium mb-1">
                   This section has {childInfo.count} child section{childInfo.count !== 1 ? 's' : ''}:
                 </p>
-                <ul className="text-sm text-yellow-700 list-disc list-inside">
+                <ul className="text-sm text-theme-warning list-disc list-inside">
                   {childInfo.names.slice(0, 10).map((name) => (
                     <li key={name}>{name}</li>
                   ))}
                   {childInfo.count > 10 && (
-                    <li className="text-yellow-600">
+                    <li className="text-theme-warning">
                       ...and {childInfo.count - 10} more
                     </li>
                   )}
@@ -524,7 +524,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
               </div>
             )}
 
-            <p className="text-sm text-gray-500 mb-4">
+            <p className="text-sm text-theme-text-muted mb-4">
               Sections with child sections or assigned posts cannot be deleted.
             </p>
 
@@ -532,7 +532,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
               <button
                 type="button"
                 onClick={() => setShowDeleteDialog(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 border border-theme-border rounded-lg hover:bg-theme-background-alt"
               >
                 Cancel
               </button>
@@ -540,7 +540,7 @@ export default function SectionForm({ mode, section, onSuccess, onCancel }: Sect
                 type="button"
                 onClick={handleDelete}
                 disabled={deleteMutation.isPending}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="px-4 py-2 bg-theme-error text-theme-on-primary rounded-lg hover:bg-theme-error disabled:opacity-50"
               >
                 {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
               </button>

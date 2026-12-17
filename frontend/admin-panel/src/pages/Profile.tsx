@@ -68,7 +68,7 @@ export const Profile = () => {
   if (!profile) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-theme-primary"></div>
       </div>
     );
   }
@@ -76,32 +76,32 @@ export const Profile = () => {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Profile</h1>
-        <p className="text-gray-600 mt-2">Manage your account information</p>
+        <h1 className="text-3xl font-bold text-theme-text">Profile</h1>
+        <p className="text-theme-text-muted mt-2">Manage your account information</p>
       </div>
 
       {error && (
-        <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+        <div className="mb-4 p-4 bg-theme-error/10 border border-theme-error/40 text-theme-error rounded-lg">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="mb-4 p-4 bg-green-50 border border-green-200 text-green-700 rounded-lg">
+        <div className="mb-4 p-4 bg-theme-success/10 border border-theme-success/40 text-theme-success rounded-lg">
           {success}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-theme-surface rounded-lg shadow-sm border border-theme-border">
+        <div className="p-6 border-b border-theme-border">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-theme-text">
               Personal Information
             </h2>
             {!isEditing && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                className="px-4 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition"
               >
                 Edit Profile
               </button>
@@ -112,23 +112,23 @@ export const Profile = () => {
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Email (read-only) */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-theme-text-muted mb-2">
               Email
             </label>
             <input
               type="email"
               value={profile.email}
               disabled
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
+              className="w-full px-4 py-2 border border-theme-border rounded-lg bg-theme-background-alt text-theme-text-muted cursor-not-allowed"
             />
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-theme-text-muted mt-1">
               Email cannot be changed
             </p>
           </div>
 
           {/* Name */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-theme-text-muted mb-2">
               Display Name
             </label>
             <input
@@ -136,14 +136,14 @@ export const Profile = () => {
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               disabled={!isEditing}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500"
+              className="w-full px-4 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent disabled:bg-theme-background-alt disabled:text-theme-text-muted"
               placeholder="Your display name"
             />
           </div>
 
           {/* Bio */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-theme-text-muted mb-2">
               Bio
             </label>
             <textarea
@@ -151,14 +151,14 @@ export const Profile = () => {
               onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
               disabled={!isEditing}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500"
+              className="w-full px-4 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent disabled:bg-theme-background-alt disabled:text-theme-text-muted"
               placeholder="Tell us about yourself"
             />
           </div>
 
           {/* Avatar URL */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-theme-text-muted mb-2">
               Avatar URL
             </label>
             <input
@@ -166,39 +166,39 @@ export const Profile = () => {
               value={formData.avatar_url}
               onChange={(e) => setFormData({ ...formData, avatar_url: e.target.value })}
               disabled={!isEditing}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500"
+              className="w-full px-4 py-2 border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-primary focus:border-transparent disabled:bg-theme-background-alt disabled:text-theme-text-muted"
               placeholder="https://example.com/avatar.jpg"
             />
           </div>
 
           {/* Role (read-only) */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-theme-text-muted mb-2">
               Role
             </label>
             <input
               type="text"
               value={profile.role}
               disabled
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed capitalize"
+              className="w-full px-4 py-2 border border-theme-border rounded-lg bg-theme-background-alt text-theme-text-muted cursor-not-allowed capitalize"
             />
           </div>
 
           {/* Account Info */}
-          <div className="pt-4 border-t border-gray-200">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">
+          <div className="pt-4 border-t border-theme-border">
+            <h3 className="text-sm font-medium text-theme-text-muted mb-3">
               Account Information
             </h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-gray-500">Member since:</span>
-                <p className="text-gray-900 mt-1">
+                <span className="text-theme-text-muted">Member since:</span>
+                <p className="text-theme-text mt-1">
                   {new Date(profile.created_at * 1000).toLocaleDateString()}
                 </p>
               </div>
               <div>
-                <span className="text-gray-500">Last login:</span>
-                <p className="text-gray-900 mt-1">
+                <span className="text-theme-text-muted">Last login:</span>
+                <p className="text-theme-text mt-1">
                   {new Date(profile.last_login * 1000).toLocaleDateString()}
                 </p>
               </div>
@@ -211,7 +211,7 @@ export const Profile = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-theme-primary text-theme-on-primary rounded-lg hover:bg-theme-primary-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? 'Saving...' : 'Save Changes'}
               </button>
@@ -219,7 +219,7 @@ export const Profile = () => {
                 type="button"
                 onClick={handleCancel}
                 disabled={isSaving}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-theme-surface-alt text-theme-text-muted rounded-lg hover:bg-theme-border transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>

@@ -155,10 +155,10 @@ export function ContentList() {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Content</h1>
+        <h1 className="text-2xl font-bold text-theme-text">Content</h1>
         <button
           onClick={() => navigate('/content/new')}
-          className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="px-4 py-2 text-sm font-medium text-theme-on-primary bg-theme-primary rounded-md hover:bg-theme-primary-hover focus:outline-none focus:ring-2 focus:ring-theme-primary"
         >
           Create New
         </button>
@@ -176,12 +176,12 @@ export function ContentList() {
 
       {isLoading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <p className="mt-2 text-gray-600">Loading content...</p>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-theme-primary"></div>
+          <p className="mt-2 text-theme-text-muted">Loading content...</p>
         </div>
       ) : error ? (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-800">Failed to load content. Please try again.</p>
+        <div className="bg-theme-error/10 border border-theme-error/40 rounded-lg p-4">
+          <p className="text-theme-error">Failed to load content. Please try again.</p>
         </div>
       ) : (
         <>
@@ -200,7 +200,7 @@ export function ContentList() {
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-2 text-sm font-medium text-theme-text-muted bg-theme-surface border border-theme-border rounded-md hover:bg-theme-background-alt disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
@@ -211,8 +211,8 @@ export function ContentList() {
                     onClick={() => handlePageChange(page)}
                     className={`px-3 py-2 text-sm font-medium rounded-md ${
                       currentPage === page
-                        ? 'text-white bg-blue-600'
-                        : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
+                        ? 'text-theme-on-primary bg-theme-primary'
+                        : 'text-theme-text-muted bg-theme-surface border border-theme-border hover:bg-theme-background-alt'
                     }`}
                   >
                     {page}
@@ -222,7 +222,7 @@ export function ContentList() {
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-2 text-sm font-medium text-theme-text-muted bg-theme-surface border border-theme-border rounded-md hover:bg-theme-background-alt disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                 </button>
