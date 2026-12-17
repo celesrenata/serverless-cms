@@ -24,6 +24,9 @@ const MEDIA_CDN_URL = import.meta.env.VITE_MEDIA_CDN_URL || '';
 /**
  * Recursively rewrite S3 media URLs to CloudFront CDN URLs.
  * Handles the case where the backend returns raw S3 URLs instead of CDN URLs.
+ *
+ * Backup download URLs are EXCLUDED: they point at the private backup bucket
+ * and must stay as presigned S3 URLs (the media CDN does not serve /backups/*).
  */
 function rewriteMediaUrls(data: unknown): unknown {
   if (!MEDIA_CDN_URL) return data;
@@ -31,6 +34,9 @@ function rewriteMediaUrls(data: unknown): unknown {
   if (typeof data === 'string') {
     const s3Pattern = /https:\/\/[a-z0-9-]+\.s3(\.[a-z0-9-]+)?\.amazonaws\.com\//;
     if (s3Pattern.test(data)) {
+      // Backup downloads use presigned URLs against the private backup bucket;
+      // rewriting them to the media CDN would break the download.
+      if (data.includes('/backups/')) return data;
       const key = data.replace(/https:\/\/[a-z0-9-]+\.s3(\.[a-z0-9-]+)?\.amazonaws\.com\//, '');
       return `${MEDIA_CDN_URL}/${key}`;
     }
