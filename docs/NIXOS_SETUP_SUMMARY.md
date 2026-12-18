@@ -194,7 +194,7 @@ The Nix environment automatically:
 
 ### Environment Variables
 ```bash
-AWS_REGION=us-west-2        # set by .envrc (direnv)
+AWS_REGION=us-west-2        # set by .envrc, flake.nix, and shell.nix
 NODE_ENV=development
 PYTHONPATH=$PWD
 NPM_CONFIG_PREFIX=$PWD/.npm-global

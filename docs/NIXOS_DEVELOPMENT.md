@@ -307,7 +307,7 @@ cdk bootstrap aws://ACCOUNT-ID/REGION
 
 The Nix environment sets these variables automatically:
 
-- `AWS_REGION=us-west-2` - Default AWS region (set by `.envrc`; the flake/shell set Node env only)
+- `AWS_REGION=us-west-2` - Default AWS region (set by `.envrc`, `flake.nix`, and `shell.nix`)
 - `NODE_ENV=development` - Node environment
 - `PYTHONPATH=$PWD` - Python module path
 - `NPM_CONFIG_PREFIX=$PWD/.npm-global` - Local npm prefix (set by `flake.nix`/`shell.nix` shell hooks)
