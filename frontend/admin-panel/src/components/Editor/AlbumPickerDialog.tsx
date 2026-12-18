@@ -133,6 +133,8 @@ export const AlbumPickerDialog: React.FC<AlbumPickerDialogProps> = ({ isOpen, on
                       <img
                         src={album.featured_image}
                         alt={album.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     ) : (

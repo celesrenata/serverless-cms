@@ -453,6 +453,8 @@ export const MediaPickerDialog: React.FC<MediaPickerDialogProps> = ({
                           <img
                             src={coverUrl}
                             alt={gallery.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         ) : (

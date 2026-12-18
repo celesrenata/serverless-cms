@@ -32,6 +32,8 @@ export const MediaItem: React.FC<MediaItemProps> = ({
           <img
             src={thumbnailUrl}
             alt={media.metadata?.alt_text || media.filename}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
         ) : (

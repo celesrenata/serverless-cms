@@ -128,6 +128,8 @@ const MediaItem: React.FC<MediaItemProps> = ({ media, onSelect }) => {
         <img
           src={thumbnailUrl}
           alt={media.metadata?.alt_text || media.filename}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       ) : (
