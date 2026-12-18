@@ -571,6 +571,13 @@ const MediaGridItem: React.FC<MediaGridItemProps> = ({ media, onSelect }) => {
   const thumbnailUrl = media.thumbnails?.small || media.s3_url;
   const isImage = media.mime_type.startsWith('image/');
   const [loaded, setLoaded] = useState(false);
+  // Hold the skeleton for a minimum time so the effect is perceptible even
+  // for cached images (skeleton stays until BOTH loaded AND min time elapsed).
+  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMinTimeElapsed(true), 400);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <button
@@ -580,7 +587,7 @@ const MediaGridItem: React.FC<MediaGridItemProps> = ({ media, onSelect }) => {
     >
       {isImage ? (
         <div className="relative w-full h-full">
-          {!loaded && (
+          {!(loaded && minTimeElapsed) && (
             <div className="absolute inset-0 animate-pulse bg-theme-background-alt" />
           )}
           <img
@@ -591,7 +598,7 @@ const MediaGridItem: React.FC<MediaGridItemProps> = ({ media, onSelect }) => {
             height={media.dimensions?.height}
             onLoad={() => setLoaded(true)}
             className={`w-full h-full object-cover transition-opacity duration-300 ${
-              loaded ? 'opacity-100' : 'opacity-0'
+              loaded && minTimeElapsed ? 'opacity-100' : 'opacity-0'
             }`}
           />
         </div>

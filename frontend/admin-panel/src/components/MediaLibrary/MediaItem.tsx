@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Media } from '../../types/media';
 
 interface MediaItemProps {
@@ -24,6 +24,19 @@ export const MediaItem: React.FC<MediaItemProps> = ({
   // feel as the public site's gallery skeletons.
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Hold the skeleton for a minimum time so the effect is perceptible even
+  // when the image is served instantly from cache (otherwise the skeleton
+  // flashes for <1 frame and the user sees "no change"). The skeleton stays
+  // visible for at least MIN_SKELETON_MS regardless of load speed; the image
+  // fades in underneath once it's loaded and the minimum has elapsed.
+  const MIN_SKELETON_MS = 400;
+  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMinTimeElapsed(true), MIN_SKELETON_MS);
+    return () => clearTimeout(t);
+  }, []);
+  // Show skeleton until BOTH the image has loaded AND the minimum time passed.
+  const showSkeleton = isImage && !failed && !(loaded && minTimeElapsed);
 
   return (
     <div
@@ -37,7 +50,7 @@ export const MediaItem: React.FC<MediaItemProps> = ({
         {isImage ? (
           <>
             {/* Pulsing skeleton placeholder until the lazy image decodes */}
-            {!loaded && !failed && (
+            {showSkeleton && (
               <div className="absolute inset-0 animate-pulse bg-theme-background-alt" />
             )}
             <img
@@ -48,7 +61,7 @@ export const MediaItem: React.FC<MediaItemProps> = ({
               onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}
               className={`w-full h-full object-cover transition-opacity duration-300 ${
-                loaded ? 'opacity-100' : 'opacity-0'
+                loaded && minTimeElapsed ? 'opacity-100' : 'opacity-0'
               }`}
             />
             {/* Broken-image fallback */}
