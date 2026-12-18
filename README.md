@@ -60,6 +60,7 @@ A modern, serverless content management system built entirely on AWS infrastruct
 - S3 media backup with manifest tracking
 - Checkpoint-based restore for safe recovery
 - NDJSON format for portable data
+- Scheduled backups: normal (table) backups on a daily/weekly/monthly cadence, media backups at most every 90 days (disabled by default; enable via the admin panel)
 
 ### Plugin System
 - Extensible plugin architecture

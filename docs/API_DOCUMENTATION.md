@@ -215,14 +215,18 @@ Retrieve a paginated list of content items with optional filters.
 
 **Authentication:** Not required (public endpoint, no API Gateway authorizer)
 
-> **⚠️ Security note:** This endpoint has no authentication and does not restrict the `status` parameter, so anonymous callers can list draft/archived content (including full content bodies) by passing `?status=draft`. Tracked as a known issue — the fix is to force `status=published` for unauthenticated callers in `lambda/content/list.py`.
+> **Security:** This endpoint is public, but the `status` parameter is
+> access-controlled. Unauthenticated callers (and callers whose role is below
+> `editor`) are forced to `status=published` — they cannot list `draft` or
+> `archived` content. Only authenticated `editor`/`admin` users can request
+> non-published statuses. This is enforced in `lambda/content/list.py`.
 
 **Query Parameters:**
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | type | string | (all) | Filter by content type |
-| status | string | (all) | Filter by status (see security note above) |
+| status | string | (all) | Filter by status. Non-`published` values require an authenticated editor/admin (otherwise forced to `published`) |
 | limit | number | 20 | Number of items per page (max: 200) |
 | last_key | string | - | JSON-encoded pagination cursor from previous response |
 | category | string | - | Filter by category |
@@ -1803,9 +1807,14 @@ Install a new plugin.
 
 **Endpoint:** `POST /plugins/install`
 
-**Authentication:** Required (any authenticated user — see security note)
+**Authentication:** Required (`admin` role — enforced in the Lambda handler)
 
-> **⚠️ Security note:** Unlike the rest of the admin API, the plugin mutation endpoints (install, activate, deactivate, settings) are not guarded by a role check in the Lambda handler — only the API Gateway Cognito authorizer applies. Any authenticated user (including `viewer`) can currently install plugins and point hooks at arbitrary Lambda ARNs. Tracked as a known issue — fix is to add `@require_auth(roles=['admin'])` to the plugin mutation handlers.
+> **Security:** All plugin mutation endpoints (install, activate, deactivate,
+> settings update) require the `admin` role, enforced via
+> `@require_auth(roles=['admin'])` in the Lambda handlers
+> (`lambda/plugins/*.py`). The API Gateway Cognito authorizer authenticates the
+> caller, and the handler additionally checks the role, so a `viewer` cannot
+> install plugins or point hooks at arbitrary Lambda ARNs.
 
 **Request Body:**
 
@@ -1872,7 +1881,7 @@ Install a new plugin.
 
 - `400 Bad Request` - Missing required fields (`id`, `name`, `version`, `description`, `author`), invalid plugin ID (min 3 chars), or invalid hooks structure
 - `401 Unauthorized` - Missing or invalid authentication token (enforced by API Gateway Cognito authorizer)
-- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
+- `403 Forbidden` - Insufficient permissions (caller is not an `admin`)
 - `409 Conflict` - Plugin already installed
 
 ---
@@ -1883,7 +1892,7 @@ Activate an installed plugin. Activating an already-active plugin is a no-op tha
 
 **Endpoint:** `POST /plugins/{id}/activate`
 
-**Authentication:** Required (any authenticated user — see security note under Install Plugin)
+**Authentication:** Required (`admin` role — see security note under Install Plugin)
 
 **Path Parameters:**
 
@@ -1908,7 +1917,7 @@ Activate an installed plugin. Activating an already-active plugin is a no-op tha
 
 - `400 Bad Request` - Missing plugin ID
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
+- `403 Forbidden` - Insufficient permissions (caller is not an `admin`)
 - `404 Not Found` - Plugin not found
 
 ---
@@ -1919,7 +1928,7 @@ Deactivate an active plugin. Deactivating an already-inactive plugin is a no-op 
 
 **Endpoint:** `POST /plugins/{id}/deactivate`
 
-**Authentication:** Required (any authenticated user — see security note under Install Plugin)
+**Authentication:** Required (`admin` role — see security note under Install Plugin)
 
 **Path Parameters:**
 
@@ -1943,7 +1952,7 @@ Deactivate an active plugin. Deactivating an already-inactive plugin is a no-op 
 **Error Responses:**
 
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
+- `403 Forbidden` - Insufficient permissions (caller is not an `admin`)
 - `404 Not Found` - Plugin not found
 
 ---
@@ -1989,7 +1998,7 @@ Retrieve settings for a specific plugin, along with its config schema.
 
 **Endpoint:** `GET /plugins/{id}/settings`
 
-**Authentication:** Required (any authenticated user — no role check in handler; see security note under Install Plugin)
+**Authentication:** Required (any authenticated user — read-only; the API Gateway Cognito authorizer applies, no role check in the handler)
 
 **Path Parameters:**
 
@@ -2018,7 +2027,7 @@ If no settings have been saved yet, `settings` is `{}` and `updated_at`/`updated
 
 - `400 Bad Request` - Missing plugin ID
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
+- `403 Forbidden` - Insufficient permissions (no role check is implemented on this read endpoint; gateway auth only)
 - `404 Not Found` - Plugin not found
 
 ---
@@ -2029,7 +2038,7 @@ Update settings for a specific plugin. Settings are validated against the plugin
 
 **Endpoint:** `PUT /plugins/{id}/settings`
 
-**Authentication:** Required (any authenticated user — no role check in handler; see security note under Install Plugin)
+**Authentication:** Required (`admin` role — see security note under Install Plugin)
 
 **Path Parameters:**
 
@@ -2069,7 +2078,7 @@ The settings object must be nested under a `settings` key and must validate agai
 
 - `400 Bad Request` - Missing plugin ID, invalid JSON body, or settings fail schema validation
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
+- `403 Forbidden` - Insufficient permissions (caller is not an `admin`)
 - `404 Not Found` - Plugin not found
 
 ---
@@ -2078,7 +2087,9 @@ The settings object must be nested under a `settings` key and must validate agai
 
 All backup endpoints require the `admin` role. Backups are stored as NDJSON archives in the backup S3 bucket; a backup or restore job runs as an asynchronous Lambda job, and only one job may run at a time.
 
-**Components** (selectable per backup/restore): `content`, `media_metadata`, `users`, `settings`, `comments`, `plugins`, `sections`, `themes`, plus `s3_media` (the media files themselves — off by default because full media backups can be very large). A metadata-only backup excludes `s3_media`.
+**Components** (selectable per backup/restore): `content`, `media_metadata`, `users`, `settings`, `comments`, `plugins`, `sections`, `themes`, plus `s3_media` (the media files themselves). A metadata-only backup excludes `s3_media`.
+
+> **Scheduled backups:** the scheduler never includes `s3_media` in a *normal* (frequent) backup — media is backed up separately at most every 90 days. See [Get Backup Schedule](#get-backup-schedule).
 
 ### Create Backup
 
@@ -2197,7 +2208,19 @@ Generates a presigned S3 PUT URL for uploading a backup file into the archive (u
 
 **Endpoint:** `GET /backup/schedule`
 
-> **⚠️ Known limitation:** The schedule configuration is stored but **not currently acted upon**. The EventBridge rule (`cms-scheduled-backup-{env}`) is created disabled and targets the backup executor with no payload (the executor requires a `job_id` in the event and returns immediately without one), so scheduled backups do not run. No code reads the `frequency`/`retention` values either (no retention cleanup exists). Tracked as a known issue.
+Returns the stored backup schedule configuration. Scheduling is driven by a
+daily EventBridge rule (`cms-scheduled-backup-{env}`) that invokes the backup
+scheduler Lambda (`lambda/backup/scheduler.py`). On each run the scheduler:
+
+- Runs a **normal backup** (all configured components **except** `s3_media`) on
+  the configured `frequency` (`daily` / `weekly` / `monthly`).
+- Runs a **media backup** (`s3_media` only) at most once every **90 days**
+  (~3 months), independent of the normal frequency, because media archives are
+  large and expensive to store.
+
+The scheduler skips a run if a backup/restore job is already in progress, and
+records the timestamp of the last normal and last media backup so the cadence
+is respected across runs.
 
 **Response:** `200 OK`
 
@@ -2208,10 +2231,16 @@ Generates a presigned S3 PUT URL for uploading a backup file into the archive (u
     "frequency": "daily",
     "components": ["..."],
     "retention": 7,
-    "last_run": 0
+    "last_run": 0,
+    "last_normal_backup": 0,
+    "last_media_backup": 0
   }
 }
 ```
+
+`last_normal_backup` and `last_media_backup` are Unix timestamps (seconds) of
+the most recent normal and media backups triggered by the scheduler; they are
+maintained by the scheduler and are read-only via this API.
 
 ### Update Backup Schedule
 
@@ -2231,11 +2260,13 @@ Generates a presigned S3 PUT URL for uploading a backup file into the archive (u
 | Field | Type | Description |
 |-------|------|-------------|
 | enabled | boolean | Enable/disable scheduled backups |
-| frequency | string | `daily`, `weekly`, or `monthly` |
-| components | string[] | Components to include (defaults to all) |
+| frequency | string | `daily`, `weekly`, or `monthly` (normal backups; media is always every 90 days) |
+| components | string[] | Components to include in normal backups (defaults to all; `s3_media` is excluded from normal backups and handled separately) |
 | retention | number | Number of archives to keep (1–365, default 7) |
 
-**Response:** `200 OK` — the updated schedule.
+**Response:** `200 OK` — the updated schedule. The scheduler-managed
+`last_normal_backup` / `last_media_backup` timestamps are preserved (they are
+not overwritten by this endpoint).
 
 **Error Responses:**
 

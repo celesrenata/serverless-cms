@@ -511,12 +511,20 @@ def _put_schedule(event, context, user_id, role):
                 }),
             }
 
+        # Preserve the scheduler-managed timestamps (last_normal_backup /
+        # last_media_backup) so updating the schedule via the API does not
+        # reset the backup cadence bookkeeping.
+        existing = settings_table.get_item(Key={'key': 'backup_schedule'}).get('Item', {})
+        existing_value = existing.get('value', {}) or {}
+
         schedule_config = {
             'enabled': enabled,
             'frequency': frequency,
             'components': components,
             'retention': retention,
             'last_run': last_run,
+            'last_normal_backup': existing_value.get('last_normal_backup', 0),
+            'last_media_backup': existing_value.get('last_media_backup', 0),
         }
 
         # Save to settings table
@@ -557,6 +565,8 @@ def _get_schedule(event, context, user_id, role):
                 'components': ALL_COMPONENTS,
                 'retention': 7,
                 'last_run': 0,
+                'last_normal_backup': 0,
+                'last_media_backup': 0,
             }
             return {
                 'statusCode': 200,

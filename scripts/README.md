@@ -174,6 +174,13 @@ and infrastructure (CDK build + synth) tests, then prints a summary. This is wha
   rewriting content author fields between environments
 - `create_architecture_article.py [--env <env>]` - Create/update the architecture
   article content entry
+- `cleanup-old-resources.sh [--dry-run] [--yes]` - Delete Cognito user pools and
+  S3 buckets matching the project naming convention that are **not** referenced
+  by any current `cdk.out/outputs-<env>.json`. Fail-safe by design: it aborts if
+  any environment's outputs file is missing (so a missing file is never treated
+  as "everything is orphaned"), skips non-empty buckets, and requires an
+  interactive confirmation (or `--yes`) before deleting in live mode. Use
+  `--dry-run` to preview.
 
 ## NPM Scripts
 

@@ -30,6 +30,7 @@ export class BackupConstruct extends Construct {
   public readonly backupFunction: lambda.Function;
   public readonly restoreFunction: lambda.Function;
   public readonly apiHandlerFunction: lambda.Function;
+  public readonly schedulerFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: BackupConstructProps) {
     super(scope, id);
@@ -150,6 +151,24 @@ export class BackupConstruct extends Construct {
       },
     });
 
+    // ─── Backup Scheduler Lambda Function ─────────────────────────────
+    // Runs on a daily EventBridge schedule. Reads the backup_schedule config
+    // and triggers normal (table) backups on the configured frequency and
+    // media (s3_media) backups at most every 90 days. See lambda/backup/scheduler.py.
+    this.schedulerFunction = new lambda.Function(this, 'BackupSchedulerFunction', {
+      functionName: `cms-backup-scheduler-${props.environment}`,
+      runtime: lambda.Runtime.PYTHON_3_12,
+      handler: 'scheduler.handler',
+      code: lambda.Code.fromAsset('lambda/backup'),
+      timeout: Duration.minutes(5),
+      memorySize: 256,
+      layers: [props.sharedLayer],
+      environment: {
+        ...commonEnv,
+        BACKUP_FUNCTION_NAME: this.backupFunction.functionName,
+      },
+    });
+
     // ─── IAM Permissions ──────────────────────────────────────────────
 
     // Backup Lambda: read all CMS tables, read media bucket, read/write backup bucket + jobs table
@@ -186,15 +205,24 @@ export class BackupConstruct extends Construct {
     props.settingsTable.grantReadWriteData(this.apiHandlerFunction);
     props.usersTable.grantReadData(this.apiHandlerFunction);
 
-    // ─── EventBridge Rule (Scheduled Backup - Initially Disabled) ─────
+    // Scheduler: read/write settings table (schedule config + last-run stamps),
+    // read/write backup-jobs table (create_job), invoke the backup executor.
+    props.settingsTable.grantReadWriteData(this.schedulerFunction);
+    this.backupJobsTable.grantReadWriteData(this.schedulerFunction);
+    this.backupFunction.grantInvoke(this.schedulerFunction);
+
+    // ─── EventBridge Rule (Scheduled Backup) ───────────────────────────
+    // Fires daily and invokes the scheduler Lambda, which decides whether a
+    // normal (table) backup or a media backup is due. Media is backed up at
+    // most every 90 days; normal backups follow the configured frequency.
     const scheduledBackupRule = new events.Rule(this, 'ScheduledBackupRule', {
       ruleName: `cms-scheduled-backup-${props.environment}`,
-      description: 'Triggers scheduled backup Lambda daily (initially disabled)',
+      description: 'Triggers the backup scheduler daily (normal backups per configured frequency; media backups every 90 days)',
       schedule: events.Schedule.rate(Duration.days(1)),
-      enabled: false,
+      enabled: true,
     });
 
-    scheduledBackupRule.addTarget(new targets.LambdaFunction(this.backupFunction, {
+    scheduledBackupRule.addTarget(new targets.LambdaFunction(this.schedulerFunction, {
       retryAttempts: 2,
     }));
   }

@@ -3,14 +3,20 @@ Plugin deactivation handler.
 Deactivates an active plugin without removing it.
 """
 import json
+import os
+import sys
 from datetime import datetime
 import boto3
-import os
+
+# Add shared directory to path
+sys.path.insert(0, '/opt/python')
+from shared.auth import require_auth
 
 dynamodb = boto3.resource('dynamodb')
 
 
-def handler(event, context):
+@require_auth(roles=['admin'])
+def handler(event, context, user_id, role):
     """
     Deactivate a plugin.
     POST /api/v1/plugins/{id}/deactivate

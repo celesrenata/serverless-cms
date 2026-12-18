@@ -3,20 +3,26 @@ Plugin installation handler.
 Validates and installs plugin packages.
 """
 import json
+import os
+import sys
 import uuid
 from datetime import datetime
 from typing import Dict, Any
 import boto3
-import os
+
+# Add shared directory to path
+sys.path.insert(0, '/opt/python')
+from shared.auth import require_auth
 
 dynamodb = boto3.resource('dynamodb')
 
 
-def handler(event, context):
+@require_auth(roles=['admin'])
+def handler(event, context, user_id, role):
     """
     Install a new plugin.
     POST /api/v1/plugins/install
-    
+
     Requirements: 16.1
     """
     try:

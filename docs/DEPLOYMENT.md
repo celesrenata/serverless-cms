@@ -951,6 +951,28 @@ aws cloudwatch put-metric-alarm \
 
 > The stack includes a built-in backup system: a `cms-backup-api-{env}` / `cms-backup-executor-{env}` / `cms-restore-executor-{env}` set of Lambdas writing to the `serverless-cms-backups-{env}-776053071238` bucket (see `lib/constructs/backup.ts`), managed through the admin panel's Backup UI (API endpoints under `/api/v1/backup`). Point-in-Time Recovery is enabled on all DynamoDB tables by the CDK stack. The CLI-based backup scripts (`scripts/backup.py`, `scripts/restore.py`) provide a local-archive alternative.
 
+### Scheduled Backups
+
+A `cms-backup-scheduler-{env}` Lambda runs on a daily EventBridge rule
+(`cms-scheduled-backup-{env}`) and decides what to back up based on the
+`backup_schedule` config (managed via the admin panel / `PUT /backup/schedule`):
+
+- **Normal backups** (all configured components **except** the media files) run
+  on the configured frequency — `daily`, `weekly`, or `monthly`.
+- **Media backups** (`s3_media` only) run at most once every **90 days**
+  (~3 months), independent of the normal frequency, because media archives are
+  large.
+
+The scheduler never runs two jobs at once (it skips if one is already running)
+and records the timestamp of the last normal and last media backup so the
+cadence is respected across runs. Scheduling is **off by default** — enable it
+with `PUT /api/v1/backup/schedule` (`{"enabled": true, "frequency": "daily"}`).
+See [API Documentation → Backup Endpoints](API_DOCUMENTATION.md#backup-endpoints)
+for the full schedule contract.
+
+> Note: the scheduler does not perform retention cleanup — the `retention`
+> field is stored for the admin UI but archives are not automatically pruned.
+
 ### DynamoDB Backups
 
 #### Point-in-Time Recovery (PITR)

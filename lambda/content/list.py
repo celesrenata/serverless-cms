@@ -13,12 +13,29 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from boto3.dynamodb.conditions import Attr
 
+from shared.auth import extract_user_from_event
 from shared.db import ContentRepository, UserRepository
 from shared.s3 import convert_s3_url_to_cdn
 
 
 content_repo = ContentRepository()
 user_repo = UserRepository()
+
+
+def _can_view_unpublished(event) -> bool:
+    """
+    Return True if the caller is an authenticated editor/admin and may list
+    content with a non-published status (draft/archived).
+
+    Unauthenticated callers (and lower-privileged roles) must never see
+    unpublished content, so the list handler downgrades their request to
+    status='published'.
+    """
+    user_info = extract_user_from_event(event)
+    if not user_info:
+        return False
+    _user_id, role = user_info
+    return role in ('admin', 'editor')
 
 
 def handler(event, context):
@@ -40,6 +57,13 @@ def handler(event, context):
         status = params.get('status')  # None means all statuses
         limit = int(params.get('limit', '20'))
         last_key_str = params.get('last_key')
+
+        # Security: unprivileged callers may only list published content.
+        # `GET /api/v1/content` is a public (no-authorizer) route, so without
+        # this guard any anonymous caller could read drafts/archived content by
+        # passing ?status=draft. Downgrade the status for non-editor/admins.
+        if status != 'published' and not _can_view_unpublished(event):
+            status = 'published'
         
         # Additional filter parameters
         category = params.get('category')

@@ -3,10 +3,15 @@ Plugin settings update handler.
 Updates configuration settings for a specific plugin with validation.
 """
 import json
+import os
+import sys
 from datetime import datetime
 import boto3
-import os
 from jsonschema import validate, ValidationError
+
+# Add shared directory to path
+sys.path.insert(0, '/opt/python')
+from shared.auth import require_auth
 
 dynamodb = boto3.resource('dynamodb')
 
@@ -35,7 +40,8 @@ def validate_settings_against_schema(settings: dict, schema: dict) -> tuple:
         return False, f"Schema validation error: {str(e)}"
 
 
-def handler(event, context):
+@require_auth(roles=['admin'])
+def handler(event, context, user_id, role):
     """
     Update plugin settings.
     PUT /api/v1/plugins/{id}/settings
