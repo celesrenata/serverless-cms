@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { Media } from '../../types/media';
@@ -126,6 +126,13 @@ const MediaItem: React.FC<MediaItemProps> = ({ media, onSelect }) => {
     const t = setTimeout(() => setMinTimeElapsed(true), 400);
     return () => clearTimeout(t);
   }, []);
+  // Cached images can finish loading before React attaches onLoad, so check
+  // on mount whether the image is already decoded.
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) setLoaded(true);
+  }, [thumbnailUrl]);
 
   return (
     <button
@@ -138,6 +145,7 @@ const MediaItem: React.FC<MediaItemProps> = ({ media, onSelect }) => {
             <div className="absolute inset-0 animate-pulse bg-theme-background-alt" />
           )}
           <img
+            ref={imgRef}
             src={thumbnailUrl}
             alt={media.metadata?.alt_text || media.filename}
             loading="lazy"

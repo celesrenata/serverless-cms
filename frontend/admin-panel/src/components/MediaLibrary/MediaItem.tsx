@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Media } from '../../types/media';
 
 interface MediaItemProps {
@@ -38,6 +38,20 @@ export const MediaItem: React.FC<MediaItemProps> = ({
   // Show skeleton until BOTH the image has loaded AND the minimum time passed.
   const showSkeleton = isImage && !failed && !(loaded && minTimeElapsed);
 
+  // Cached images can finish loading before React attaches the onLoad handler,
+  // so onLoad never fires and the thumbnail would stay stuck on the skeleton.
+  // Mark loaded on mount (and on src change) if the image is already decoded.
+  const imgRef = useRef<HTMLImageElement>(null);
+  const markLoadedIfReady = useCallback(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, []);
+  useEffect(() => {
+    markLoadedIfReady();
+  }, [thumbnailUrl, markLoadedIfReady]);
+
   return (
     <div
       className={`relative group rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
@@ -54,6 +68,7 @@ export const MediaItem: React.FC<MediaItemProps> = ({
               <div className="absolute inset-0 animate-pulse bg-theme-background-alt" />
             )}
             <img
+              ref={imgRef}
               src={thumbnailUrl}
               alt={media.metadata?.alt_text || media.filename}
               loading="lazy"
