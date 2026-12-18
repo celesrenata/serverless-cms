@@ -33,16 +33,17 @@ Click **New repository secret** for each of the following:
 #### CAPTCHA_SCRIPT_URL
 
 - **Name**: `CAPTCHA_SCRIPT_URL`
-- **Value**: `https://<REDACTED-CAPTCHA-SITE-ID>.us-west-2.captcha-sdk.awswaf.com/<REDACTED-CAPTCHA-SITE-ID>/jsapi.js`
+- **Value**: Your AWS WAF CAPTCHA JavaScript SDK URL, in the format
+  `https://<config-id>.us-west-2.captcha-sdk.awswaf.com/<config-id>/jsapi.js`
+  (find it in AWS Console → WAF & Shield → CAPTCHA → your CAPTCHA → Site integration)
 - Click **Add secret**
 
 #### CAPTCHA_API_KEY
 
 - **Name**: `CAPTCHA_API_KEY`
-- **Value**: 
-```
-<REDACTED-CAPTCHA-API-KEY>
-```
+- **Value**: Your AWS WAF CAPTCHA API key (AWS Console → WAF & Shield → CAPTCHA →
+  your CAPTCHA → Site integration → Get API key). The key is a long base64-like
+  string ending in `_1_1`.
 - Click **Add secret**
 
 ### Step 3: Verify Secrets
@@ -73,7 +74,7 @@ When you push code to the `develop`, `staging`, or `main` branch:
    
    # And creates frontend/public-website/.env with:
    VITE_CAPTCHA_SCRIPT_URL=https://...
-   VITE_CAPTCHA_API_KEY=<REDACTED-CAPTCHA-API-KEY>...
+   VITE_CAPTCHA_API_KEY="<your-key>"
    ```
 5. **Frontend builds** with environment variables baked in
 6. **Frontend deploys** to S3 and CloudFront
@@ -84,10 +85,10 @@ For local development, you still use your local `.env` file:
 
 ```bash
 # frontend/public-website/.env (not committed to Git)
-VITE_API_ENDPOINT=https://...
+VITE_API_URL=https://...
 VITE_ENVIRONMENT=dev
-VITE_CAPTCHA_SCRIPT_URL=https://<REDACTED-CAPTCHA-SITE-ID>.us-west-2.captcha-sdk.awswaf.com/<REDACTED-CAPTCHA-SITE-ID>/jsapi.js
-VITE_CAPTCHA_API_KEY=<REDACTED-CAPTCHA-API-KEY>
+VITE_CAPTCHA_SCRIPT_URL=https://<config-id>.us-west-2.captcha-sdk.awswaf.com/<config-id>/jsapi.js
+VITE_CAPTCHA_API_KEY="<your-captcha-api-key>"
 ```
 
 ## Disabling CAPTCHA

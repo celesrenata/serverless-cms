@@ -144,6 +144,10 @@ Create two policy files in your project root:
 ### iam-policy-production.json
 Copy the same content as `iam-policy-dev-staging.json` (permissions are identical).
 
+> **Note:** Ready-to-use copies of both policies are already checked into the repository:
+> `config/iam-policy-dev-staging.json` and `config/iam-policy-production.json`.
+> You can pass them directly with `--policy-document file://config/iam-policy-dev-staging.json`.
+
 ## Step 2: Create IAM Users
 
 ```bash
@@ -238,7 +242,8 @@ git push origin develop
 git checkout staging
 git push origin staging
 
-# Test production deployment (requires manual approval in GitHub)
+# Test production deployment (may require manual approval in GitHub if the
+# production environment has required reviewers configured)
 git checkout main
 git push origin main
 ```

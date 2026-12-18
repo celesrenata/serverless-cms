@@ -21,18 +21,18 @@ Authorization: Bearer <your-jwt-token>
 - [User Management Endpoints](#user-management-endpoints)
 - [Comment Endpoints](#comment-endpoints)
 - [Registration Endpoints](#registration-endpoints)
+- [Section Endpoints](#section-endpoints)
 - [Settings Endpoints](#settings-endpoints)
 - [Theme Endpoints](#theme-endpoints)
 - [Plugin Endpoints](#plugin-endpoints)
+- [Backup Endpoints](#backup-endpoints)
 - [Error Responses](#error-responses)
 
 ---
 
 ## Authentication
 
-### Login
-
-Authentication is handled by AWS Cognito. Use the Cognito SDK or API to obtain JWT tokens.
+Authentication is handled by AWS Cognito. Use the Cognito SDK or API to obtain JWT tokens (there is no `/auth/login` API endpoint — login goes directly to Cognito).
 
 **Token Expiration:** 24 hours
 
@@ -41,6 +41,12 @@ Authentication is handled by AWS Cognito. Use the Cognito SDK or API to obtain J
 - `editor` - Content and media management
 - `author` - Create and edit own content
 - `viewer` - Read-only access
+
+Roles are enforced in the Lambda handlers (not by API Gateway) using a hierarchy: `admin` > `editor` > `author` > `viewer`. A user satisfies a requirement of role X if their role is X or higher in the hierarchy. Users not present in the users table default to `viewer`.
+
+**Error responses:** all errors return JSON bodies of the form `{"error": "...", "message": "..."}`:
+- `401 Unauthorized` — missing or invalid token
+- `403 Forbidden` — valid token but insufficient role
 
 ---
 
@@ -74,7 +80,7 @@ Create a new content item (post, page, gallery, or project).
       "reading_time": "5 min"
     }
   },
-  "scheduled_at": [CURRENT_TIMESTAMP]  // Unix timestamp for scheduled publishing
+  "scheduled_at": 1736944800  // Unix timestamp for scheduled publishing
 }
 ```
 
@@ -114,8 +120,8 @@ Create a new content item (post, page, gallery, or project).
       "reading_time": "5 min"
     }
   },
-  "created_at": [CURRENT_TIMESTAMP],
-  "updated_at": [CURRENT_TIMESTAMP]
+  "created_at": 1736944800,
+  "updated_at": 1736944800
 }
 ```
 
@@ -161,15 +167,16 @@ Retrieve a specific content item by its ID.
     "tags": ["technology", "tutorial"],
     "categories": ["blog"]
   },
-  "created_at": [CURRENT_TIMESTAMP],
-  "updated_at": [CURRENT_TIMESTAMP],
-  "published_at": [CURRENT_TIMESTAMP]
+  "created_at": 1736944800,
+  "updated_at": 1736944800,
+  "published_at": 1736944800
 }
 ```
 
 **Error Responses:**
 
-- `403 Forbidden` - Attempting to access draft content without authentication
+- `401 Unauthorized` - Missing authentication token when accessing draft content
+- `403 Forbidden` - Authenticated as a user who is neither the author nor an editor/admin, or draft access denied
 - `404 Not Found` - Content not found
 
 ---
@@ -194,7 +201,8 @@ Same response format as "Get Content by ID"
 
 **Error Responses:**
 
-- `403 Forbidden` - Attempting to access draft content without authentication
+- `401 Unauthorized` - Missing authentication token when accessing draft content
+- `403 Forbidden` - Authenticated as a user who is neither the author nor an editor/admin, or draft access denied
 - `404 Not Found` - Content not found
 
 ---
@@ -205,16 +213,22 @@ Retrieve a paginated list of content items with optional filters.
 
 **Endpoint:** `GET /content`
 
-**Authentication:** Optional (authenticated users can see draft content)
+**Authentication:** Not required (public endpoint, no API Gateway authorizer)
+
+> **⚠️ Security note:** This endpoint has no authentication and does not restrict the `status` parameter, so anonymous callers can list draft/archived content (including full content bodies) by passing `?status=draft`. Tracked as a known issue — the fix is to force `status=published` for unauthenticated callers in `lambda/content/list.py`.
 
 **Query Parameters:**
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| type | string | "post" | Filter by content type |
-| status | string | "published" | Filter by status |
-| limit | number | 20 | Number of items per page (max: 100) |
-| last_key | string | - | Pagination token from previous response |
+| type | string | (all) | Filter by content type |
+| status | string | (all) | Filter by status (see security note above) |
+| limit | number | 20 | Number of items per page (max: 200) |
+| last_key | string | - | JSON-encoded pagination cursor from previous response |
+| category | string | - | Filter by category |
+| tag | string | - | Filter by tag |
+| author | string | - | Filter by author user ID |
+| search | string | - | Search in title/content |
 
 **Response:** `200 OK`
 
@@ -230,24 +244,34 @@ Retrieve a paginated list of content items with optional filters.
       "author": "user-123",
       "status": "published",
       "featured_image": "https://s3.amazonaws.com/bucket/image.jpg",
-      "created_at": [CURRENT_TIMESTAMP],
-      "updated_at": [CURRENT_TIMESTAMP],
-      "published_at": [CURRENT_TIMESTAMP]
+      "created_at": 1736944800,
+      "updated_at": 1736944800,
+      "published_at": 1736944800
     }
   ],
+  "count": 20,
   "last_key": {
     "id": "550e8400-e29b-41d4-a716-446655440000",
-    "type#timestamp": "post#[CURRENT_TIMESTAMP]"
-  }
+    "created_at": 1736944800
+  },
+  "total_count": 137,
+  "published_count": 120
 }
 ```
 
+**Known pagination limitations** (current implementation):
+
+- When no `type` filter is given, the handler scans the whole table and does not return a usable `last_key` (always `null`), so paging past the first page is not possible.
+- `category`/`tag`/`author`/`search` filters are applied in memory *after* fetching only `limit` items, so a page may return fewer items than requested.
+
+**Performance note:** every list request performs two full-table `COUNT` scans (total + published), even on paginated follow-ups.
+
 **Pagination:**
 
-To retrieve the next page, include the `last_key` from the response as a query parameter:
+To retrieve the next page, URL-encode the `last_key` object from the response and pass it back verbatim as a query parameter:
 
 ```
-GET /content?type=post&limit=20&last_key={"id":"550e8400...","type#timestamp":"post#[CURRENT_TIMESTAMP]"}
+GET /content?type=post&limit=20&last_key=%7B%22id%22%3A%22550e8400-e29b-41d4-a716-446655440000%22%2C%22created_at%22%3A1736944800%7D
 ```
 
 ---
@@ -329,11 +353,11 @@ Delete a content item.
 
 ### Upload Media
 
-Upload a media file (image, video, or document).
+Upload a media file (image, video, or document). Images get thumbnails generated. The request must be `multipart/form-data`; raw binary uploads are not accepted.
 
 **Endpoint:** `POST /media/upload`
 
-**Authentication:** Required (editor or admin)
+**Authentication:** Required (author, editor, or admin)
 
 **Request:** `multipart/form-data`
 
@@ -341,28 +365,28 @@ Upload a media file (image, video, or document).
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| file | file | Yes | Media file to upload |
-| alt_text | string | No | Alternative text for images |
-| caption | string | No | Media caption |
+| file | file | Yes | Media file to upload (max 10 MB) |
+
+The file part must include a filename; its `Content-Type` becomes the media's MIME type. Alt text and captions default to empty strings.
 
 **Example Request:**
 
 ```bash
 curl -X POST https://api.your-domain.com/api/v1/media/upload \
   -H "Authorization: Bearer <token>" \
-  -F "file=@/path/to/image.jpg" \
-  -F "alt_text=A beautiful sunset" \
-  -F "caption=Sunset at the beach"
+  -F "file=@/path/to/image.jpg"
 ```
 
 **Response:** `201 Created`
+
+Returns the created media item:
 
 ```json
 {
   "id": "media-123",
   "filename": "image.jpg",
-  "s3_key": "uploads/[YEAR]/01/image-abc123.jpg",
-  "s3_url": "https://s3.amazonaws.com/bucket/uploads/[YEAR]/01/image-abc123.jpg",
+  "s3_key": "uploads/image-abc123.jpg",
+  "s3_url": "https://cdn.example.com/uploads/image-abc123.jpg",
   "mime_type": "image/jpeg",
   "size": 1048576,
   "dimensions": {
@@ -370,18 +394,24 @@ curl -X POST https://api.your-domain.com/api/v1/media/upload \
     "height": 1080
   },
   "thumbnails": {
-    "small": "https://s3.amazonaws.com/bucket/thumbnails/small/image-abc123.jpg",
-    "medium": "https://s3.amazonaws.com/bucket/thumbnails/medium/image-abc123.jpg",
-    "large": "https://s3.amazonaws.com/bucket/thumbnails/large/image-abc123.jpg"
+    "small": "https://cdn.example.com/thumbnails/small/image-abc123.jpg",
+    "medium": "https://cdn.example.com/thumbnails/medium/image-abc123.jpg",
+    "large": "https://cdn.example.com/thumbnails/large/image-abc123.jpg"
   },
   "metadata": {
-    "alt_text": "A beautiful sunset",
-    "caption": "Sunset at the beach"
+    "alt_text": "",
+    "caption": ""
   },
   "uploaded_by": "user-123",
-  "uploaded_at": [CURRENT_TIMESTAMP]
+  "uploaded_at": 1736944800
 }
 ```
+
+Notes:
+
+- Files are uploaded to the media bucket under `uploads/{uuid}{ext}` with a 1-year cache header. URLs are rewritten to the CloudFront domain when `MEDIA_CDN_URL` is set (it is, in the current stack).
+- Thumbnail generation applies only to `image/*` files; failures are non-fatal (the item is created without thumbnails).
+- ⚠️ Known bug: `s3_key` is derived by splitting the returned URL, so when the CDN URL is configured the stored `s3_key` ends up being the full URL. This breaks thumbnail generation (silently skipped) and prevents `DELETE /media/{id}` from removing the S3 object (the file is orphaned). Tracked for fix.
 
 **Thumbnail Sizes:**
 - Small: 300x300px (max)
@@ -390,10 +420,9 @@ curl -X POST https://api.your-domain.com/api/v1/media/upload \
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid file or missing file
+- `400 Bad Request` - Missing `multipart/form-data` Content-Type, unparseable upload, or file exceeds the 10 MB limit
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions
-- `413 Payload Too Large` - File exceeds size limit
+- `403 Forbidden` - Insufficient permissions (author, editor, or admin required)
 
 ---
 
@@ -403,7 +432,7 @@ Retrieve media metadata by ID.
 
 **Endpoint:** `GET /media/{id}`
 
-**Authentication:** Optional
+**Authentication:** Required (Cognito authorizer at the API Gateway)
 
 **Path Parameters:**
 
@@ -423,7 +452,7 @@ Same response format as "Upload Media"
 
 ### List Media
 
-Retrieve a paginated list of media items.
+Retrieve a paginated list of media items with search and type filtering.
 
 **Endpoint:** `GET /media`
 
@@ -434,7 +463,9 @@ Retrieve a paginated list of media items.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | limit | number | 20 | Number of items per page (max: 100) |
-| last_key | string | - | Pagination token from previous response |
+| last_key | string | - | JSON-encoded pagination token from previous response |
+| search | string | - | Case-insensitive substring to match filename, alt text, or caption |
+| type | string | - | Filter by media type ('image', 'video', 'document') |
 
 **Response:** `200 OK`
 
@@ -452,10 +483,11 @@ Retrieve a paginated list of media items.
         "medium": "https://s3.amazonaws.com/bucket/thumbnails/medium/image-abc123.jpg",
         "large": "https://s3.amazonaws.com/bucket/thumbnails/large/image-abc123.jpg"
       },
-      "uploaded_at": [CURRENT_TIMESTAMP]
+      "uploaded_at": 1736944800
     }
   ],
-  "last_key": "media-123"
+  "last_key": { /* pagination cursor, or null when exhausted */ },
+  "total_count": 946
 }
 ```
 
@@ -463,7 +495,7 @@ Retrieve a paginated list of media items.
 
 ### Delete Media
 
-Delete a media file and its thumbnails.
+Delete a media file and its thumbnails. The handler resolves the composite DynamoDB key (id + uploaded_at) internally, so only the media ID is needed.
 
 **Endpoint:** `DELETE /media/{id}`
 
@@ -512,8 +544,8 @@ Retrieve the authenticated user's profile.
   "role": "author",
   "avatar_url": "https://s3.amazonaws.com/bucket/avatars/user-123.jpg",
   "bio": "Content creator and developer",
-  "created_at": [CURRENT_TIMESTAMP],
-  "last_login": [CURRENT_TIMESTAMP]
+  "created_at": 1736944800,
+  "last_login": 1736944800
 }
 ```
 
@@ -562,6 +594,13 @@ Retrieve a list of all users (admin only).
 
 **Authentication:** Required (admin only)
 
+**Query Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| limit | number | 50 | Number of items per page (max: 100) |
+| last_key | string | - | JSON-encoded pagination cursor from previous response |
+
 **Response:** `200 OK`
 
 ```json
@@ -573,10 +612,11 @@ Retrieve a list of all users (admin only).
       "username": "johndoe",
       "display_name": "John Doe",
       "role": "author",
-      "created_at": [CURRENT_TIMESTAMP],
-      "last_login": [CURRENT_TIMESTAMP]
+      "created_at": 1736944800,
+      "last_login": 1736944800
     }
-  ]
+  ],
+  "last_key": { /* pagination cursor, or null when exhausted */ }
 }
 ```
 
@@ -603,8 +643,7 @@ Create a new user account (admin only).
 {
   "email": "newuser@example.com",
   "name": "Jane Smith",
-  "role": "author",
-  "temporary_password": "TempPass123!"
+  "role": "author"
 }
 ```
 
@@ -615,31 +654,36 @@ Create a new user account (admin only).
 | email | string | Yes | User's email address (must be valid format) |
 | name | string | Yes | User's display name |
 | role | string | No | User role: "admin", "editor", "author", "viewer" (default: "viewer") |
-| temporary_password | string | No | Temporary password (auto-generated if omitted) |
+| avatar_url | string | No | Avatar URL |
+| bio | string | No | Short bio |
 
 **Response:** `201 Created`
+
+Returns the created user record. The temporary password is generated server-side and is NOT accepted from the request; it is delivered to the user via the welcome email (email failures don't fail the request).
 
 ```json
 {
   "id": "user-456",
   "email": "newuser@example.com",
   "name": "Jane Smith",
+  "display_name": "Jane Smith",
   "role": "author",
-  "created_at": [CURRENT_TIMESTAMP],
-  "message": "User created successfully. Welcome email sent."
+  "avatar_url": "",
+  "bio": "",
+  "created_at": 1736944800,
+  "last_login": 0
 }
 ```
 
 **Email Notification:**
 
 A welcome email is automatically sent to the new user with:
-- Temporary password (if auto-generated)
+- Temporary password (auto-generated)
 - Login instructions
-- Link to admin panel (if applicable)
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid email format or missing required fields
+- `400 Bad Request` - Invalid email format, missing required fields, or invalid role
 - `401 Unauthorized` - Missing or invalid authentication token
 - `403 Forbidden` - Insufficient permissions (not admin)
 - `409 Conflict` - User with email already exists
@@ -670,7 +714,7 @@ Update an existing user's details (admin only).
 }
 ```
 
-All fields are optional. Only provided fields will be updated.
+At least one of `name`, `email`, `role`, `avatar_url`, or `bio` must be provided.
 
 **Request Fields:**
 
@@ -679,6 +723,8 @@ All fields are optional. Only provided fields will be updated.
 | name | string | User's display name |
 | role | string | User role: "admin", "editor", "author", "viewer" |
 | email | string | User's email address |
+| avatar_url | string | Avatar URL |
+| bio | string | Short bio |
 
 **Response:** `200 OK`
 
@@ -688,19 +734,17 @@ All fields are optional. Only provided fields will be updated.
   "email": "updated@example.com",
   "name": "Jane Doe",
   "role": "editor",
-  "created_at": [CURRENT_TIMESTAMP],
-  "updated_at": [CURRENT_TIMESTAMP]0,
-  "last_login": [CURRENT_TIMESTAMP]
+  "created_at": 1736944800,
+  "last_login": 0
 }
 ```
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid data
+- `400 Bad Request` - No updatable fields provided, invalid data, or invalid role
 - `401 Unauthorized` - Missing or invalid authentication token
 - `403 Forbidden` - Insufficient permissions (not admin)
 - `404 Not Found` - User not found
-- `409 Conflict` - Email already in use
 
 ---
 
@@ -743,7 +787,7 @@ Delete a user account (admin only).
 
 ### Reset User Password
 
-Trigger a password reset for a user (admin only).
+Trigger a password reset for a user (admin only). The reset code itself is sent by Cognito; this endpoint additionally sends a notification email for better UX (email failures don't fail the request).
 
 **Endpoint:** `POST /users/{id}/reset-password`
 
@@ -759,23 +803,15 @@ Trigger a password reset for a user (admin only).
 
 ```json
 {
-  "message": "Password reset email sent successfully"
+  "message": "Password reset initiated. User will receive an email with instructions."
 }
 ```
-
-**Email Notification:**
-
-A password reset email is sent to the user with:
-- Temporary verification code
-- Instructions to reset password
-- Link to password reset page (if applicable)
 
 **Error Responses:**
 
 - `401 Unauthorized` - Missing or invalid authentication token
 - `403 Forbidden` - Insufficient permissions (not admin)
-- `404 Not Found` - User not found
-- `500 Internal Server Error` - Failed to send email
+- `404 Not Found` - User not found in the users table or in Cognito
 
 ---
 
@@ -806,7 +842,7 @@ Retrieve comments for a specific content item (public endpoint).
 
 ```json
 {
-  "items": [
+  "comments": [
     {
       "id": "comment-123",
       "content_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -814,7 +850,7 @@ Retrieve comments for a specific content item (public endpoint).
       "comment_text": "Great article! Very informative.",
       "parent_id": null,
       "status": "approved",
-      "created_at": [CURRENT_TIMESTAMP],
+      "created_at": 1736944800,
       "replies": [
         {
           "id": "comment-124",
@@ -823,27 +859,53 @@ Retrieve comments for a specific content item (public endpoint).
           "comment_text": "I agree!",
           "parent_id": "comment-123",
           "status": "approved",
-          "created_at": [CURRENT_TIMESTAMP]0
+          "created_at": 1736944800
         }
       ]
     }
   ],
-  "last_key": "comment-123"
+  "count": 2,
+  "last_key": "..."
 }
 ```
+
+The response object uses the key `comments` (not `items`). `last_key` is only present when more results exist; pass it back as the `last_key` query parameter.
 
 **Notes:**
 
 - Only approved comments are returned
-- Comments are sorted by creation date (newest first)
-- Threaded replies are nested under parent comments
+- Comments are sorted by creation date, newest first (`ScanIndexForward: False` on the `content_id-created_at-index` GSI)
+- Threaded replies are nested under parent comments (tree built in-handler)
 - Author email and IP address are never exposed
+- ⚠️ Known limitation: the public listing performs a single query with no pagination loop and returns at most `limit` (max 100) comments for a content item; high-traffic posts may need pagination to see all comments
+
+---
+
+### List Comments (Moderation)
+
+List comments filtered by status (moderation endpoint).
+
+**Endpoint:** `GET /comments?status={status}`
+
+**Authentication:** Required (Cognito authorizer at the API Gateway; the handler relies on the gateway check — no additional role check is implemented)
+
+**Query Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| status | string | - | Filter by status: "pending", "approved", "rejected", or "spam" |
+| limit | number | 50 | Number of comments to return (max: 100) |
+| last_key | string | - | JSON-encoded pagination token from previous response |
+
+**Response:** `200 OK`
+
+Same response format as "List Comments by Content" (keyed under `comments`). All statuses are visible when filtering by status.
 
 ---
 
 ### Create Comment
 
-Submit a new comment on a content item (public endpoint if comments enabled).
+Submit a new comment on a content item. Rate limited to 5 comments per hour per IP (skipped when CAPTCHA is enabled and verified via the `x-captcha-verified` header set by the WAF).
 
 **Endpoint:** `POST /content/{id}/comments`
 
@@ -870,9 +932,9 @@ Submit a new comment on a content item (public endpoint if comments enabled).
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| author_name | string | Yes | Commenter's name (max 100 chars) |
-| author_email | string | Yes | Commenter's email (valid format required) |
-| comment_text | string | Yes | Comment content (max 5000 chars) |
+| author_name | string | Yes | Commenter's name (no server-side length check; UI limits to 100 chars) |
+| author_email | string | Yes | Commenter's email (must contain `@` and `.`; HTML-escaped before storage) |
+| comment_text | string | Yes | Comment content (1–5000 chars; HTML-escaped before storage) |
 | parent_id | string | No | Parent comment ID for threaded replies |
 
 **Response:** `201 Created`
@@ -885,10 +947,12 @@ Submit a new comment on a content item (public endpoint if comments enabled).
   "comment_text": "Great article! Very informative.",
   "parent_id": null,
   "status": "pending",
-  "created_at": [CURRENT_TIMESTAMP]0,
+  "created_at": 1736944800,
   "message": "Comment submitted successfully. It will appear after moderation."
 }
 ```
+
+The `message` field is only present when comment moderation is enabled and the comment was created with status `pending`.
 
 **Rate Limiting:**
 
@@ -908,26 +972,28 @@ All comment text is automatically sanitized to prevent XSS attacks:
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid data or missing required fields
-- `403 Forbidden` - Comments disabled in site settings
-- `404 Not Found` - Content not found
+- `400 Bad Request` - Missing required fields, invalid email, or comment text exceeds 5000 characters
+- `403 Forbidden` - Comments disabled in site settings, or target content is not published
+- `404 Not Found` - Content not found (or parent comment not found)
 - `429 Too Many Requests` - Rate limit exceeded
 
 ---
 
 ### List All Comments (Moderation)
 
-Retrieve all comments for moderation (admin/editor only).
+Retrieve all comments for moderation.
 
 **Endpoint:** `GET /comments`
 
-**Authentication:** Required (editor or admin)
+**Authentication:** Required (Cognito authorizer at the API Gateway; no additional role check is implemented in the handler — see note under List Comments (Moderation))
+
+> **Note:** There are two overlapping moderation list endpoints: `GET /comments` (this one — scans the whole table; the `status` param has no default, so omitting it lists all statuses) and `GET /comments?status={status}` (uses the `status-created_at-index` GSI). The admin panel uses the GSI variant.
 
 **Query Parameters:**
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| status | string | "pending" | Filter by status: "pending", "approved", "rejected", "spam" |
+| status | string | (none — lists all statuses) | Filter by status: "pending", "approved", "rejected", "spam" |
 | limit | number | 50 | Number of comments to return (max: 100) |
 | last_key | string | - | Pagination token from previous response |
 
@@ -935,7 +1001,7 @@ Retrieve all comments for moderation (admin/editor only).
 
 ```json
 {
-  "items": [
+  "comments": [
     {
       "id": "comment-126",
       "content_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -943,15 +1009,17 @@ Retrieve all comments for moderation (admin/editor only).
       "author_email": "spam@example.com",
       "comment_text": "Check out my website!",
       "status": "pending",
-      "created_at": [CURRENT_TIMESTAMP]0
+      "created_at": 1736944800
     }
   ],
-  "last_key": "comment-126"
+  "count": 1,
+  "last_key": "..."
 }
 ```
 
 **Notes:**
 
+- Response is keyed under `comments` (not `items`); `last_key` is only present when more results exist
 - Returns comments of all statuses based on filter
 - Includes author email for moderation purposes
 - Sorted by creation date (newest first)
@@ -989,9 +1057,11 @@ Update a comment's moderation status (admin/editor only).
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| status | string | Yes | New status: "approved", "rejected", "spam" |
+| status | string | Yes | New status: "pending", "approved", "rejected", or "spam" |
 
 **Response:** `200 OK`
+
+Returns the updated comment with `moderated_by` set to the moderating user's ID:
 
 ```json
 {
@@ -999,14 +1069,13 @@ Update a comment's moderation status (admin/editor only).
   "content_id": "550e8400-e29b-41d4-a716-446655440000",
   "status": "approved",
   "moderated_by": "user-123",
-  "updated_at": [CURRENT_TIMESTAMP]0,
-  "message": "Comment status updated successfully"
+  "updated_at": 1736944800
 }
 ```
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid status value
+- `400 Bad Request` - Missing or invalid status
 - `401 Unauthorized` - Missing or invalid authentication token
 - `403 Forbidden` - Insufficient permissions (not editor or admin)
 - `404 Not Found` - Comment not found
@@ -1082,23 +1151,25 @@ Create a new user account via self-registration (public endpoint if enabled).
 - At least one uppercase letter
 - At least one lowercase letter
 - At least one number
-- At least one special character (e.g., !@#$%^&*) (e.g., !@#$%^&*)
+- At least one special character from `@$!%*?&`
 
 **Response:** `201 Created`
 
 ```json
 {
-  "message": "Registration successful. Please check your email to verify your account.",
-  "email": "newuser@example.com"
+  "message": "Registration successful",
+  "user": {
+    "id": "cognito-sub-uuid",
+    "email": "newuser@example.com",
+    "name": "New User",
+    "role": "viewer"
+  }
 }
 ```
 
-**Email Verification:**
+**Email Notification:**
 
-A verification email is sent with:
-- Verification code
-- Link to verify email
-- Instructions
+A welcome email is sent after registration (email failures don't fail the registration).
 
 **Default Role:**
 
@@ -1106,10 +1177,10 @@ All self-registered users are assigned the "viewer" role by default. Admins can 
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid email, weak password, or missing fields
+- `400 Bad Request` - Missing fields, invalid email, or weak password
 - `403 Forbidden` - Registration disabled in site settings
 - `409 Conflict` - Email already registered
-- `500 Internal Server Error` - Failed to create account or send email
+- `500 Internal Server Error` - Failed to create account
 
 ---
 
@@ -1141,7 +1212,8 @@ Verify a user's email address after registration.
 
 ```json
 {
-  "message": "Email verified successfully. You can now log in."
+  "message": "Email verified successfully",
+  "email": "newuser@example.com"
 }
 ```
 
@@ -1153,9 +1225,165 @@ Verify a user's email address after registration.
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid or expired verification code
+- `400 Bad Request` - Missing fields, invalid verification code, or expired code
 - `404 Not Found` - User not found
 - `500 Internal Server Error` - Verification failed
+
+---
+
+## Section Endpoints
+
+Sections hierarchically organize blog content (max nesting depth 5). Sections can carry an optional landing page (`page_id`) and a `show_posts` toggle.
+
+### Public Section Endpoints (no auth)
+
+#### Get Section Tree
+
+**Endpoint:** `GET /public/sections/tree`
+
+**Response:** `200 OK`
+
+```json
+{
+  "items": [
+    {
+      "id": "section-uuid",
+      "name": "Technology",
+      "slug": "technology",
+      "parent_id": "ROOT",
+      "depth": 1,
+      "sort_order": 0,
+      "show_posts": true,
+      "page_id": null,
+      "children": [ /* nested sections */ ]
+    }
+  ]
+}
+```
+
+Children are sorted by `sort_order` ascending, then name, then id. `slug_lock` items are filtered out.
+
+#### Resolve Section by Path
+
+**Endpoint:** `GET /public/sections/path/{path+}`
+
+Resolves a slash-separated slug path (e.g. `technology/web-development`) by walking from the root and matching each segment to a child of the previous section.
+
+**Response:** `200 OK` — the matching section object.
+
+**Error Responses:**
+
+- `400 Bad Request` - Path is required
+- `404 Not Found` - Section not found
+
+#### Get Section Posts
+
+**Endpoint:** `GET /public/sections/{id}/posts`
+
+Returns published posts for the section **including descendant sections**, sorted by `published_at` descending. Each post is enriched with `author_name`.
+
+**Query Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| page | number | 1 | Page number (20 posts per page) |
+
+**Response:** `200 OK`
+
+```json
+{
+  "items": [ /* published posts */ ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 42,
+    "total_pages": 3
+  },
+  "landing_page": { /* included only if the section has a published page_id */ }
+}
+```
+
+**Error Responses:**
+
+- `400 Bad Request` - Section id is required
+- `404 Not Found` - Section not found
+
+### Authenticated Section Endpoints
+
+All authenticated section endpoints require the `admin` or `editor` role.
+
+#### List Sections
+
+**Endpoint:** `GET /sections`
+
+**Response:** `200 OK` — `{"items": [ /* section tree */ ]}` (same tree format as the public endpoint).
+
+#### Get Section
+
+**Endpoint:** `GET /sections/{id}`
+
+**Response:** `200 OK` — the section object. `404 Not Found` if missing.
+
+#### Create Section
+
+**Endpoint:** `POST /sections`
+
+**Request Body:**
+
+```json
+{
+  "name": "Web Development",
+  "slug": "web-development",
+  "parent_id": "section-uuid-or-ROOT",
+  "sort_order": 0,
+  "show_posts": true,
+  "page_id": null
+}
+```
+
+**Request Fields:**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| name | string | Yes | Section name (max 100 chars) |
+| slug | string | Yes | URL slug (max 120 chars, pattern `^[a-z0-9-]+$`) |
+| parent_id | string | No | Parent section ID (defaults to root) |
+| sort_order | number | No | Sort order 0–1000 (default 0) |
+| show_posts | boolean | No | Whether the section landing page shows posts (default false) |
+| page_id | string | No | Landing page content ID (must reference a published page) |
+| description | string | No | Section description |
+
+The stored section also gets server-computed `depth`, `path`, and `path_ids` fields.
+
+**Response:** `201 Created` — the created section.
+
+**Error Responses:**
+
+- `400 Bad Request` - Validation errors (returned as `{"error": "Validation error", "messages": [...]}`), invalid slug, invalid page_id, or nesting depth would exceed 5 / cycle detected
+- `401 Unauthorized` / `403 Forbidden`
+- `409 Conflict` - Slug already in use
+
+#### Update Section
+
+**Endpoint:** `PUT /sections/{id}`
+
+All fields optional; same validation rules as create (plus `parent_id` cannot be the section itself, and a cycle/depth check is performed when moving).
+
+**Error Responses:**
+
+- `400 Bad Request` - Validation error, section cannot be its own parent, or parent not found
+- `404 Not Found` - Section not found
+
+#### Delete Section
+
+**Endpoint:** `DELETE /sections/{id}`
+
+**Response:** `200 OK` — `{"message": "Section deleted successfully"}`
+
+**Error Responses:**
+
+- `400 Bad Request` - Section has children (returns `children_count`) or still has content
+- `404 Not Found` - Section not found
 
 ---
 
@@ -1167,9 +1395,11 @@ Retrieve all site settings.
 
 **Endpoint:** `GET /settings`
 
-**Authentication:** Optional (some settings may be public)
+**Authentication:** Required (Cognito authorizer at the API Gateway). For a public-safe subset that requires no auth, use `GET /settings/public` instead.
 
 **Response:** `200 OK`
+
+Returns a flat key/value object of all settings that have been saved:
 
 ```json
 {
@@ -1178,9 +1408,8 @@ Retrieve all site settings.
   "theme": "default",
   "registration_enabled": false,
   "comments_enabled": true,
-  "captcha_enabled": false,
-  "updated_at": [CURRENT_TIMESTAMP],
-  "updated_by": "user-123"
+  "comment_moderation_enabled": true,
+  "captcha_enabled": false
 }
 ```
 
@@ -1193,7 +1422,22 @@ Retrieve all site settings.
 | theme | string | Active theme identifier |
 | registration_enabled | boolean | Allow new user self-registration (default: false) |
 | comments_enabled | boolean | Allow public comments on content (default: false) |
+| comment_moderation_enabled | boolean | Hold new comments as pending until moderated (default: **true** — comments require moderation unless this is explicitly set to false) |
 | captcha_enabled | boolean | Require CAPTCHA for comment submission (default: false) |
+
+Defaults shown apply when the setting key has never been saved (`init-default-settings.sh` seeds `registration_enabled`, `comments_enabled`, and `captcha_enabled` as `false`; `comment_moderation_enabled` is not seeded, and both the comments Lambda and the admin UI treat a missing key as `true`).
+
+### Get Public Settings
+
+Retrieve only the settings that are safe to expose publicly.
+
+**Endpoint:** `GET /settings/public`
+
+**Authentication:** Not required
+
+**Response:** `200 OK`
+
+Returns only: `site_title`, `site_description`, `theme`, `registration_enabled`, `comments_enabled`, `captcha_enabled` (with defaults applied).
 
 ---
 
@@ -1214,25 +1458,39 @@ Update site settings (admin only).
   "theme": "dark",
   "registration_enabled": true,
   "comments_enabled": true,
+  "comment_moderation_enabled": false,
   "captcha_enabled": true
 }
 ```
 
-All fields are optional. Only provided fields will be updated.
+Only the allowed keys listed under "Settings Fields" (Get Settings) are accepted; unknown keys are rejected with `400`.
 
 **Response:** `200 OK`
 
-Returns the updated settings (same format as "Get Settings").
+```json
+{
+  "message": "Settings updated successfully",
+  "settings": {
+    "site_title": "Updated Blog Title",
+    "comments_enabled": true
+  },
+  "updated_at": 1736944800,
+  "updated_by": "user-123"
+}
+```
+
+Returns only the keys that were updated.
 
 **Important Notes:**
 
 - `registration_enabled`: Controls whether `/auth/register` endpoint accepts new registrations
 - `comments_enabled`: Controls whether `/content/{id}/comments` POST endpoint accepts new comments
+- `comment_moderation_enabled`: Controls whether new comments start as `pending`
 - `captcha_enabled`: Controls whether AWS WAF CAPTCHA challenge is required for comment submission
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid data
+- `400 Bad Request` - Unknown setting key or wrong value type
 - `401 Unauthorized` - Missing or invalid authentication token
 - `403 Forbidden` - Insufficient permissions (not admin)
 
@@ -1532,7 +1790,8 @@ Retrieve the currently active theme's full tokens for the public website to appl
 
 - This is a public endpoint that does not require authentication
 - Used by the public website's ThemeProvider to load the admin-configured default theme
-- Returns the active theme's full token set and custom CSS
+- Returns the active theme's full token set; `custom_css` is only included for custom themes that define one (built-in themes never include it)
+- Falls back to the `celestium-neon` built-in theme if no active theme is set or the stored theme is missing
 
 ---
 
@@ -1544,7 +1803,9 @@ Install a new plugin.
 
 **Endpoint:** `POST /plugins/install`
 
-**Authentication:** Required (admin only)
+**Authentication:** Required (any authenticated user — see security note)
+
+> **⚠️ Security note:** Unlike the rest of the admin API, the plugin mutation endpoints (install, activate, deactivate, settings) are not guarded by a role check in the Lambda handler — only the API Gateway Cognito authorizer applies. Any authenticated user (including `viewer`) can currently install plugins and point hooks at arbitrary Lambda ARNs. Tracked as a known issue — fix is to add `@require_auth(roles=['admin'])` to the plugin mutation handlers.
 
 **Request Body:**
 
@@ -1602,27 +1863,27 @@ Install a new plugin.
       }
     }
   },
-  "installed_at": [CURRENT_TIMESTAMP],
-  "updated_at": [CURRENT_TIMESTAMP]
+  "installed_at": 1736944800,
+  "updated_at": 1736944800
 }
 ```
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid plugin structure
-- `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (not admin)
+- `400 Bad Request` - Missing required fields (`id`, `name`, `version`, `description`, `author`), invalid plugin ID (min 3 chars), or invalid hooks structure
+- `401 Unauthorized` - Missing or invalid authentication token (enforced by API Gateway Cognito authorizer)
+- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
 - `409 Conflict` - Plugin already installed
 
 ---
 
 ### Activate Plugin
 
-Activate an installed plugin.
+Activate an installed plugin. Activating an already-active plugin is a no-op that returns `200`.
 
 **Endpoint:** `POST /plugins/{id}/activate`
 
-**Authentication:** Required (admin only)
+**Authentication:** Required (any authenticated user — see security note under Install Plugin)
 
 **Path Parameters:**
 
@@ -1637,26 +1898,28 @@ Activate an installed plugin.
   "message": "Plugin activated successfully",
   "plugin": {
     "id": "syntax-highlighter",
-    "active": true
+    "active": true,
+    "updated_at": 1736944800
   }
 }
 ```
 
 **Error Responses:**
 
+- `400 Bad Request` - Missing plugin ID
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (not admin)
+- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
 - `404 Not Found` - Plugin not found
 
 ---
 
 ### Deactivate Plugin
 
-Deactivate an active plugin.
+Deactivate an active plugin. Deactivating an already-inactive plugin is a no-op that returns `200`.
 
 **Endpoint:** `POST /plugins/{id}/deactivate`
 
-**Authentication:** Required (admin only)
+**Authentication:** Required (any authenticated user — see security note under Install Plugin)
 
 **Path Parameters:**
 
@@ -1671,7 +1934,8 @@ Deactivate an active plugin.
   "message": "Plugin deactivated successfully",
   "plugin": {
     "id": "syntax-highlighter",
-    "active": false
+    "active": false,
+    "updated_at": 1736944800
   }
 }
 ```
@@ -1679,7 +1943,7 @@ Deactivate an active plugin.
 **Error Responses:**
 
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (not admin)
+- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
 - `404 Not Found` - Plugin not found
 
 ---
@@ -1690,13 +1954,19 @@ Retrieve a list of all installed plugins.
 
 **Endpoint:** `GET /plugins`
 
-**Authentication:** Required
+**Authentication:** Required (admin or editor)
+
+**Query Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| active | string | - | If "true"/"false", filter plugins by active status |
 
 **Response:** `200 OK`
 
 ```json
 {
-  "items": [
+  "plugins": [
     {
       "id": "syntax-highlighter",
       "name": "Syntax Highlighter",
@@ -1704,9 +1974,10 @@ Retrieve a list of all installed plugins.
       "description": "Adds syntax highlighting to code blocks",
       "author": "John Doe",
       "active": true,
-      "installed_at": [CURRENT_TIMESTAMP]
+      "installed_at": 1736944800
     }
-  ]
+  ],
+  "count": 1
 }
 ```
 
@@ -1714,11 +1985,11 @@ Retrieve a list of all installed plugins.
 
 ### Get Plugin Settings
 
-Retrieve settings for a specific plugin.
+Retrieve settings for a specific plugin, along with its config schema.
 
 **Endpoint:** `GET /plugins/{id}/settings`
 
-**Authentication:** Required (admin only)
+**Authentication:** Required (any authenticated user — no role check in handler; see security note under Install Plugin)
 
 **Path Parameters:**
 
@@ -1730,26 +2001,35 @@ Retrieve settings for a specific plugin.
 
 ```json
 {
-  "theme": "monokai",
-  "line_numbers": true
+  "plugin_id": "syntax-highlighter",
+  "settings": {
+    "theme": "monokai",
+    "line_numbers": true
+  },
+  "updated_at": 1736944800,
+  "updated_by": "user-123",
+  "schema": { /* the plugin's config_schema */ }
 }
 ```
 
+If no settings have been saved yet, `settings` is `{}` and `updated_at`/`updated_by` are omitted; `schema` is always included.
+
 **Error Responses:**
 
+- `400 Bad Request` - Missing plugin ID
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (not admin)
+- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
 - `404 Not Found` - Plugin not found
 
 ---
 
 ### Update Plugin Settings
 
-Update settings for a specific plugin.
+Update settings for a specific plugin. Settings are validated against the plugin's `config_schema` (JSON Schema) before being stored.
 
 **Endpoint:** `PUT /plugins/{id}/settings`
 
-**Authentication:** Required (admin only)
+**Authentication:** Required (any authenticated user — no role check in handler; see security note under Install Plugin)
 
 **Path Parameters:**
 
@@ -1761,35 +2041,229 @@ Update settings for a specific plugin.
 
 ```json
 {
-  "theme": "dracula",
-  "line_numbers": false
+  "settings": {
+    "theme": "dracula",
+    "line_numbers": false
+  }
 }
 ```
 
+The settings object must be nested under a `settings` key and must validate against the plugin's `config_schema` (if one is defined).
+
 **Response:** `200 OK`
 
-Returns the updated settings (same format as "Get Plugin Settings").
+```json
+{
+  "message": "Plugin settings updated successfully",
+  "plugin_id": "syntax-highlighter",
+  "settings": {
+    "theme": "dracula",
+    "line_numbers": false
+  },
+  "updated_at": 1736944800,
+  "updated_by": "user-123"
+}
+```
 
 **Error Responses:**
 
-- `400 Bad Request` - Invalid settings (doesn't match schema)
+- `400 Bad Request` - Missing plugin ID, invalid JSON body, or settings fail schema validation
 - `401 Unauthorized` - Missing or invalid authentication token
-- `403 Forbidden` - Insufficient permissions (not admin)
+- `403 Forbidden` - Insufficient permissions (currently unreachable; no role check is implemented — see security note)
 - `404 Not Found` - Plugin not found
+
+---
+
+## Backup Endpoints
+
+All backup endpoints require the `admin` role. Backups are stored as NDJSON archives in the backup S3 bucket; a backup or restore job runs as an asynchronous Lambda job, and only one job may run at a time.
+
+**Components** (selectable per backup/restore): `content`, `media_metadata`, `users`, `settings`, `comments`, `plugins`, `sections`, `themes`, plus `s3_media` (the media files themselves — off by default because full media backups can be very large). A metadata-only backup excludes `s3_media`.
+
+### Create Backup
+
+**Endpoint:** `POST /backup`
+
+**Request Body:**
+
+```json
+{
+  "components": ["content", "media_metadata", "users", "settings", "comments", "plugins", "sections", "themes"]
+}
+```
+
+`components` is optional and defaults to all components. Unknown components are rejected.
+
+**Response:** `201 Created` — the queued job record:
+
+```json
+{
+  "id": "job-uuid",
+  "type": "backup",
+  "status": "queued",
+  "components": ["..."],
+  "progress": 0,
+  "phase": "Queued",
+  "created_at": 1736944800,
+  "started_at": 0,
+  "completed_at": 0,
+  "error": null,
+  "result": null,
+  "created_by": "user-123"
+}
+```
+
+**Error Responses:**
+
+- `400 Bad Request` - Unknown components
+- `409 Conflict` - A backup/restore job is already running
+
+### Restore from Backup
+
+**Endpoint:** `POST /backup/{id}/restore`
+
+Restores from an existing archive. Same `components` body as create backup.
+
+**Response:** `201 Created` — the queued restore job.
+
+**Error Responses:**
+
+- `400 Bad Request` - Unknown components
+- `404 Not Found` - Archive not found or has no manifest
+- `409 Conflict` - A backup/restore job is already running
+
+### List Backup Jobs
+
+**Endpoint:** `GET /backup/jobs`
+
+**Query Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| limit | number | 50 | Max jobs to return |
+| type | string | - | Filter by job type: `backup` or `restore` |
+
+**Response:** `200 OK` — `{"jobs": [ /* job records */ ]}`
+
+### Get Backup Job
+
+**Endpoint:** `GET /backup/jobs/{jobId}`
+
+**Response:** `200 OK` — the job record. `404 Not Found` if missing.
+
+### Delete Backup Archive
+
+**Endpoint:** `DELETE /backup/{id}`
+
+Deletes all objects under the archive's S3 prefix.
+
+**Response:** `200 OK`
+
+```json
+{
+  "message": "Archive {id} deleted",
+  "objects_deleted": 1234
+}
+```
+
+### Download Backup File
+
+**Endpoint:** `GET /backup/{id}/download/{file}`
+
+Generates a presigned S3 URL for a file in the archive.
+
+**Response:** `200 OK`
+
+```json
+{
+  "url": "https://s3.us-west-2.amazonaws.com/...?X-Amz-...",
+  "expires_in": 300
+}
+```
+
+**Error Responses:**
+
+- `404 Not Found` - File not found in archive
+
+### Upload Backup File
+
+**Endpoint:** `POST /backup/{id}/upload`
+
+Generates a presigned S3 PUT URL for uploading a backup file into the archive (used by the restore flow).
+
+**Response:** `200 OK` — presigned upload URL.
+
+### Get Backup Schedule
+
+**Endpoint:** `GET /backup/schedule`
+
+> **⚠️ Known limitation:** The schedule configuration is stored but **not currently acted upon**. The EventBridge rule (`cms-scheduled-backup-{env}`) is created disabled and targets the backup executor with no payload (the executor requires a `job_id` in the event and returns immediately without one), so scheduled backups do not run. No code reads the `frequency`/`retention` values either (no retention cleanup exists). Tracked as a known issue.
+
+**Response:** `200 OK`
+
+```json
+{
+  "schedule": {
+    "enabled": false,
+    "frequency": "daily",
+    "components": ["..."],
+    "retention": 7,
+    "last_run": 0
+  }
+}
+```
+
+### Update Backup Schedule
+
+**Endpoint:** `PUT /backup/schedule`
+
+**Request Body:**
+
+```json
+{
+  "enabled": true,
+  "frequency": "daily",
+  "components": ["content", "settings"],
+  "retention": 7
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| enabled | boolean | Enable/disable scheduled backups |
+| frequency | string | `daily`, `weekly`, or `monthly` |
+| components | string[] | Components to include (defaults to all) |
+| retention | number | Number of archives to keep (1–365, default 7) |
+
+**Response:** `200 OK` — the updated schedule.
+
+**Error Responses:**
+
+- `400 Bad Request` - Invalid frequency, retention out of range, or unknown components
 
 ---
 
 ## Error Responses
 
-All error responses follow a consistent format:
+Error bodies are not fully uniform. Most endpoints return:
 
 ```json
 {
-  "error": "Human-readable error message",
-  "code": "ERROR_CODE",
-  "details": {}
+  "error": "Human-readable error type",
+  "message": "Human-readable detail"
 }
 ```
+
+Some endpoints (notably the plugin endpoints) additionally include a machine-readable `code` field:
+
+```json
+{
+  "error": "Plugin not found",
+  "code": "NOT_FOUND"
+}
+```
+
+Codes used by plugin endpoints: `MISSING_REQUIRED_FIELD`, `INVALID_INPUT`, `NOT_FOUND`, `DATABASE_ERROR`, `RESOURCE_CONFLICT`, `INTERNAL_ERROR`.
 
 ### HTTP Status Codes
 
@@ -1801,93 +2275,50 @@ All error responses follow a consistent format:
 | 401 | Unauthorized - Missing or invalid authentication token |
 | 403 | Forbidden - Insufficient permissions |
 | 404 | Not Found - Resource not found |
-| 409 | Conflict - Resource conflict (e.g., duplicate slug) |
-| 413 | Payload Too Large - Request body or file too large |
+| 405 | Method Not Allowed - HTTP method not supported for the endpoint |
+| 409 | Conflict - Resource conflict (e.g., duplicate slug or email) |
+| 429 | Too Many Requests - Comment rate limit exceeded |
 | 500 | Internal Server Error - Server error |
 
-### Error Codes
+### Authentication & Authorization
 
-| Code | Description |
-|------|-------------|
-| UNAUTHORIZED | Missing or invalid authentication |
-| INVALID_TOKEN | JWT token is invalid or expired |
-| FORBIDDEN | User lacks required permissions |
-| INVALID_INPUT | Request data is invalid |
-| MISSING_REQUIRED_FIELD | Required field is missing |
-| INVALID_SLUG | Slug format is invalid |
-| INVALID_EMAIL | Email format is invalid |
-| WEAK_PASSWORD | Password does not meet requirements |
-| NOT_FOUND | Resource not found |
-| CONTENT_NOT_FOUND | Content item not found |
-| MEDIA_NOT_FOUND | Media file not found |
-| USER_NOT_FOUND | User not found |
-| COMMENT_NOT_FOUND | Comment not found |
-| DUPLICATE_SLUG | Slug already exists |
-| DUPLICATE_EMAIL | Email already registered |
-| RESOURCE_CONFLICT | Resource conflict |
-| RATE_LIMIT_EXCEEDED | Too many requests from IP address |
-| REGISTRATION_DISABLED | User registration is disabled |
-| COMMENTS_DISABLED | Comments are disabled |
-| CAPTCHA_REQUIRED | CAPTCHA validation required |
-| INVALID_VERIFICATION_CODE | Email verification code is invalid or expired |
-| CANNOT_DELETE_SELF | Users cannot delete their own account |
-| INTERNAL_ERROR | Internal server error |
-| DATABASE_ERROR | Database operation failed |
-| S3_ERROR | S3 operation failed |
-| EMAIL_ERROR | Failed to send email |
-| PLUGIN_ERROR | Plugin execution failed |
+- `401 Unauthorized` — missing or invalid `Authorization: Bearer <token>` header (returned by the `require_auth` decorator in Lambda handlers, or by the API Gateway Cognito authorizer for protected routes).
+- `403 Forbidden` — valid token but the user's role is below the required level. Role hierarchy: `admin` > `editor` > `author` > `viewer`.
 
-### Example Error Response
+### Common Error Messages
 
-```json
-{
-  "error": "Slug already exists",
-  "code": "DUPLICATE_SLUG",
-  "details": {
-    "slug": "my-first-blog-post",
-    "existing_id": "550e8400-e29b-41d4-a716-446655440000"
-  }
-}
-```
+| Message | Endpoint(s) | Meaning |
+|---------|-------------|---------|
+| Validation error | content create/update | Field validation failed |
+| Conflict | content create/update | Slug already exists |
+| Feature disabled | comments create | Comments disabled in settings |
+| Rate limit exceeded | comments create | More than 5 comments/hour from this IP |
+| User with this email already exists | auth register, users create | Duplicate email |
 
 ---
 
 ## Rate Limiting
 
-The API implements rate limiting to prevent abuse:
-
-- **Authenticated requests:** 1000 requests per hour per user
-- **Unauthenticated requests:** 100 requests per hour per IP address
-- **Comment submissions:** 5 comments per hour per IP address
-
-Rate limit information is included in response headers:
-
-```
-X-RateLimit-Limit: 1000
-X-RateLimit-Remaining: 999
-X-RateLimit-Reset: [CURRENT_TIMESTAMP]0
-```
-
-When rate limit is exceeded, the API returns `429 Too Many Requests`.
-
-**Comment Rate Limiting:**
-
-Comment submissions have a stricter rate limit to prevent spam:
-- 5 comments per hour per IP address
-- Tracked independently from general API rate limits
-- Can be supplemented with CAPTCHA protection when enabled
+- **Comment submissions:** 5 comments per hour per IP address (tracked in DynamoDB). The limit is skipped when CAPTCHA is enabled and the request carries the `x-captcha-verified: true` header set by the WAF.
+- Exceeding the comment limit returns `429 Too Many Requests`.
+- There are no general per-user/per-IP API rate limits or `X-RateLimit-*` response headers; protection relies on the Cognito authorizer, the WAF, and Lambda throttling alarms.
 
 ---
+
 
 ## CORS
 
 The API supports Cross-Origin Resource Sharing (CORS) for browser-based applications.
 
-**Allowed Origins:** Configured per environment
+**Allowed Origins:** All origins (`*`)
 
-**Allowed Methods:** GET, POST, PUT, DELETE, OPTIONS
+**Allowed Methods:** All methods
 
-**Allowed Headers:** Authorization, Content-Type
+**Allowed Headers:** Content-Type, X-Amz-Date, Authorization, X-Api-Key, X-Amz-Security-Token
+
+CORS headers are also attached to gateway error responses (4XX/5XX) so browsers can read them.
+
+**Stage Throttling:** The API stage is configured with a rate limit of 100 requests/second and a burst limit of 200 requests (returns `429` when exceeded). This is separate from the comment rate limiting described above.
 
 ---
 

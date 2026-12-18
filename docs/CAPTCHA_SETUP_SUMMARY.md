@@ -6,7 +6,7 @@
 
 ### What CDK Does Automatically ✓
 
-Your CDK stack (`lib/serverless-cms-stack.ts`) already creates:
+Your CDK stack (`lib/constructs/waf.ts`, wired up in `lib/serverless-cms-stack.ts`) already creates:
 - ✓ AWS WAF Web ACL
 - ✓ CAPTCHA rules and configuration
 - ✓ Rate limiting rules
@@ -54,9 +54,9 @@ We've created a helper script that automates everything possible:
    - ✓ Shows next steps
 
 2. **Manual** (guided by script):
-   - You click the AWS Console link
-   - You click "Generate API key" button
-   - You copy/paste the key into the script
+   - You open the AWS Console link printed by the script
+   - You click "Generate API key" button (adding up to 5 domains)
+   - You paste the JavaScript SDK URL and API key into the script prompts
    - Done!
 
 **Time required**: ~2 minutes
@@ -76,17 +76,20 @@ This creates the WAF Web ACL with CAPTCHA enabled.
 Follow the prompts to generate and configure the key.
 
 ### 3. Deploy Frontend (Automated)
+`scripts/deploy-frontend.sh` regenerates `frontend/public-website/.env` from CDK outputs, which **overwrites** the CAPTCHA lines the setup script added. To preserve them, export the values as environment variables before deploying:
 ```bash
-cd frontend/public-website
-npm run build
-cd ../..
+export CAPTCHA_SCRIPT_URL="<the SDK URL you pasted>"
+export CAPTCHA_API_KEY="<the API key you pasted>"
 npm run deploy:frontend:dev
 ```
+The deploy script forwards these to `scripts/generate-frontend-config.sh`, which writes them into the regenerated `.env`.
 
 ### 4. Enable in Settings (Manual - 30 seconds)
 - Log in to admin panel
 - Settings → Enable "CAPTCHA Protection"
 - Save
+
+Note: the script's `.env` changes only take effect after the frontend is rebuilt/redeployed, and the widget only renders when `captcha_enabled` is also on in site settings. Also note that `deploy-frontend.sh` regenerates `.env` — pass the CAPTCHA values via the `CAPTCHA_SCRIPT_URL`/`CAPTCHA_API_KEY` environment variables (see step 3) so they survive.
 
 **Total time**: ~5 minutes
 
@@ -97,6 +100,8 @@ If you want to avoid the manual step and save $9/month:
 1. **Don't run the CAPTCHA setup script**
 2. **In admin settings**: Keep "CAPTCHA Protection" disabled
 3. **Rate limiting** (5 comments/hour/IP) will still protect against spam
+
+Caveat: the WAF `CommentCaptchaRule` is deployed unconditionally by CDK. Without a CAPTCHA API key configured on the Web ACL, comment POSTs that match the rule may be blocked rather than challenged. If you never intend to use CAPTCHA, consider removing/disabling the rule in `lib/constructs/waf.ts`.
 
 You can always enable CAPTCHA later if needed.
 

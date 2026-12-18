@@ -240,7 +240,7 @@ Development/Staging:
 
 ## Updating the Setup Script
 
-The setup script will prompt you for domains when configuring CAPTCHA. You can add up to 5 domains during setup.
+The setup script does not prompt you for domains — domains are added in the AWS Console when generating the CAPTCHA API key (up to 5 per key). The script prompts you for the JavaScript SDK URL and API key, then writes `VITE_CAPTCHA_SCRIPT_URL` and `VITE_CAPTCHA_API_KEY` to `frontend/public-website/.env` (backing up any existing file to `.env.backup`).
 
 ## Summary
 

@@ -16,8 +16,10 @@ To receive alarm notifications via email, set the `ALARM_EMAIL` environment vari
 
 ```bash
 export ALARM_EMAIL="celes@celestium.life"
-cdk deploy
+./scripts/deploy-all.sh dev   # or: npm run deploy:dev
 ```
+
+(`bin/app.ts` reads `ALARM_EMAIL` and passes it to the stack as `alarmEmail`; the deploy scripts run `cdk deploy --context environment=<env>`. The same address is also subscribed to the SES bounce and complaint SNS topics.)
 
 After deployment, you'll receive a confirmation email from AWS SNS. Click the confirmation link to start receiving alarm notifications.
 
@@ -183,7 +185,7 @@ def handler(event, context, user_id, role):
 
 ### Performance Metrics
 
-The logger automatically tracks and logs:
+The `shared.logger` module provides a `log_performance` decorator that measures function duration and emits `{function_name}_duration` metrics. Note: no handlers currently apply the decorator, so only request-level `duration_ms` fields logged with individual `log.info` calls (and Lambda's built-in Duration metric) are available today. The following metric categories are available once handlers opt in via `@log_performance`:
 
 - **Request duration**: Total time to process a request
 - **Database operation duration**: Time spent on DynamoDB operations
@@ -192,13 +194,13 @@ The logger automatically tracks and logs:
 
 ### Custom Metrics (Phase 2)
 
-The system emits custom CloudWatch metrics for Phase 2 features:
+The system emits custom CloudWatch metrics for Phase 2 features (namespace `ServerlessCMS`):
 
-- **CaptchaValidationSuccess**: Count of successful CAPTCHA validations
-- **CaptchaValidationFailed**: Count of failed CAPTCHA validations
-- **CommentSpamDetected**: Count of comments marked as spam
+- **CaptchaValidationSuccess**: Count of successful CAPTCHA validations (emitted by `lambda/comments/create.py` when the WAF `x-captcha-verified` header is present)
+- **CaptchaValidationFailed**: Count of failed CAPTCHA validations — referenced by the CAPTCHA failure alarm and dashboard, but note: no Lambda code currently emits this metric, so it will stay empty until an emitter is added
+- **CommentSpamDetected**: Count of comments marked as spam (emitted by `lambda/comments/update.py`)
 
-These metrics are automatically emitted by Lambda functions and can be viewed in CloudWatch Metrics under the `ServerlessCMS` namespace.
+These metrics can be viewed in CloudWatch Metrics under the `ServerlessCMS` namespace.
 
 ### Searching Logs
 
@@ -255,7 +257,7 @@ fields @timestamp, message, error, recipient
 
 ## CloudWatch Dashboards
 
-The system includes two CloudWatch dashboards for monitoring:
+The stack creates one CloudWatch dashboard (`Phase2DashboardName` stack output) for monitoring:
 
 ### Phase 2 Dashboard
 
@@ -285,7 +287,7 @@ A comprehensive dashboard for Phase 2 features is automatically created during d
    - Failed CAPTCHA validations
    - Bot detection metrics
 
-5. **Phase 2 Lambda Performance**
+5. **Phase 2 Lambda Duration**
    - Average duration for user creation, registration, comment operations
    - Performance trends over time
 
@@ -310,18 +312,20 @@ You can create custom CloudWatch dashboards to visualize additional metrics:
 
 ## Log Retention
 
-By default, CloudWatch Logs are retained indefinitely. To manage costs, consider setting a retention policy:
+By default, CloudWatch Logs are retained indefinitely (the Lambda functions in `lib/constructs/lambda-api.ts` and `lib/constructs/backup.ts` do not set `logRetention`). To manage costs, set a retention policy when defining the functions:
 
 ```typescript
 // In CDK stack
 import * as logs from 'aws-cdk-lib/aws-logs';
 
 // Set log retention for Lambda functions
-const contentCreateFunction = new lambda.Function(this, 'ContentCreateFunction', {
+const contentHandlerFunction = new lambda.Function(this, 'ContentHandlerFunction', {
   // ... other config
   logRetention: logs.RetentionDays.ONE_MONTH,
 });
 ```
+
+Note: log verbosity is controlled by the `LOG_LEVEL` environment variable (default `INFO`, see `lambda/shared/logger.py`).
 
 ## Best Practices
 

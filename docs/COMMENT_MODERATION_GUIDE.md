@@ -4,7 +4,7 @@ This guide covers comment moderation workflows in the Serverless CMS admin panel
 
 ## Overview
 
-The comment system allows public users to leave comments on published content. All comments require moderation before appearing on the public website. Users with "editor" or "admin" roles can moderate comments.
+The comment system allows public users to leave comments on published content. By default, all comments require moderation before appearing on the public website. This can be changed with the "Comment Moderation" setting: when moderation is disabled, new comments are published immediately with status `approved`. Users with "editor" or "admin" roles can moderate comments.
 
 ## Accessing Comment Moderation
 
@@ -25,8 +25,8 @@ Comments can have one of four status values:
 
 ### Reviewing Pending Comments
 
-1. Navigate to the Comments page
-2. Filter by "Pending" status (default view)
+1. Navigate to the Comments page (the "All" filter is the default view)
+2. Filter by "Pending" status
 3. Review each comment for:
    - Appropriate content
    - Relevance to the post
@@ -55,7 +55,7 @@ Use "Reject" for comments that are:
 ### Marking as Spam
 
 1. Find the comment in the list
-2. Click the "Spam" button (flag icon)
+2. Click the "Spam" button (🚫 icon)
 3. The comment status changes to "spam"
 4. The comment is hidden from the public website
 
@@ -87,11 +87,11 @@ Use the status filter dropdown to view:
 
 The comment list displays:
 - **Author**: Commenter's name
-- **Content**: First 100 characters of the comment
-- **Post**: Title of the content being commented on
+- **Comment**: Comment text (truncated in the UI)
+- **Content**: ID of the content being commented on
 - **Status**: Current moderation status
-- **Date**: When the comment was submitted
-- **Actions**: Approve, Reject, Spam, Delete buttons
+- **Date**: When the comment was submitted (relative time)
+- **Actions**: Approve (✓), Reject (✗), Spam (🚫), Delete (🗑️) buttons. The action buttons for the current status are hidden (e.g. the Approve button is hidden for already-approved comments).
 
 ## Threaded Comments
 
@@ -104,17 +104,18 @@ Comments can be replies to other comments, creating threaded discussions:
 ## Spam Protection Features
 
 ### Rate Limiting
-- Public users are limited to 5 comments per hour per IP address
+- Public users are limited to 5 comments per hour per IP address (enforced by the comment Lambda)
 - Rate limit resets automatically after 1 hour
+- When CAPTCHA is enabled and successfully solved, the per-IP rate limit is skipped for that request (CAPTCHA is the primary protection)
 - Prevents comment flooding and spam attacks
 
 ### CAPTCHA Protection
-- When enabled in Settings, users must complete a CAPTCHA challenge
+- When enabled in Settings, an AWS WAF CAPTCHA challenge is presented for comment submissions (the browser-side widget is also gated client-side on the same setting)
 - Helps prevent automated bot submissions
-- Can be toggled on/off in the Settings page
+- Can be toggled on/off in the Settings page ("CAPTCHA Protection" toggle)
 
 ### Content Sanitization
-- All comments are automatically sanitized to prevent XSS attacks
+- All comment fields (name, email, text) are HTML-escaped on save to prevent XSS
 - HTML tags are escaped
 - Malicious scripts are neutralized
 
@@ -157,20 +158,19 @@ Comments can be enabled or disabled site-wide:
 When disabled:
 - Comment forms are hidden on the public website
 - Existing comments remain visible if approved
-- Comment submission endpoint returns an error
+- Comment submission returns HTTP 403 with `error: "Feature disabled"`
+
+A separate "Comment Moderation" toggle controls whether new comments start as `pending` (moderated) or are published immediately as `approved`.
 
 ## Monitoring Comment Activity
 
 ### CloudWatch Metrics
-- Comment submission rate
-- Spam detection rate
-- Failed CAPTCHA validations
-- Rate limit violations
+- `CommentSpamDetected` - emitted when a comment is marked as spam via moderation
+- `CaptchaValidationSuccess` - emitted when a comment passes CAPTCHA verification
 
 ### CloudWatch Alarms
-- High spam detection rate (>50% of submissions)
-- Unusual comment volume spikes
-- Failed CAPTCHA validation rate
+- `cms-comment-spam-rate-{env}` - alarms when ≥20 spam-marked comments in 1 hour
+- `cms-captcha-failures-{env}` - alarms on the `CaptchaValidationFailed` metric (≥50 in 15 minutes). Note: no Lambda currently emits this metric, so this alarm will not fire from comment traffic.
 
 See [MONITORING.md](MONITORING.md) for detailed metrics and alarm configuration.
 
@@ -203,10 +203,11 @@ Currently, comments must be moderated individually. For bulk operations:
 ## API Integration
 
 For programmatic comment moderation, see the API documentation:
-- `GET /api/v1/comments` - List all comments (with status filter)
-- `PUT /api/v1/comments/{id}` - Update comment status
+- `GET /api/v1/comments` - List all comments (with `status` filter; Cognito authorizer, editor/admin role)
+- `PUT /api/v1/comments/{id}` - Update comment status (`{ "status": "approved" | "rejected" | "spam" | "pending" }`)
 - `DELETE /api/v1/comments/{id}` - Delete comment
-- `GET /api/v1/content/{id}/comments` - List comments for specific content
+- `POST /api/v1/content/{id}/comments` - Submit a comment (public)
+- `GET /api/v1/content/{id}/comments` - List approved comments for specific content (public)
 
 All moderation endpoints require editor or admin authentication.
 

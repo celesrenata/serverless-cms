@@ -167,11 +167,11 @@ cd frontend/public-website && npm install && cd ../..
 ```
 
 2. **Configure environment**
-- Update `bin/app.ts` with your AWS account ID
-- Update `config/environments.ts` with your domain configuration:
-  - `hostedZoneName`: Your Route53 hosted zone domain (e.g., `example.com`)
-  - `hostedZoneId`: Your Route53 hosted zone ID
-  - `domainName`: The subdomain for each environment (e.g., `staging-cms.example.com`)
+- Update `bin/app.ts` (the `envConfig` map) with your domain configuration:
+  - `domainName`: Your root domain (e.g., `example.com`); it is looked up in Route53
+    and used for ACM certificates and CloudFront/Route53 records
+  - `subdomain`: Per-environment subdomain (dev/staging); prod uses the root domain
+    plus optional `rootDomainAliases`
 - For GitHub Actions CI/CD, see [docs/GITHUB_IAM_SETUP.md](docs/GITHUB_IAM_SETUP.md)
 - Configure GitHub Secrets as described in [docs/GITHUB_SECRETS_SETUP.md](docs/GITHUB_SECRETS_SETUP.md)
 
@@ -230,7 +230,8 @@ npm run deploy:dev
 # For staging environment (automatic via GitHub Actions on push to staging)
 npm run deploy:staging
 
-# For production environment (manual approval required)
+# For production environment (deploys on push to main; optional manual approval
+# via GitHub environment protection)
 npm run deploy:prod
 
 # Deploy everything (infrastructure + frontend applications)

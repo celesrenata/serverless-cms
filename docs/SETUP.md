@@ -7,7 +7,7 @@ The Serverless CMS project structure has been successfully initialized with the 
 ### CDK Infrastructure (TypeScript)
 - **bin/app.ts** - CDK app entry point with environment-based configuration
 - **lib/serverless-cms-stack.ts** - Main CDK stack definition
-- **config/environments.ts** - Environment-specific configuration (dev/staging/prod)
+- **lib/constructs/** - Stack constructs (database, storage, auth, cdn, waf, email, backup, monitoring, lambda-api)
 
 ### Lambda Functions (Python)
 ```
@@ -18,6 +18,11 @@ lambda/
 ├── users/           # User management functions
 ├── settings/        # Settings management functions
 ├── plugins/         # Plugin management functions
+├── sections/        # Section management functions
+├── themes/          # Theme management functions
+├── auth/            # Registration and verification functions
+├── comments/        # Comment management functions
+├── backup/          # Backup/restore API and executor functions
 └── scheduler/       # Scheduled task functions
 ```
 
@@ -68,17 +73,17 @@ frontend/public-website/
 - `npm run deploy:dev` - Deploy to dev environment
 - `npm run deploy:staging` - Deploy to staging environment
 - `npm run deploy:prod` - Deploy to prod environment
+- `npm run deploy:all:dev|staging|prod` - Full deployment (infrastructure + frontend)
+- `npm test` - Run all tests via `scripts/run-all-tests.sh`
 
 ## Environment Configuration
 
-Three environments are configured:
-- **dev** - Development environment (no custom domain)
-- **staging** - Staging environment (optional custom domain)
-- **prod** - Production environment (optional custom domain)
+Environments (dev/staging/prod) are configured directly in `bin/app.ts` via the
+`environment` CDK context (`cdk deploy --context environment=dev`). Each environment
+gets its own subdomain under `serverless.celestium.life` (prod uses the root domain).
 
-Environment settings can be customized in:
-- `bin/app.ts` - Main configuration
-- `config/environments.ts` - Detailed environment settings
+> Note: `config/environments.ts` is a legacy sample file — `bin/app.ts` does not import
+> it. Edit `bin/app.ts` (envConfig map) to change domains or regions.
 
 ## Next Steps
 

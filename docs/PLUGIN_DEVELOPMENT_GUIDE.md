@@ -54,7 +54,9 @@ When multiple plugins register for the same hook, they execute in priority order
 Priority 1 → Priority 5 → Priority 10 → Priority 20
 ```
 
-Lower priority numbers execute first. Use this to control the order of transformations.
+Lower priority numbers execute first. Use this to control the order of transformations. The priority defaults to `10` when omitted from a hook registration.
+
+> **Important:** The install API (`POST /api/v1/plugins/install`) stores only the fields listed above; `plugin.json` itself is not read by any server-side code. Plugin settings are managed through the plugin settings API (`GET`/`PUT /api/v1/plugins/{id}/settings`), not in `plugin.json`. Installed plugins start inactive and must be activated via `POST /api/v1/plugins/{id}/activate` before their hooks run.
 
 ---
 
@@ -84,7 +86,7 @@ The `plugin.json` file contains metadata about your plugin:
   "hooks": [
     {
       "hook_name": "content_render_post",
-      "handler": "handler.transform_content",
+      "function_arn": "arn:aws:lambda:<region>:<account-id>:function:<plugin-function-name>",
       "priority": 10
     }
   ],
@@ -110,7 +112,7 @@ The `plugin.json` file contains metadata about your plugin:
 | version | string | Yes | Semantic version (e.g., "1.0.0") |
 | description | string | Yes | Brief description of plugin functionality |
 | author | string | Yes | Plugin author name or organization |
-| hooks | array | Yes | List of hooks this plugin registers |
+| hooks | array | No | List of hooks this plugin registers (defaults to `[]`); each entry requires `hook_name` and `function_arn`, with an optional `priority` (default 10) |
 | config_schema | object | No | JSON Schema for plugin configuration |
 
 ### handler.py
@@ -136,10 +138,6 @@ def transform_content(event, context):
         # Extract hook data
         hook_name = event['hook']
         content = event['data']
-        content_id = event.get('content_id')
-        
-        # Get plugin settings
-        settings = event.get('settings', {})
         
         # Transform the content
         transformed = content.upper()  # Example transformation
@@ -164,23 +162,27 @@ def transform_content(event, context):
 
 #### content_create
 
-Triggered before content is saved to the database.
+Triggered before content is saved to the database. The hook receives the full content item and its (possibly transformed) return value is stored.
 
 **Event Data:**
 ```python
 {
     'hook': 'content_create',
     'data': {
+        'id': '550e8400-e29b-41d4-a716-446655440000',
         'title': 'Post Title',
         'content': '<p>Content HTML</p>',
         'type': 'post',
         'status': 'draft',
+        'author': 'user-123',
+        'created_at': 1700000000,
+        'updated_at': 1700000000,
         'metadata': {}
-    },
-    'user_id': 'user-123',
-    'settings': {}  # Plugin settings
+    }
 }
 ```
+
+> **Note:** The invocation payload contains only `hook` and `data`. No `user_id` or `settings` fields are sent; fetch plugin settings yourself (e.g., from the settings table using key `plugin:<plugin-id>:config`).
 
 **Use Cases:**
 - Validate content before saving
@@ -192,19 +194,25 @@ Triggered before content is saved to the database.
 
 #### content_update
 
-Triggered before content is updated in the database.
+Triggered before content is updated in the database. To modify the update, return the `updates` mapping (the rest of the payload is passed through).
 
 **Event Data:**
 ```python
 {
     'hook': 'content_update',
-    'content_id': 'content-123',
     'data': {
-        'title': 'Updated Title',
-        'content': '<p>Updated content</p>'
-    },
-    'user_id': 'user-123',
-    'settings': {}
+        'content_id': 'content-123',
+        'updates': {
+            'title': 'Updated Title',
+            'content': '<p>Updated content</p>',
+            'updated_at': 1700000100
+        },
+        'existing': {
+            'id': 'content-123',
+            'status': 'draft'
+            # ... full existing content record
+        }
+    }
 }
 ```
 
@@ -217,15 +225,20 @@ Triggered before content is updated in the database.
 
 #### content_delete
 
-Triggered before content is deleted from the database.
+Triggered before content is deleted from the database. The hook's return value is ignored (fire-and-forget).
 
 **Event Data:**
 ```python
 {
     'hook': 'content_delete',
-    'content_id': 'content-123',
-    'user_id': 'user-123',
-    'settings': {}
+    'data': {
+        'content_id': 'content-123',
+        'content': {
+            'id': 'content-123',
+            'title': 'Post Title'
+            # ... full content record
+        }
+    }
 }
 ```
 
@@ -238,15 +251,13 @@ Triggered before content is deleted from the database.
 
 #### content_render_post
 
-Transform post content before it's displayed on the public website.
+Transform post content before it's displayed on the public website. Render hooks are invoked by `PluginManager.apply_content_filters()` when content is fetched (`GET /api/v1/content/{id}` and `GET /api/v1/content/slug/{slug}`), with the hook name derived from the content type: `content_render_{type}`. For these render hooks the `data` field is the raw **content string** (not a dict), and the transformed string is what gets rendered.
 
 **Event Data:**
 ```python
 {
     'hook': 'content_render_post',
-    'content_id': 'content-123',
-    'data': '<p>Post content with <code>code blocks</code></p>',
-    'settings': {}
+    'data': '<p>Post content with <code>code blocks</code></p>'
 }
 ```
 
@@ -257,6 +268,8 @@ Transform post content before it's displayed on the public website.
     'body': json.dumps('<p>Transformed content</p>')
 }
 ```
+
+Only a `200` response replaces the content; any other status (or a plugin failure) keeps the original content.
 
 **Use Cases:**
 - Syntax highlighting for code blocks
@@ -282,26 +295,7 @@ Transform page content before display.
 
 Transform gallery content before display.
 
-**Event Data:**
-```python
-{
-    'hook': 'content_render_gallery',
-    'content_id': 'content-123',
-    'data': {
-        'title': 'Gallery Title',
-        'content': '<p>Gallery description</p>',
-        'metadata': {
-            'images': [
-                {
-                    'url': 'https://...',
-                    'caption': 'Image 1'
-                }
-            ]
-        }
-    },
-    'settings': {}
-}
-```
+**Event Data:** Same as `content_render_post` (the hook name is derived from the content type), with `data` containing the gallery's content string.
 
 **Use Cases:**
 - Add lightbox functionality
@@ -315,7 +309,7 @@ Transform gallery content before display.
 
 Transform project content before display.
 
-**Event Data:** Same structure as `content_render_gallery`
+**Event Data:** Same as `content_render_post` (the hook name is derived from the content type).
 
 **Use Cases:**
 - Add project-specific layouts
@@ -341,9 +335,7 @@ Triggered after a media file is uploaded to S3.
         's3_url': 'https://...',
         'mime_type': 'image/jpeg',
         'size': 1048576
-    },
-    'user_id': 'user-123',
-    'settings': {}
+    }
 }
 ```
 
@@ -363,9 +355,15 @@ Triggered before a media file is deleted.
 ```python
 {
     'hook': 'media_delete',
-    'media_id': 'media-123',
-    'user_id': 'user-123',
-    'settings': {}
+    'data': {
+        'media_id': 'media-123',
+        'media': {
+            'id': 'media-123',
+            's3_key': 'uploads/[YEAR]/01/image.jpg'
+            # ... full media record
+        },
+        'user_id': 'user-123'
+    }
 }
 ```
 
@@ -373,29 +371,6 @@ Triggered before a media file is deleted.
 - Clean up related files
 - Update content references
 - Archive media
-
----
-
-#### thumbnail_generate
-
-Customize thumbnail generation for uploaded images.
-
-**Event Data:**
-```python
-{
-    'hook': 'thumbnail_generate',
-    'data': {
-        's3_key': 'uploads/[YEAR]/01/image.jpg',
-        'sizes': ['small', 'medium', 'large']
-    },
-    'settings': {}
-}
-```
-
-**Use Cases:**
-- Add custom thumbnail sizes
-- Apply watermarks
-- Use different compression algorithms
 
 ---
 
@@ -422,12 +397,12 @@ cd plugins/reading-time
   "hooks": [
     {
       "hook_name": "content_create",
-      "handler": "handler.add_reading_time",
+      "function_arn": "arn:aws:lambda:us-east-1:123456789012:function:reading-time-function",
       "priority": 10
     },
     {
       "hook_name": "content_update",
-      "handler": "handler.add_reading_time",
+      "function_arn": "arn:aws:lambda:us-east-1:123456789012:function:reading-time-function",
       "priority": 10
     }
   ],
@@ -502,9 +477,11 @@ def add_reading_time(event, context):
         # Extract data
         hook_name = event['hook']
         content_data = event['data']
-        settings = event.get('settings', {})
         
-        # Get configuration
+        # Get configuration from the plugin settings API
+        # (settings are NOT included in the hook payload; they are stored in
+        # the settings table under key "plugin:reading-time:config")
+        settings = {'words_per_minute': 200}  # placeholder: fetch your own config
         words_per_minute = settings.get('words_per_minute', 200)
         
         # Only process posts
@@ -571,10 +548,15 @@ const readingTime = post.metadata.custom_fields.reading_time;
 
 ### Step 5: Package the Plugin
 
+From the repository root, use the packaging script (it validates that `handler.py` and `README.md` exist, then zips the plugin directory into `dist/plugins/<plugin-name>.zip`):
+
 ```bash
-# Create a zip file
-zip -r reading-time.zip plugin.json handler.py README.md
+./scripts/package-plugin.sh reading-time
 ```
+
+If your plugin has Python dependencies, vendor them into the package before zipping (e.g., `pip install -r requirements.txt -t package/`), as the example plugins under `plugins/` do with their `package.sh` scripts. Then upload `dist/plugins/reading-time.zip` via the admin panel's plugin upload flow.
+
+> **Note:** The install endpoint (`POST /api/v1/plugins/install`) accepts only JSON metadata (id, name, version, description, author, hooks, config_schema) — it does not deploy the plugin's Lambda code. Deploy the plugin as its own Lambda function first, then reference its ARN in each hook's `function_arn`.
 
 ---
 
@@ -702,11 +684,23 @@ The `config_schema` field in `plugin.json` defines the settings your plugin acce
 
 ### Accessing Settings in Your Plugin
 
-Settings are passed to your plugin in the event data:
+Settings are **not** passed in the hook event payload. They are stored in the settings table under the key `plugin:<plugin-id>:config` (managed via `PUT /api/v1/plugins/{id}/settings`) and must be read by your plugin, e.g. from the settings table or via the settings API:
 
 ```python
+import os
+import boto3
+
+def get_settings(plugin_id):
+    settings_table = boto3.resource('dynamodb').Table(
+        os.environ.get('SETTINGS_TABLE', 'cms-settings')
+    )
+    response = settings_table.get_item(
+        Key={'key': f'plugin:{plugin_id}:config'}
+    )
+    return response.get('Item', {}).get('value', {})
+
 def handler(event, context):
-    settings = event.get('settings', {})
+    settings = get_settings('my-awesome-plugin')
     
     # Access individual settings
     api_key = settings.get('api_key')
@@ -722,6 +716,8 @@ def handler(event, context):
     
     # ... rest of your code
 ```
+
+> Note: the example plugins under `plugins/` read settings directly from a table named `cms-settings` using the same `plugin:<plugin-id>:config` key.
 
 ---
 
@@ -745,9 +741,6 @@ def test_reading_time():
             'title': 'Test Post',
             'content': '<p>This is a test post with some content. ' * 50 + '</p>',
             'metadata': {}
-        },
-        'settings': {
-            'words_per_minute': 200
         }
     }
     
@@ -805,8 +798,7 @@ def test_add_reading_time_to_post():
             'type': 'post',
             'content': '<p>' + ('word ' * 400) + '</p>',
             'metadata': {}
-        },
-        'settings': {'words_per_minute': 200}
+        }
     }
     
     response = add_reading_time(event, {})
@@ -822,8 +814,7 @@ def test_skip_non_post_content():
             'type': 'page',
             'content': '<p>Page content</p>',
             'metadata': {}
-        },
-        'settings': {}
+        }
     }
     
     response = add_reading_time(event, {})
@@ -914,12 +905,15 @@ curl -X POST https://api.your-domain.com/api/v1/plugins/install \
 curl -X POST https://api.your-domain.com/api/v1/plugins/reading-time/activate \
   -H "Authorization: Bearer $TOKEN"
 
-# Configure plugin
+# Configure plugin (settings must be wrapped in a "settings" object —
+# they are validated against the plugin's config_schema)
 curl -X PUT https://api.your-domain.com/api/v1/plugins/reading-time/settings \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "words_per_minute": 250
+    "settings": {
+      "words_per_minute": 250
+    }
   }'
 ```
 
@@ -1042,8 +1036,10 @@ def transform_content(event, context):
     """Add syntax highlighting to code blocks."""
     try:
         content = event['data']
-        settings = event.get('settings', {})
-        
+        # Settings are NOT included in the hook payload; read them from the
+        # settings table (key "plugin:syntax-highlighter:config") instead.
+        settings = get_settings('syntax-highlighter')
+
         theme = settings.get('theme', 'monokai')
         line_numbers = settings.get('line_numbers', True)
         
@@ -1091,7 +1087,7 @@ def transform_content(event, context):
   "hooks": [
     {
       "hook_name": "content_render_post",
-      "handler": "handler.transform_content",
+      "function_arn": "arn:aws:lambda:us-east-1:123456789012:function:syntax-highlighter-function",
       "priority": 5
     }
   ],
@@ -1139,7 +1135,9 @@ def optimize_image(event, context):
     """Optimize uploaded images and create WebP versions."""
     try:
         media_data = event['data']
-        settings = event.get('settings', {})
+        # Settings are NOT included in the hook payload; read them from the
+        # settings table (key "plugin:image-optimizer:config") instead.
+        settings = get_settings('image-optimizer')
         
         # Only process images
         if not media_data['mime_type'].startswith('image/'):
@@ -1308,8 +1306,9 @@ def analyze_seo(event, context):
 
 1. **Check if plugin is activated** - Verify in admin panel
 2. **Verify hook name** - Ensure hook name matches exactly
-3. **Check Lambda permissions** - Ensure Lambda has required IAM permissions
-4. **Review CloudWatch logs** - Check for execution errors
+3. **Verify the hook's `function_arn`** - The installer never validates that the referenced Lambda exists; a wrong ARN makes the hook fail silently (the caller keeps the original data)
+4. **Check Lambda permissions** - Ensure Lambda has required IAM permissions
+5. **Review CloudWatch logs** - Check for execution errors
 
 ### Configuration Not Working
 

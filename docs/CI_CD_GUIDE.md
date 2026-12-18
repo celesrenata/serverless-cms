@@ -24,14 +24,14 @@ The Serverless CMS uses GitHub Actions for continuous integration and deployment
                               ↓
 ┌─────────────────────────────────────────────────────────────┐
 │                   Integration Tests                          │
-│              (Only on main/develop branches)                 │
+│        (main / develop / staging branches, push only)        │
 └─────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────┐
 │                    Deployment Pipeline                       │
 ├─────────────────┬─────────────────┬─────────────────────────┤
 │   Development   │     Staging     │      Production         │
-│   (develop)     │     (main)      │   (main + approval)     │
+│   (develop)     │    (staging)    │   (main + approval)     │
 │                 │                 │                         │
 │ • Auto deploy   │ • Auto deploy   │ • Manual approval       │
 │ • Smoke tests   │ • Smoke tests   │ • Smoke tests           │
@@ -166,6 +166,8 @@ npm run diff -- --context environment=dev
 
 **Location:** `tests/test_*_integration.py`
 
+**Runs in CI:** only on pushes to `main`, `develop`, or `staging` (not on pull requests)
+
 **What's tested:**
 - End-to-end workflows
 - Cross-service interactions
@@ -212,8 +214,7 @@ python tests/smoke_tests.py --environment prod
 **Purpose:** Testing new features and bug fixes
 
 **Configuration:**
-- No custom domain
-- Shorter log retention (7 days)
+- Custom domains: `admin.dev.serverless.celestium.life`, `dev.serverless.celestium.life`
 - Lower resource limits
 - Test data only
 
@@ -228,16 +229,15 @@ git push origin develop
 
 ### Staging Environment
 
-**Branch:** `main`
+**Branch:** `staging`
 
-**Trigger:** Automatic on push to `main`
+**Trigger:** Automatic on push to `staging`
 
 **Purpose:** Pre-production testing and validation
 
 **Configuration:**
-- Custom domain: `staging.your-domain.com`
+- Custom domain: `admin.staging.serverless.celestium.life` (admin), `staging.serverless.celestium.life` (public)
 - Production-like settings
-- Longer log retention (30 days)
 - Test data that mirrors production
 
 **Deployment:**
@@ -246,22 +246,23 @@ git push origin develop
 ./scripts/deploy-all.sh staging
 
 # Via GitHub Actions
-git push origin main
+git push origin staging
 ```
 
 ### Production Environment
 
 **Branch:** `main`
 
-**Trigger:** Manual approval required after staging deployment
+**Trigger:** Automatic on push to `main`, gated by GitHub environment protection
+(`production` environment — requires manual approval if "Required reviewers" is configured)
 
 **Purpose:** Live production system
 
 **Configuration:**
-- Custom domain: `www.your-domain.com`
+- Custom domains: `serverless.celestium.life`, `admin.serverless.celestium.life`,
+  plus root aliases `celestium.life` and `www.celestium.life`
 - Full monitoring and alerting
-- Long log retention (90 days)
-- Backup and disaster recovery enabled
+- Backup bucket and disaster recovery enabled
 
 **Deployment:**
 ```bash
@@ -270,8 +271,9 @@ git push origin main
 
 # Via GitHub Actions
 # 1. Push to main
-# 2. Wait for staging deployment
-# 3. Approve production deployment in GitHub
+# 2. The deploy-production job runs automatically on push to main
+# 3. If the production environment has required reviewers configured,
+#    approve the deployment in GitHub (Actions tab)
 ```
 
 ## GitHub Actions Setup
@@ -289,8 +291,12 @@ Configure these secrets in your GitHub repository settings:
 - `AWS_SECRET_ACCESS_KEY_PROD` - AWS secret key for production
 
 **Optional:**
-- `CODECOV_TOKEN` - For code coverage reporting
-- `SLACK_WEBHOOK_URL` - For deployment notifications
+- `CAPTCHA_SCRIPT_URL` - AWS WAF CAPTCHA JavaScript SDK URL (injected into the public website
+  build via `generate-frontend-config.sh` / `deploy-frontend.sh`)
+- `CAPTCHA_API_KEY` - AWS WAF CAPTCHA API key
+
+Coverage is uploaded to Codecov via `codecov/codecov-action@v4`. A `CODECOV_TOKEN` is only
+required for private repositories; public repos can upload without it.
 
 ### Setting Up Secrets
 
@@ -321,10 +327,11 @@ Configure environment protection in GitHub:
 2. `test-admin-panel` - Run admin panel tests
 3. `test-public-website` - Run public website tests
 4. `test-infrastructure` - Validate CDK stack
-5. `integration-tests` - Run integration tests
-6. `deploy-dev` - Deploy to development
-7. `deploy-staging` - Deploy to staging
-8. `deploy-production` - Deploy to production (manual approval)
+5. `integration-tests` - Run integration tests (only on main/develop/staging branches)
+6. `deploy-dev` - Deploy to development (push to `develop`)
+7. `deploy-staging` - Deploy to staging (push to `staging`)
+8. `deploy-production` - Deploy to production (push to `main`; requires manual approval if the
+   `production` GitHub environment has required reviewers configured)
 
 ### Pull Request Workflow
 

@@ -21,11 +21,23 @@ This guide will help you set up the GitHub Actions CI/CD pipeline for automatic 
 
    **Secret 1:**
    - Name: `AWS_ACCESS_KEY_ID`
-   - Value: `<your-access-key-id>` (provided separately)
+   - Value: `<your-access-key-id>` (dev/staging IAM user, provided separately)
 
    **Secret 2:**
    - Name: `AWS_SECRET_ACCESS_KEY`
-   - Value: `<your-secret-access-key>` (provided separately)
+   - Value: `<your-secret-access-key>` (dev/staging IAM user, provided separately)
+
+   **Secret 3:**
+   - Name: `AWS_ACCESS_KEY_ID_PROD`
+   - Value: `<your-access-key-id>` (production IAM user, provided separately)
+
+   **Secret 4:**
+   - Name: `AWS_SECRET_ACCESS_KEY_PROD`
+   - Value: `<your-secret-access-key>` (production IAM user, provided separately)
+
+   **Optional (CAPTCHA):**
+   - `CAPTCHA_SCRIPT_URL` / `CAPTCHA_API_KEY` — AWS WAF CAPTCHA SDK URL and API key
+     (see [GITHUB_SECRETS_SETUP.md](GITHUB_SECRETS_SETUP.md))
 
 ## Step 2: Understanding the Pipeline
 
@@ -37,15 +49,19 @@ The CI/CD pipeline is configured in `.github/workflows/ci-cd.yml` and will:
 - Deploy to **dev environment** in us-west-2
 - Run smoke tests
 
-### On Push to `main` branch:
+### On Push to `staging` branch:
 - Run all tests
 - Validate infrastructure
 - Deploy to **staging environment** in us-west-2
 - Run smoke tests
 
-### Manual Production Deployment:
-- Requires manual approval in GitHub Actions
-- Deploys to **production environment** in us-west-2
+### On Push to `main` branch:
+- Run all tests
+- Validate infrastructure
+- Deploy to **production environment** in us-west-2
+- Run smoke tests
+- (If the `production` GitHub environment has required reviewers configured, the
+  deployment waits for manual approval in GitHub Actions)
 
 ## Step 3: Test the Pipeline
 
@@ -76,11 +92,15 @@ Deployment takes approximately 10-15 minutes due to CloudFront distribution crea
 
 ## IAM User Details
 
-A dedicated IAM user has been created with minimal required permissions:
+Two IAM users are used (see [GITHUB_IAM_SETUP.md](GITHUB_IAM_SETUP.md) for creation steps):
 
-- **User Name:** `github-actions-serverless-cms`
-- **Policy:** `ServerlessCMS-GitHubActions-Policy`
-- **Permissions:** Only what's needed for CDK deployments (no admin access)
+- **`github-actions-dev-staging`** — policy `ServerlessCMS-DevStaging-Deployment`
+  (secrets `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`)
+- **`github-actions-production`** — policy `ServerlessCMS-Production-Deployment`
+  (secrets `AWS_ACCESS_KEY_ID_PROD` / `AWS_SECRET_ACCESS_KEY_PROD`)
+
+Ready-made policy documents live in `config/iam-policy-dev-staging.json` and
+`config/iam-policy-production.json`.
 
 ### Permissions Include:
 - CloudFormation (create/update/delete stacks)
@@ -124,8 +144,9 @@ After successful deployment, the pipeline will output:
 ## Branch Strategy
 
 - **develop** → dev environment (automatic deployment)
-- **main** → staging environment (automatic deployment)
-- **production** → prod environment (manual approval required)
+- **staging** → staging environment (automatic deployment)
+- **main** → prod environment (automatic deployment; optional manual approval via
+  GitHub environment protection on the `production` environment)
 
 ## Next Steps
 
@@ -145,25 +166,34 @@ After successful deployment, the pipeline will output:
 
 ## Cleanup
 
-To remove the IAM user and policy (if needed):
+To remove the IAM users and policies (if needed), repeat for both
+`github-actions-dev-staging` and `github-actions-production`:
 
 ```bash
-# Detach policy
+# Detach policies
 aws iam detach-user-policy \
-  --user-name github-actions-serverless-cms \
-  --policy-arn arn:aws:iam::776053071238:policy/ServerlessCMS-GitHubActions-Policy
+  --user-name github-actions-dev-staging \
+  --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ServerlessCMS-DevStaging-Deployment
 
-# Delete access keys (use the actual access key ID)
+aws iam detach-user-policy \
+  --user-name github-actions-production \
+  --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ServerlessCMS-Production-Deployment
+
+# Delete access keys (use the actual access key IDs)
+aws iam list-access-keys --user-name github-actions-dev-staging
 aws iam delete-access-key \
-  --user-name github-actions-serverless-cms \
+  --user-name github-actions-dev-staging \
   --access-key-id <ACCESS_KEY_ID>
 
-# Delete user
-aws iam delete-user --user-name github-actions-serverless-cms
+# Delete users
+aws iam delete-user --user-name github-actions-dev-staging
+aws iam delete-user --user-name github-actions-production
 
-# Delete policy
+# Delete policies
 aws iam delete-policy \
-  --policy-arn arn:aws:iam::776053071238:policy/ServerlessCMS-GitHubActions-Policy
+  --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ServerlessCMS-DevStaging-Deployment
+aws iam delete-policy \
+  --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ServerlessCMS-Production-Deployment
 ```
 
 ## Support

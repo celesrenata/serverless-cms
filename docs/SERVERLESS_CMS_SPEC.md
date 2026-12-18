@@ -1,6 +1,15 @@
 # Serverless CMS - WordPress Equivalent
 ## Project Specification for KIRO IDE
 
+> **⚠️ Historical document.** This is the original project specification/blueprint, written before implementation. It has since diverged from the shipped system in several ways:
+>
+> - **Database schema:** tables now use numeric sort keys (`created_at`, `uploaded_at`) instead of `type#timestamp`; there are 8 tables (content, media, users, settings, plugins, comments, sections, themes) plus a backup-jobs table; content has 4 GSIs and comments/sections have their own GSIs. See `lib/constructs/database.ts`.
+> - **Lambda structure:** handlers are organized as unified router handlers (`handler.py`) dispatching to per-operation modules (e.g. `lambda/content/handler.py` → `create.py`, `list.py`, ...), not one file per endpoint. There is also `lambda/backup/`, `lambda/auth/`, `lambda/sections/`, `lambda/themes/`, and `lambda/plugins/`.
+> - **CDK stack:** tables use `RemovalPolicy.RETAIN` with point-in-time recovery, and the stack is split into constructs (`lib/constructs/*.ts`) rather than a single stack file.
+> - **API:** the implemented surface differs from the endpoint list below (e.g. pagination uses `last_key` cursors, not `offset`/`sort`; media upload is `multipart/form-data` only).
+>
+> For the current, accurate documentation see: [API_DOCUMENTATION.md](API_DOCUMENTATION.md), [DEPLOYMENT.md](DEPLOYMENT.md), [PLUGIN_DEVELOPMENT_GUIDE.md](PLUGIN_DEVELOPMENT_GUIDE.md), and the README.
+
 ### Overview
 A 100% serverless, WordPress-equivalent CMS system built on AWS serverless infrastructure with React frontend and Python backend.
 

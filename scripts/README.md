@@ -51,7 +51,13 @@ This directory contains scripts for deploying the Serverless CMS to AWS.
 
 **Options:**
 - `--skip-build` - Skip TypeScript compilation
-- `--outputs-file FILE` - Custom outputs file path
+- `--outputs-file FILE` - Custom outputs file path (default: `cdk.out/outputs-{env}.json`)
+- `--clean-buckets` - Delete orphaned S3 buckets before deployment (⚠️ deletes all data in them)
+
+**Note:** Before deploying, `deploy.sh` runs `import-existing-buckets.sh` as a non-fatal check for
+orphaned S3 buckets (buckets that exist in AWS but are not managed by the CloudFormation stack).
+If orphans are detected it warns you and suggests importing or cleaning them up. In CI it
+continues automatically; locally it prompts for confirmation.
 
 **Examples:**
 ```bash
@@ -80,8 +86,15 @@ This directory contains scripts for deploying the Serverless CMS to AWS.
 ```
 
 **Generates:**
-- `frontend/admin-panel/.env`
-- `frontend/public-website/.env`
+- `frontend/admin-panel/.env` — `VITE_API_ENDPOINT`, `VITE_AWS_REGION`, `VITE_USER_POOL_ID`,
+  `VITE_USER_POOL_CLIENT_ID`, `VITE_MEDIA_BUCKET`, `VITE_MEDIA_CDN_URL`, `VITE_ENVIRONMENT`
+- `frontend/public-website/.env` — `VITE_API_URL`, `VITE_MEDIA_CDN_URL`, `VITE_ENVIRONMENT`
+  (plus `VITE_CAPTCHA_SCRIPT_URL` / `VITE_CAPTCHA_API_KEY` when those environment variables
+  are set)
+
+If the CDK outputs file contains `null` values (CDK detected no changes and skipped deployment),
+the script falls back to reading the values directly from the live CloudFormation stack
+`ServerlessCmsStack-{env}`.
 
 ### 4. deploy-frontend.sh
 
@@ -134,6 +147,33 @@ This directory contains scripts for deploying the Serverless CMS to AWS.
 # Clean build
 ./scripts/build-frontend.sh --clean
 ```
+
+### 6. run-all-tests.sh
+
+**Local test runner** - Runs backend (pytest), admin panel, public website (Vitest),
+and infrastructure (CDK build + synth) tests, then prints a summary. This is what
+`npm test` runs.
+
+```bash
+./scripts/run-all-tests.sh
+```
+
+### Other utility scripts
+
+- `create-admin-user.sh [env]` - Interactively create an admin user in Cognito and add
+  them to the `cms-users-{env}` DynamoDB table
+- `reset-user-password.sh [env] [email]` - Generate a temporary password for an existing
+  Cognito user (env must be dev, staging, or prod)
+- `init-default-settings.sh [env]` - Seed default site settings into the
+  `cms-settings-{env}` DynamoDB table (region from `$AWS_REGION`, default `us-east-1`)
+- `migrate_wordpress.py --environment <env> --sql-file <dump.sql>` - Import WordPress
+  content from a MySQL/MariaDB SQL dump into DynamoDB (idempotent via deterministic UUIDs)
+- `backfill_media_search_key.py [env] [--dry-run]` - One-time backfill of the denormalized
+  `search_key` attribute on existing media items
+- `update_content_authors.py <source-env> <target-env> [--dry-run]` - One-off migration
+  rewriting content author fields between environments
+- `create_architecture_article.py [--env <env>]` - Create/update the architecture
+  article content entry
 
 ## NPM Scripts
 
@@ -214,17 +254,19 @@ After running `generate-frontend-config.sh`, you'll have:
 
 **frontend/admin-panel/.env:**
 ```env
-VITE_API_ENDPOINT=https://xxx.execute-api.us-east-1.amazonaws.com/dev/api/v1
-VITE_AWS_REGION=us-east-1
-VITE_USER_POOL_ID=us-east-1_xxxxxxxxx
+VITE_API_ENDPOINT=https://xxx.execute-api.us-west-2.amazonaws.com/dev/api/v1
+VITE_AWS_REGION=us-west-2
+VITE_USER_POOL_ID=us-west-2_xxxxxxxxx
 VITE_USER_POOL_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxx
-VITE_MEDIA_BUCKET=cms-media-dev-xxxxxxxxxxxx
+VITE_MEDIA_BUCKET=serverless-cms-media-dev-xxxxxxxxxxxx
+VITE_MEDIA_CDN_URL=https://xxxx.cloudfront.net
 VITE_ENVIRONMENT=dev
 ```
 
 **frontend/public-website/.env:**
 ```env
-VITE_API_ENDPOINT=https://xxx.execute-api.us-east-1.amazonaws.com/dev/api/v1
+VITE_API_URL=https://xxx.execute-api.us-west-2.amazonaws.com/dev/api/v1
+VITE_MEDIA_CDN_URL=https://xxxx.cloudfront.net
 VITE_ENVIRONMENT=dev
 ```
 
@@ -279,6 +321,6 @@ aws cloudfront create-invalidation \
 
 ## See Also
 
-- [DEPLOYMENT.md](../DEPLOYMENT.md) - Complete deployment guide
+- [DEPLOYMENT.md](../docs/DEPLOYMENT.md) - Complete deployment guide
 - [README.md](../README.md) - Project overview
-- [SETUP.md](../SETUP.md) - Development setup
+- [SETUP.md](../docs/SETUP.md) - Development setup

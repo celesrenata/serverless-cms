@@ -23,67 +23,65 @@ The system has four role levels with hierarchical permissions:
 
 ## Creating a New User
 
-1. Click the "Create User" button in the Users page
+1. Click the "Add User" button in the Users page
 2. Fill in the required fields:
    - **Email**: Must be a valid email address (used for login)
    - **Name**: Display name shown in the system
    - **Role**: Select appropriate role level
-   - **Temporary Password**: Initial password (user should change on first login)
+   - **Password** (and confirmation): The admin panel prompts for one, but it is ignored by the backend
 3. Click "Create User"
 
 The system will:
-- Create the user in AWS Cognito
+- Create the user in AWS Cognito (email verified automatically)
 - Create a user record in DynamoDB
-- Send a welcome email with login instructions
-- Set the password as temporary (requires change on first login)
+- Generate a secure random temporary password (the password you type is not used)
+- Email the temporary password to the new user (requires change on first login)
 
 ## Editing User Details
 
 1. Find the user in the Users list
-2. Click the "Edit" button (pencil icon)
+2. Click the "Edit" button
 3. Update the fields you want to change:
    - Name
    - Role
 4. Click "Save Changes"
 
-Note: Email addresses cannot be changed after account creation.
+Note: Email addresses cannot be changed from the admin panel (the email field is read-only in the edit dialog).
 
 ## Resetting User Passwords
 
 1. Find the user in the Users list
-2. Click the "Reset Password" button (key icon)
-3. Enter a new temporary password
-4. Click "Reset Password"
+2. Click the "Reset Password" button
+3. Confirm the reset in the dialog
+4. Click "Send"
 
 The system will:
-- Update the password in Cognito
-- Mark the password as temporary (requires change on next login)
-- Send an email notification to the user
+- Trigger a Cognito password reset (the user must set a new password from the Cognito reset email)
+- Send a notification email to the user asking them to check their email for the reset code
+- You do not choose the new password; the user sets it themselves
 
 ## Deleting Users
 
 1. Find the user in the Users list
-2. Click the "Delete" button (trash icon)
-3. Confirm the deletion in the dialog
+2. Click the "Delete" button
+3. Confirm the deletion in the browser dialog
 
 The system will:
 - Delete the user from AWS Cognito
 - Remove the user record from DynamoDB
-- Mark all content created by the user as orphaned (content remains but author is cleared)
 
 **Important Notes:**
 - You cannot delete your own account while logged in
 - User deletion is permanent and cannot be undone
-- Content created by deleted users is preserved but shows no author
+- Content created by the user is preserved and still references the deleted user's ID as the author (it is not cleared or reassigned)
 
 ## Searching and Filtering
 
 Use the search box to find users by:
 - Name
 - Email
-- Role
 
-The search is case-insensitive and matches partial strings.
+Use the role dropdown to filter users by role. The search is case-insensitive and matches partial strings.
 
 ## User List Columns
 

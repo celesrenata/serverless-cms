@@ -10,8 +10,8 @@
                     ┌─────────────┴─────────────┐
                     │                           │
               ┌─────▼─────┐             ┌──────▼──────┐
-              │   develop │             │     main    │
-              │   branch  │             │    branch   │
+              │   develop │             │  staging /  │
+              │   branch  │             │    main     │
               └─────┬─────┘             └──────┬──────┘
                     │                          │
 ┌───────────────────▼──────────────────────────▼───────────────────────┐
@@ -76,7 +76,7 @@
                         │
 ┌───────────────────────▼───────────────────────────────────────────────┐
 │                      Integration Tests                                 │
-│                  (Only on main/develop branches)                       │
+│          (main / develop / staging branches, push only)                │
 ├────────────────────────────────────────────────────────────────────────┤
 │  • End-to-end workflows                                                │
 │  • Cross-service interactions                                          │
@@ -87,12 +87,13 @@
                     ┌─────────────┴─────────────┐
                     │                           │
               ┌─────▼─────┐             ┌──────▼──────┐
-              │  develop  │             │    main     │
-              │  branch   │             │   branch    │
+              │  develop  │             │  staging /  │
+              │  branch   │             │    main     │
               └─────┬─────┘             └──────┬──────┘
                     │                          │
 ┌───────────────────▼──────────┐  ┌────────────▼──────────────────┐
 │   Deploy to Development      │  │   Deploy to Staging           │
+│   (push to develop)          │  │   (push to staging)           │
 ├──────────────────────────────┤  ├───────────────────────────────┤
 │ • Automatic deployment       │  │ • Automatic deployment        │
 │ • CDK deploy                 │  │ • CDK deploy                  │
@@ -111,13 +112,17 @@
                                                   │
                                          ┌────────▼────────────────┐
                                          │  Manual Approval        │
-                                         │  Required for Prod      │
+                                         │  (if environment        │
+                                         │   protection enabled)   │
                                          └────────┬────────────────┘
                                                   │
                                          ┌────────▼────────────────┐
                                          │ Deploy to Production    │
+                                         │ (push to main)          │
                                          ├─────────────────────────┤
                                          │ • Manual approval       │
+                                         │   (if environment       │
+                                         │   protection enabled)   │
                                          │ • CDK deploy            │
                                          │ • Frontend upload       │
                                          │ • CloudFront invalidate │
@@ -152,9 +157,9 @@
 
 | Environment   | Branch   | Trigger    | Approval | URL                              |
 |--------------|----------|------------|----------|----------------------------------|
-| Development  | develop  | Automatic  | None     | https://dev.your-domain.com      |
-| Staging      | main     | Automatic  | None     | https://staging.your-domain.com  |
-| Production   | main     | Manual     | Required | https://www.your-domain.com      |
+| Development  | develop  | Automatic  | None     | https://admin.dev.serverless.celestium.life |
+| Staging      | staging  | Automatic  | None     | https://admin.staging.serverless.celestium.life |
+| Production   | main     | Automatic  | If required reviewers are configured | https://serverless.celestium.life |
 
 ## Key Features
 
@@ -166,7 +171,7 @@
 ### 🔒 Safe Deployments
 - Tests must pass before deployment
 - Smoke tests verify deployment success
-- Manual approval for production
+- Optional manual approval for production (GitHub environment protection)
 - Easy rollback capability
 
 ### 📊 Quality Metrics
@@ -217,5 +222,5 @@ python tests/smoke_tests.py --environment dev
 
 For detailed documentation, see:
 - `CI_CD_GUIDE.md` - Complete CI/CD documentation
-- `TESTING_PIPELINE_SUMMARY.md` - Setup summary
+- `DEPLOYMENT.md` - Deployment guide
 - `.github/workflows/ci-cd.yml` - Workflow configuration

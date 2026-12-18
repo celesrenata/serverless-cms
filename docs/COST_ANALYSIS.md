@@ -7,7 +7,7 @@
 | Service | Component | Cost |
 |---------|-----------|------|
 | **AWS WAF** | Web ACL | $5.00 |
-| **AWS WAF** | 4 Rules (rate limit, CAPTCHA, managed rules) | $4.00 |
+| **AWS WAF** | 4 rules (rate limit, CAPTCHA, 2 AWS managed rule sets) | $4.00 |
 | **CloudFront** | No fixed cost | $0.00 |
 | **Cognito** | First 50,000 MAUs free | $0.00 |
 | **SES** | First 62,000 emails/month free | $0.00 |
@@ -70,7 +70,7 @@
 
 ### Option 1: Disable WAF/CAPTCHA (Save $9/month)
 **Impact**: Rely on rate limiting only
-- Remove WAF Web ACL
+- Remove WAF Web ACL (defined in `lib/constructs/waf.ts`)
 - Use Lambda-based rate limiting (5 comments/hour/IP)
 - **Savings**: $9.00/month fixed cost
 - **Risk**: Less protection against sophisticated attacks
@@ -85,15 +85,15 @@
 - **Risk**: No CAPTCHA, no advanced bot protection
 
 ### Option 3: Optimize DynamoDB (Save 20-40%)
-**Impact**: Use on-demand pricing for low traffic
-- Switch from provisioned to on-demand capacity
-- Enable DynamoDB auto-scaling
+**Impact**: Reduce DynamoDB costs for predictable traffic
+- The stack already uses on-demand (`PAY_PER_REQUEST`) billing for all tables
+- If traffic becomes predictable, switch to provisioned capacity with auto-scaling
 - **Savings**: 20-40% on DynamoDB costs
-- **Best for**: Unpredictable traffic patterns
+- **Best for**: Predictable traffic patterns
 
 ### Option 4: Optimize CloudFront (Save 15-30%)
 **Impact**: Reduce data transfer costs
-- Enable CloudFront compression
+- CloudFront compression is already enabled for static assets (`compress: true` on admin, public, and media distributions)
 - Optimize image sizes
 - Use CloudFront cache more aggressively
 - **Savings**: 15-30% on CloudFront costs
@@ -101,6 +101,7 @@
 ### Option 5: Use S3 Intelligent-Tiering
 **Impact**: Automatic cost optimization for storage
 - Move infrequently accessed media to cheaper tiers
+- The media bucket currently has no lifecycle rules; the backup bucket already transitions objects to GLACIER after 90 days
 - **Savings**: 30-50% on S3 storage costs
 - **Best for**: Large media libraries
 
@@ -179,9 +180,9 @@ aws budgets create-budget \
 ### High-Traffic Blog (> 100K views/month)
 **Recommended**: Enable all optimizations
 - **Estimated Cost**: $40-300/month
-- **Setup**: 
-  - Enable CloudFront compression
-  - Use DynamoDB auto-scaling
+- **Setup**:
+  - CloudFront compression is already enabled for static assets
+  - Use DynamoDB auto-scaling (or switch to provisioned capacity) if traffic is predictable
   - Implement S3 Intelligent-Tiering
   - Consider Reserved Capacity for predictable workloads
 
@@ -193,11 +194,11 @@ aws budgets create-budget \
 ## Cost Reduction Checklist
 
 - [ ] Review CloudWatch logs retention (reduce from 30 to 7 days)
-- [ ] Enable S3 lifecycle policies for old media
+- [ ] Enable S3 lifecycle policies for old media (not configured by default)
 - [ ] Implement CloudFront cache optimization
-- [ ] Use DynamoDB on-demand for low traffic
+- [ ] DynamoDB already uses on-demand (PAY_PER_REQUEST) billing for all tables
 - [ ] Compress images before upload
-- [ ] Enable CloudFront compression
+- [ ] CloudFront compression is already enabled for static assets
 - [ ] Review and remove unused Lambda functions
 - [ ] Optimize Lambda memory allocation
 - [ ] Use Lambda reserved concurrency for predictable workloads

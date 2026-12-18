@@ -38,32 +38,21 @@ This will create the WAF Web ACL and associate it with the API Gateway.
 6. Under "CAPTCHA puzzle", click "Generate API key"
 7. Copy the JavaScript API key URL (looks like: `https://[key].us-east-1.captcha-sdk.awswaf.com/[key]/jsapi.js`)
 
-### 3. Update Frontend
+### 3. Update Frontend Configuration
 
-Edit `frontend/public-website/src/components/CommentForm.tsx`:
+The CAPTCHA SDK URL and API key are read from the public website's environment file at runtime — no source code changes are needed. Edit `frontend/public-website/.env` (create it from `frontend/public-website/.env.example` if it doesn't exist):
 
-```typescript
-// Replace this line:
-script.src = 'https://<REDACTED-CAPTCHA-SITE-ID>.us-east-1.captcha-sdk.awswaf.com/<REDACTED-CAPTCHA-SITE-ID>/jsapi.js';
-
-// With your actual API key URL:
-script.src = 'https://YOUR_ACTUAL_KEY.us-east-1.captcha-sdk.awswaf.com/YOUR_ACTUAL_KEY/jsapi.js';
+```bash
+# AWS WAF CAPTCHA Configuration (optional - only needed if CAPTCHA is enabled)
+VITE_CAPTCHA_SCRIPT_URL=https://YOUR_KEY.<region>.captcha-sdk.awswaf.com/YOUR_KEY/jsapi.js
+VITE_CAPTCHA_API_KEY=YOUR_KEY
 ```
 
-Also update the API key in the renderCaptcha call:
+`CommentForm.tsx` loads the SDK from `VITE_CAPTCHA_SCRIPT_URL` and passes `VITE_CAPTCHA_API_KEY` to `window.AwsWafCaptcha.renderCaptcha()`. If `captcha_enabled` is on but these variables are missing, the form shows a "CAPTCHA configuration error" message and blocks submission.
 
-```typescript
-window.AwsWafCaptcha.renderCaptcha(captchaContainerRef.current, {
-  apiKey: 'YOUR_ACTUAL_KEY', // Replace this
-  onSuccess: (token: string) => {
-    setCaptchaToken(token);
-  },
-  onError: (error: Error) => {
-    console.error('CAPTCHA error:', error);
-    setError('CAPTCHA verification failed. Please try again.');
-  },
-});
-```
+Important: the `captcha_enabled` setting only controls (a) whether the browser renders the widget and (b) whether the Lambda skips its per-IP rate limit for solved CAPTCHAs. The WAF CAPTCHA rule itself is deployed unconditionally by CDK (`lib/constructs/waf.ts`), so WAF will still challenge `POST /api/v1/content/{id}/comments` requests from clients that haven't solved the puzzle, regardless of this setting.
+
+Alternatively, export `CAPTCHA_SCRIPT_URL` and `CAPTCHA_API_KEY` in your shell before running `./scripts/deploy-frontend.sh <env>`. This is **required** if you later redeploy the frontend: `deploy-frontend.sh` regenerates `frontend/public-website/.env` from CDK outputs (via `scripts/generate-frontend-config.sh`), which overwrites the CAPTCHA lines the setup script added unless the variables are exported.
 
 ### 4. Rebuild and Deploy Frontend
 
@@ -85,7 +74,7 @@ npm run deploy:frontend:dev
 
 ### Test CAPTCHA Flow
 
-1. Navigate to a blog post on the public website
+1. Navigate to a blog post on the public website (`comments_enabled` must be on, or the comment section is hidden)
 2. Scroll to the comments section
 3. Fill out the comment form
 4. You should see a CAPTCHA challenge appear
@@ -104,9 +93,10 @@ npm run deploy:frontend:dev
 ### Test Rate Limiting Fallback
 
 1. Disable CAPTCHA in settings
-2. Submit 5 comments from the same IP
-3. The 6th comment should be blocked with rate limit error
+2. Submit 5 comments from the same IP (the `comments_enabled` setting must also be on)
+3. The 6th comment should be blocked with a 429 rate limit error
 4. Wait 1 hour and try again
+5. Note: when CAPTCHA is enabled and solved, the per-IP rate limit check is skipped (CAPTCHA is the primary protection)
 
 ## Monitoring
 
@@ -114,10 +104,17 @@ npm run deploy:frontend:dev
 
 Check these metrics in CloudWatch:
 
+WAF metrics (namespace `AWS/WAFV2`):
+
 - `cms-rate-limit-{env}` - Number of requests blocked by rate limiting
-- `cms-comment-captcha-{env}` - Number of CAPTCHA challenges issued
-- `cms-aws-common-rules-{env}` - Requests blocked by common rules
-- `cms-aws-bad-inputs-{env}` - Requests blocked by bad input rules
+- `cms-comment-captcha-{env}` - Number of CAPTCHA challenges
+- `cms-aws-common-rules-{env}` - Requests matched by common rules
+- `cms-aws-bad-inputs-{env}` - Requests matched by bad input rules
+
+Application metrics (namespace `ServerlessCMS`, emitted by the comments Lambda):
+
+- `CaptchaValidationSuccess` - CAPTCHA verification observed by the Lambda
+- `CommentSpamDetected` - Comment marked as spam during moderation
 
 ### WAF Dashboard
 
@@ -134,14 +131,14 @@ Check these metrics in CloudWatch:
 ### CAPTCHA Widget Not Appearing
 
 1. Check browser console for JavaScript errors
-2. Verify the CAPTCHA SDK URL is correct
-3. Ensure `captcha_enabled` is true in settings
+2. Verify `VITE_CAPTCHA_SCRIPT_URL` and `VITE_CAPTCHA_API_KEY` are set in `frontend/public-website/.env` and the frontend was rebuilt/redeployed after setting them
+3. Ensure `captcha_enabled` is true in settings (it is served publicly via `GET /api/v1/settings/public`)
 4. Check that WAF is associated with API Gateway
 
 ### CAPTCHA Verification Failing
 
-1. Check Lambda logs for `x-captcha-verified` header
-2. Verify WAF rule is configured correctly
+1. Check Lambda logs for the `x-captcha-verified` header: the WAF CAPTCHA rule inserts `x-captcha-verified: true` into requests that pass the challenge, and the Lambda only skips rate limiting when it sees it (it does not reject requests without it — an unsolved CAPTCHA never reaches the Lambda, WAF returns the challenge itself)
+2. Verify the WAF rule is configured correctly (it must match `POST` requests whose URI path starts with `/api/v1/content/` and ends with `/comments`)
 3. Ensure API Gateway stage matches WAF association
 4. Check CloudWatch logs for WAF blocks
 
@@ -171,7 +168,7 @@ RATE_LIMIT_MAX = 5        # Maximum comments per window
 
 ### CAPTCHA Immunity
 
-Edit `lib/serverless-cms-stack.ts`:
+Edit `lib/constructs/waf.ts`:
 
 ```typescript
 captchaConfig: {
@@ -183,7 +180,7 @@ captchaConfig: {
 
 ### WAF Rate Limit
 
-Edit `lib/serverless-cms-stack.ts`:
+Edit `lib/constructs/waf.ts`:
 
 ```typescript
 rateBasedStatement: {
