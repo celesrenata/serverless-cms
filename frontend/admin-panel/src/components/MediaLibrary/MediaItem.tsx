@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Media } from '../../types/media';
 
 interface MediaItemProps {
@@ -18,6 +19,11 @@ export const MediaItem: React.FC<MediaItemProps> = ({
   const isImage = media.mime_type.startsWith('image/');
   const thumbnailUrl = media.thumbnails?.medium || media.s3_url;
   const fileSize = Number(media.size) > 0 ? (Number(media.size) / 1024).toFixed(0) + ' KB' : '';
+  // Track per-thumbnail load state so we can show a pulsing skeleton until
+  // the (lazily-loaded) image decodes, then fade it in — same deferred-load
+  // feel as the public site's gallery skeletons.
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   return (
     <div
@@ -27,15 +33,34 @@ export const MediaItem: React.FC<MediaItemProps> = ({
       onClick={() => onSelect?.(media)}
     >
       {/* Media Preview */}
-      <div className="aspect-square bg-theme-background-alt flex items-center justify-center">
+      <div className="relative aspect-square bg-theme-background-alt flex items-center justify-center">
         {isImage ? (
-          <img
-            src={thumbnailUrl}
-            alt={media.metadata?.alt_text || media.filename}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
+          <>
+            {/* Pulsing skeleton placeholder until the lazy image decodes */}
+            {!loaded && !failed && (
+              <div className="absolute inset-0 animate-pulse bg-theme-background-alt" />
+            )}
+            <img
+              src={thumbnailUrl}
+              alt={media.metadata?.alt_text || media.filename}
+              loading="lazy"
+              decoding="async"
+              onLoad={() => setLoaded(true)}
+              onError={() => setFailed(true)}
+              className={`w-full h-full object-cover transition-opacity duration-300 ${
+                loaded ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+            {/* Broken-image fallback */}
+            {failed && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-theme-text-muted">
+                <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span className="text-xs mt-1">Failed to load</span>
+              </div>
+            )}
+          </>
         ) : (
           <div className="flex flex-col items-center justify-center text-theme-text-muted">
             <svg

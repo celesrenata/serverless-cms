@@ -118,6 +118,7 @@ interface MediaItemProps {
 const MediaItem: React.FC<MediaItemProps> = ({ media, onSelect }) => {
   const thumbnailUrl = media.thumbnails?.small || media.s3_url;
   const isImage = media.mime_type.startsWith('image/');
+  const [loaded, setLoaded] = useState(false);
 
   return (
     <button
@@ -125,13 +126,21 @@ const MediaItem: React.FC<MediaItemProps> = ({ media, onSelect }) => {
       className="group relative aspect-square rounded-lg overflow-hidden border-2 border-theme-border hover:border-theme-primary transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary"
     >
       {isImage ? (
-        <img
-          src={thumbnailUrl}
-          alt={media.metadata?.alt_text || media.filename}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover"
-        />
+        <div className="relative w-full h-full">
+          {!loaded && (
+            <div className="absolute inset-0 animate-pulse bg-theme-background-alt" />
+          )}
+          <img
+            src={thumbnailUrl}
+            alt={media.metadata?.alt_text || media.filename}
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setLoaded(true)}
+            className={`w-full h-full object-cover transition-opacity duration-300 ${
+              loaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </div>
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-theme-background-alt">
           <svg className="w-12 h-12 text-theme-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
